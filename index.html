@@ -658,16 +658,10 @@
 
     .cat-tags-scroll {
       display: flex;
+      flex-wrap: wrap;
       align-items: center;
       gap: 7px;
-      overflow-x: auto;
       padding: 4px 2px 10px;
-      scrollbar-width: none;
-      -webkit-overflow-scrolling: touch;
-    }
-
-    .cat-tags-scroll::-webkit-scrollbar {
-      display: none;
     }
 
     .cat-tag-pill {
@@ -1782,7 +1776,7 @@
 
     /* Phase 3: Trend Chart & Utility YoY Comparison Chart */
     .trend-chart-wrap { position: relative; width: 100%; user-select: none; }
-    .trend-svg { width: 100%; height: 168px; display: block; overflow: visible; }
+    .trend-svg { width: 100%; height: auto; display: block; overflow: visible; }
     .trend-point-hit { cursor: pointer; }
     .trend-tooltip {
       background: var(--bg-canvas);
@@ -2585,26 +2579,26 @@
       </div>
     </div>
 
-    <!-- 開局結轉設定（2027-01 起計） -->
-    <div class="ff-detail-section">
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
-        <span class="title-md" style="font-size:0.9375rem;">2027-01 開局結轉</span>
-        <span class="label-xs">2026 年底結餘轉入</span>
-      </div>
-      <div class="grid-2" style="margin-bottom:10px;">
+    <!-- 開局結轉設定（一次性，摺疊） -->
+    <details class="ff-detail-section">
+      <summary style="cursor:pointer;display:flex;justify-content:space-between;align-items:center;">
+        <span class="title-md" style="font-size:0.9375rem;">開局結轉</span>
+        <span class="label-xs">一次性 · 2026 年底結餘轉入</span>
+      </summary>
+      <div class="grid-2" style="margin:10px 0;">
         <div>
-          <label for="input-ff-open-household" class="label-xs" style="display:block;margin-bottom:4px;font-weight:700;">家庭支出開局 (£)</label>
+          <label for="input-ff-open-household" class="label-xs" style="display:block;margin-bottom:4px;font-weight:700;">家庭支出 (£)</label>
           <input type="number" step="0.01" id="input-ff-open-household" class="input-clean num-tabular" placeholder="0.00" style="text-align:right;font-weight:700;" />
         </div>
         <div>
-          <label for="input-ff-open-utility" class="label-xs" style="display:block;margin-bottom:4px;font-weight:700;">水電煤稅開局 (£)</label>
+          <label for="input-ff-open-utility" class="label-xs" style="display:block;margin-bottom:4px;font-weight:700;">水電煤稅 (£)</label>
           <input type="number" step="0.01" id="input-ff-open-utility" class="input-clean num-tabular" placeholder="0.00" style="text-align:right;font-weight:700;" />
         </div>
       </div>
       <div style="display:flex;justify-content:flex-end;">
-        <button type="button" class="icon-btn" id="btn-ff-save-opening" style="height:36px;padding:0 16px;background:var(--accent-dark);color:#FFF;border:none;">儲存開局結轉</button>
+        <button type="button" class="icon-btn" id="btn-ff-save-opening" style="height:36px;padding:0 16px;background:var(--accent-dark);color:#FFF;border:none;">儲存</button>
       </div>
-    </div>
+    </details>
 
     <!-- 逐月結轉歷史表（2027-01 起） -->
     <div class="ff-detail-section" style="margin-bottom:4px;">
@@ -2640,7 +2634,7 @@
 
 <script>
 document.addEventListener('DOMContentLoaded', async () => {
-  const APP_VERSION = 'Gutsmoney v1.6.0';
+  const APP_VERSION = 'Gutsmoney v1.6.1';
   const DEFAULT_SYNC_URL = ''; // sync URL is per-device (Settings > 雲端同步); never hardcode it in a hosted file
 
   /* ================= LOCAL TIMEZONE HELPERS (Avoid UTC day shift) ================= */
@@ -3972,20 +3966,8 @@ document.addEventListener('DOMContentLoaded', async () => {
 
   /** Unified reader: family view merges family+gutson+sandy by id (no double count). */
   function getVisibleTxs(spaceKey = state.activeSpace) {
-    if (spaceKey !== 'family') {
-      return state.transactions.filter(tx => normalizeSpaceKey(tx.space, 'gutson') === spaceKey);
-    }
-    const seen = new Set();
-    const merged = [];
-    ['family', 'gutson', 'sandy'].forEach(sp => {
-      state.transactions.forEach(tx => {
-        if (normalizeSpaceKey(tx.space, 'gutson') === sp && !seen.has(tx.id)) {
-          seen.add(tx.id);
-          merged.push(tx);
-        }
-      });
-    });
-    return merged;
+    // 嚴格分開：每個 space 只睇自己嘅紀錄（家庭明細只看家庭）
+    return state.transactions.filter(tx => normalizeSpaceKey(tx.space, 'gutson') === spaceKey);
   }
 
   function getSpaceTransactions(spaceKey = state.activeSpace) {
@@ -4416,43 +4398,21 @@ document.addEventListener('DOMContentLoaded', async () => {
       ui.selectedFilter = 'ALL';
     }
 
-    const MAX_VISIBLE_CATS = 8;
-    const needCollapse = sortedCats.length > MAX_VISIBLE_CATS;
-    const selectedIdx = sortedCats.findIndex(c => c.id === ui.selectedFilter);
-    const shouldExpand = ui.catTagsExpanded || (needCollapse && selectedIdx >= MAX_VISIBLE_CATS);
-    const visibleCats = (needCollapse && !shouldExpand) ? sortedCats.slice(0, MAX_VISIBLE_CATS) : sortedCats;
-
+    // Tags：分行 show 晒，淨出類別名（唔出數字）
     let html = `
       <button type="button" class="cat-tag-pill ${ui.selectedFilter === 'ALL' ? 'is-active' : ''}" data-cat-tag="ALL">
         全部
       </button>
     `;
 
-    html += visibleCats.map(c => {
+    html += sortedCats.map(c => {
       const activeCls = ui.selectedFilter === c.id ? 'is-active' : '';
-      const amtLabel = formatCompactMoney('£', c.totalGBP, 'GBP');
       return `
         <button type="button" class="cat-tag-pill ${activeCls}" data-cat-tag="${escapeHTML(c.id)}">
           <span>${escapeHTML(c.name)}</span>
-          <span>${amtLabel}</span>
         </button>
       `;
     }).join('');
-
-    if (needCollapse && !shouldExpand) {
-      const hiddenCount = sortedCats.length - MAX_VISIBLE_CATS;
-      html += `
-        <button type="button" class="cat-tag-pill more-pill" data-cat-tag="__MORE__">
-          更多 +${hiddenCount}
-        </button>
-      `;
-    } else if (needCollapse && shouldExpand) {
-      html += `
-        <button type="button" class="cat-tag-pill more-pill" data-cat-tag="__LESS__">
-          收起
-        </button>
-      `;
-    }
 
     container.innerHTML = html;
   }
@@ -4533,25 +4493,17 @@ document.addEventListener('DOMContentLoaded', async () => {
     const availColor = selectedRow.availTotal < -0.004 ? 'var(--expense-tone)' : 'var(--text-primary)';
     const sumLineEl = document.getElementById('ff-card-summary-line');
     if (sumLineEl) {
-      sumLineEl.innerHTML = `本月供款 <strong style="color:var(--text-primary);">${contribStr}</strong> · 上月結轉 <strong style="color:${carryColor};">${fmtSignedGBP(selectedRow.carryInTotal)}</strong> · 本月可用 <strong style="color:${availColor};">${fmtPlainGBP(selectedRow.availTotal)}</strong>`;
+      sumLineEl.innerHTML = `可用 <strong style="color:${availColor};">${fmtPlainGBP(selectedRow.availTotal)}</strong> · 供款 ${contribStr} · 結轉 <strong style="color:${carryColor};">${fmtSignedGBP(selectedRow.carryInTotal)}</strong>`;
     }
 
     const renderEnvRow = (label, spent, avail, endCarry) => {
       const isOver = endCarry < -0.004 || spent > avail + 0.004;
       const pct = avail > 0 ? Math.min(100, Math.max(0, Math.round((spent / avail) * 100))) : (spent > 0 ? 100 : 0);
-      const overBadge = isOver
-        ? `<span class="badge-dot danger" style="margin-left:4px;">超支 結轉 ${fmtSignedGBP(endCarry)}</span>`
-        : `<span class="label-xs">結轉 ${fmtSignedGBP(endCarry)}</span>`;
       return `
         <div class="ff-envelope-block">
           <div class="ff-env-head">
-            <span class="ff-env-name">
-              <span>${escapeHTML(label)}</span>
-              ${overBadge}
-            </span>
-            <span class="ff-env-nums ${isOver ? 'is-over' : ''}">
-              已用 ${fmtPlainGBP(spent)} / 可用 ${fmtPlainGBP(avail)}
-            </span>
+            <span class="ff-env-name">${escapeHTML(label)}${isOver ? '<span class="badge-dot danger" style="margin-left:5px;">超支</span>' : ''}</span>
+            <span class="ff-env-nums ${isOver ? 'is-over' : ''}">用 ${fmtPlainGBP(spent)} · 剩 ${fmtSignedGBP(endCarry)}</span>
           </div>
           <div class="ff-bar-track">
             <div class="ff-bar-fill ${isOver ? 'is-over' : ''}" style="width:${pct}%;"></div>
@@ -5232,7 +5184,7 @@ document.addEventListener('DOMContentLoaded', async () => {
       const ym = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
       let inc = 0, exp = 0;
       const seen = new Set();
-      const targetSpaces = isFamily ? ['family', 'gutson', 'sandy'] : [state.activeSpace];
+      const targetSpaces = [state.activeSpace];
       targetSpaces.forEach(sp => {
         getSpaceTransactions(sp).filter(t => (t.date || '').startsWith(ym)).forEach(t => {
           if (seen.has(t.id) || t.type === 'transfer' || t.excludedFromTotals) return;
@@ -5259,28 +5211,46 @@ document.addEventListener('DOMContentLoaded', async () => {
     const maxExpIdx = maxExpVal > 0 ? expValues.indexOf(maxExpVal) : -1;
     const minExpIdx = (maxExpVal > 0 && minExpVal !== maxExpVal) ? expValues.indexOf(minExpVal) : -1;
 
-    const chartMaxY = Math.max(100, ...trendMonths.map(m => Math.max(m.inc, m.exp))) * 1.16;
+    const chartMaxY = Math.max(100, ...trendMonths.map(m => Math.max(m.inc, m.exp))) * 1.22;
     const svgW = 360;
-    const svgH = 168;
-    const padL = 26;
-    const padR = 26;
-    const padT = 26;
-    const padB = 26;
+    const svgH = 190;
+    const padL = 30;
+    const padR = 30;
+    const padT = 30;
+    const padB = 28;
     const plotW = svgW - padL - padR;
     const plotH = svgH - padT - padB;
 
     const getX = (idx) => padL + (idx / 5) * plotW;
     const getY = (val) => padT + plotH - (Math.max(0, val) / chartMaxY) * plotH;
 
-    // 3 條輕水平格線
-    const gridLevels = [0.25, 0.5, 0.75, 1];
+    // 平滑曲線（Catmull-Rom → cubic bezier）
+    const smoothPath = (pts) => {
+      if (pts.length < 3) return 'M' + pts.map(p => `${p[0].toFixed(1)},${p[1].toFixed(1)}`).join(' L');
+      let d = `M${pts[0][0].toFixed(1)},${pts[0][1].toFixed(1)}`;
+      for (let i = 0; i < pts.length - 1; i++) {
+        const p0 = pts[Math.max(0, i - 1)], p1 = pts[i], p2 = pts[i + 1], p3 = pts[Math.min(pts.length - 1, i + 2)];
+        const c1x = p1[0] + (p2[0] - p0[0]) / 6, c1y = p1[1] + (p2[1] - p0[1]) / 6;
+        const c2x = p2[0] - (p3[0] - p1[0]) / 6, c2y = p2[1] - (p3[1] - p1[1]) / 6;
+        d += ` C${c1x.toFixed(1)},${c1y.toFixed(1)} ${c2x.toFixed(1)},${c2y.toFixed(1)} ${p2[0].toFixed(1)},${p2[1].toFixed(1)}`;
+      }
+      return d;
+    };
+    const incPts = trendMonths.map((m, idx) => [getX(idx), getY(m.inc)]);
+    const expPts = trendMonths.map((m, idx) => [getX(idx), getY(m.exp)]);
+    const baseY = (svgH - padB).toFixed(1);
+    const incPath = smoothPath(incPts);
+    const expPath = smoothPath(expPts);
+    const incArea = `${incPath} L${getX(5).toFixed(1)},${baseY} L${getX(0).toFixed(1)},${baseY} Z`;
+    const expArea = `${expPath} L${getX(5).toFixed(1)},${baseY} L${getX(0).toFixed(1)},${baseY} Z`;
+
+    // 3 條輕水平格線 + 頂部刻度
+    const gridLevels = [0.33, 0.66, 1];
     const gridLinesSvg = gridLevels.map(ratio => {
       const y = (padT + plotH * (1 - ratio)).toFixed(1);
-      return `<line x1="${padL - 8}" y1="${y}" x2="${svgW - padR + 8}" y2="${y}" stroke="rgba(31,33,36,0.07)" stroke-width="1" stroke-dasharray="3 3" />`;
+      const val = Math.round(chartMaxY * ratio / 1.22);
+      return `<line x1="${padL - 6}" y1="${y}" x2="${svgW - padR + 6}" y2="${y}" stroke="rgba(31,33,36,0.06)" stroke-width="1" /><text x="${padL - 9}" y="${(Number(y) + 3).toFixed(1)}" text-anchor="end" font-size="8" fill="#9AA1A9">£${val >= 1000 ? (val/1000).toFixed(1) + 'k' : val}</text>`;
     }).join('');
-
-    const incPoints = trendMonths.map((m, idx) => `${getX(idx).toFixed(1)},${getY(m.inc).toFixed(1)}`).join(' ');
-    const expPoints = trendMonths.map((m, idx) => `${getX(idx).toFixed(1)},${getY(m.exp).toFixed(1)}`).join(' ');
 
     const selIdx = (ui.trendSelectedIdx >= 0 && ui.trendSelectedIdx < trendMonths.length) ? ui.trendSelectedIdx : 5;
     const selMonthObj = trendMonths[selIdx];
@@ -5293,24 +5263,29 @@ document.addEventListener('DOMContentLoaded', async () => {
       const isMax = idx === maxExpIdx;
       const isMin = idx === minExpIdx;
 
-      const labelY = Math.max(12, cyExp - 9);
+      const expLabelY = Math.max(11, cyExp - 10);
+      const incLabelY = Math.min(svgH - padB - 4, cyInc + 15);
       const badgeTag = isMax ? '最高' : (isMin ? '最低' : '');
       const badgeColor = isMax ? '#B83330' : '#1A6B49';
 
       return `
         <g class="trend-point-hit" data-trend-idx="${idx}">
           <rect x="${(cx - 24).toFixed(1)}" y="0" width="48" height="${svgH}" fill="transparent" />
-          ${isSelected ? `<line x1="${cx.toFixed(1)}" y1="${padT - 6}" x2="${cx.toFixed(1)}" y2="${svgH - padB}" stroke="rgba(31,33,36,0.16)" stroke-width="1.2" />` : ''}
-          <circle cx="${cx.toFixed(1)}" cy="${cyInc.toFixed(1)}" r="${isSelected ? 4 : 2.8}" fill="#1A6B49" stroke="#FFFFFF" stroke-width="1.2" />
-          <circle cx="${cx.toFixed(1)}" cy="${cyExp.toFixed(1)}" r="${isSelected ? 5.2 : 3.8}" fill="${isMax ? '#B83330' : (isMin ? '#1A6B49' : '#1F2124')}" stroke="#FFFFFF" stroke-width="1.5" />
-          <text x="${cx.toFixed(1)}" y="${labelY.toFixed(1)}" text-anchor="middle" font-size="9.5" font-weight="700" fill="${isMax ? '#B83330' : (isMin ? '#1A6B49' : '#1F2124')}">
+          ${isSelected ? `<line x1="${cx.toFixed(1)}" y1="${padT - 8}" x2="${cx.toFixed(1)}" y2="${svgH - padB}" stroke="rgba(31,33,36,0.14)" stroke-width="1.2" />` : ''}
+          ${isSelected ? `<circle cx="${cx.toFixed(1)}" cy="${cyExp.toFixed(1)}" r="9" fill="rgba(31,33,36,0.08)" />` : ''}
+          <circle cx="${cx.toFixed(1)}" cy="${cyInc.toFixed(1)}" r="${isSelected ? 4 : 2.8}" fill="#1A6B49" stroke="#FFFFFF" stroke-width="1.4" />
+          <circle cx="${cx.toFixed(1)}" cy="${cyExp.toFixed(1)}" r="${isSelected ? 5.2 : 3.8}" fill="${isMax ? '#B83330' : '#1F2124'}" stroke="#FFFFFF" stroke-width="1.6" />
+          <text x="${cx.toFixed(1)}" y="${expLabelY.toFixed(1)}" text-anchor="middle" font-size="9.5" font-weight="700" fill="${isMax ? '#B83330' : '#1F2124'}">
             ${formatTrendAmount(m.exp)}
           </text>
           ${badgeTag ? `
-            <text x="${cx.toFixed(1)}" y="${Math.max(9, labelY - 10).toFixed(1)}" text-anchor="middle" font-size="8.5" font-weight="800" fill="${badgeColor}">
+            <text x="${cx.toFixed(1)}" y="${Math.max(9, expLabelY - 10).toFixed(1)}" text-anchor="middle" font-size="8.5" font-weight="800" fill="${badgeColor}">
               ${badgeTag}
             </text>
           ` : ''}
+          <text x="${cx.toFixed(1)}" y="${incLabelY.toFixed(1)}" text-anchor="middle" font-size="8.5" font-weight="600" fill="#1A6B49">
+            ${m.inc > 0 ? formatTrendAmount(m.inc) : ''}
+          </text>
           <text x="${cx.toFixed(1)}" y="${svgH - 6}" text-anchor="middle" font-size="10.5" font-weight="${isSelected || m.isCurrent ? '800' : '500'}" fill="${isSelected || m.isCurrent ? '#1F2124' : '#646B73'}">
             ${m.label}
           </text>
@@ -5331,11 +5306,23 @@ document.addEventListener('DOMContentLoaded', async () => {
           </div>
         </div>
         <div class="trend-chart-wrap">
-          <svg class="trend-svg" viewBox="0 0 ${svgW} ${svgH}" preserveAspectRatio="none">
+          <svg class="trend-svg" viewBox="0 0 ${svgW} ${svgH}">
+            <defs>
+              <linearGradient id="trendExpFill" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="rgba(31,33,36,0.14)" />
+                <stop offset="100%" stop-color="rgba(31,33,36,0.01)" />
+              </linearGradient>
+              <linearGradient id="trendIncFill" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="rgba(26,107,73,0.16)" />
+                <stop offset="100%" stop-color="rgba(26,107,73,0.01)" />
+              </linearGradient>
+            </defs>
             ${gridLinesSvg}
-            <line x1="${padL - 8}" y1="${svgH - padB}" x2="${svgW - padR + 8}" y2="${svgH - padB}" stroke="rgba(31,33,36,0.12)" stroke-width="1" />
-            <polyline fill="none" stroke="#1A6B49" stroke-width="2" stroke-dasharray="4 3" stroke-linecap="round" stroke-linejoin="round" points="${incPoints}" />
-            <polyline fill="none" stroke="#1F2124" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" points="${expPoints}" />
+            <line x1="${padL - 6}" y1="${svgH - padB}" x2="${svgW - padR + 6}" y2="${svgH - padB}" stroke="rgba(31,33,36,0.12)" stroke-width="1" />
+            <path d="${incArea}" fill="url(#trendIncFill)" stroke="none" />
+            <path d="${expArea}" fill="url(#trendExpFill)" stroke="none" />
+            <path d="${incPath}" fill="none" stroke="#1A6B49" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+            <path d="${expPath}" fill="none" stroke="#1F2124" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" />
             ${pointsSvg}
           </svg>
           <div class="trend-tooltip" id="trend-point-tooltip">
