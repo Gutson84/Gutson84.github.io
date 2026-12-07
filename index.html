@@ -7,7 +7,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="Gutsmoney" />
-  <title>Gutsmoney v1.5.0</title>
+  <title>Gutsmoney v1.6.0</title>
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
   <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png" />
@@ -466,6 +466,351 @@
       fill: none;
       stroke-linecap: round;
       stroke-linejoin: round;
+    }
+
+    
+    /* Phase 1: Hero Net Subline & 4-Column Summary Row */
+    .hero-net-subline {
+      font-size: 0.8125rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      font-variant-numeric: tabular-nums;
+      margin-top: 4px;
+    }
+
+    .hero-summary-grid-4 {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border-hairline);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .summary-quad-cell {
+      background: var(--bg-subtle);
+      border-radius: 12px;
+      padding: 8px 6px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      min-width: 0;
+    }
+
+    .summary-quad-head {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 0.6875rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      white-space: nowrap;
+    }
+
+    .summary-quad-val {
+      font-size: 0.8125rem;
+      font-weight: 800;
+      color: var(--text-primary);
+      letter-spacing: -0.02em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 100%;
+    }
+
+    .monogram-badge {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      font-size: 0.6875rem;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      line-height: 1;
+    }
+
+    .monogram-badge.lg {
+      width: 28px;
+      height: 28px;
+      font-size: 0.875rem;
+    }
+
+    .monogram-gold {
+      background: linear-gradient(135deg, #F6E08D 0%, #D4AF37 100%);
+      color: #4A3800;
+      box-shadow: inset 0 0 0 1px rgba(138, 102, 0, 0.25);
+    }
+
+    .monogram-silver {
+      background: linear-gradient(135deg, #EEF1F5 0%, #BCC4CE 100%);
+      color: #2C333A;
+      box-shadow: inset 0 0 0 1px rgba(74, 85, 104, 0.25);
+    }
+
+    .monogram-home {
+      background: #E2E6EC;
+      color: #1F2124;
+    }
+
+    /* Phase 1: G / S 2-Column Interactive Tiles */
+    .family-hero-breakdown {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border-hairline);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .family-member-tile {
+      background: #F1F3F5;
+      border-radius: 16px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      border: 1.5px solid transparent;
+      cursor: pointer;
+      transition: border-color 0.16s ease, background 0.16s ease, transform 0.14s ease;
+    }
+
+    .family-member-tile:active {
+      transform: scale(0.985);
+    }
+
+    .family-member-tile.is-active {
+      border-color: var(--accent-dark);
+      background: #E9ECEF;
+    }
+
+    .family-member-tile-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .family-member-stats {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 0.8125rem;
+    }
+
+    .family-member-stat-line {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .stat-flow-inc {
+      color: var(--income-tone);
+      font-weight: 700;
+    }
+
+    .stat-flow-exp {
+      color: var(--expense-tone);
+      font-weight: 700;
+    }
+
+    .stat-flow-zero {
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    /* Phase 1: Space Segment Control & Horizontal Category Tags */
+    .space-segment-bar {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      background: var(--bg-subtle);
+      border-radius: 14px;
+      padding: 3px;
+      gap: 3px;
+      margin: 10px 0 4px;
+    }
+
+    .space-seg-btn {
+      height: 32px;
+      border: none;
+      border-radius: 11px;
+      background: transparent;
+      color: var(--text-secondary);
+      font-size: 0.8125rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      transition: background 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .space-seg-btn.is-active {
+      background: var(--bg-card);
+      color: var(--text-primary);
+      box-shadow: 0 2px 6px rgba(31, 33, 36, 0.08);
+    }
+
+    .cat-tags-scroll {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      overflow-x: auto;
+      padding: 4px 2px 10px;
+      scrollbar-width: none;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .cat-tags-scroll::-webkit-scrollbar {
+      display: none;
+    }
+
+    .cat-tag-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      height: 28px;
+      padding: 0 10px;
+      border-radius: var(--radius-pill);
+      background: transparent;
+      border: 1px solid var(--border-hairline);
+      color: var(--text-secondary);
+      font-size: 0.75rem;
+      font-weight: 600;
+      white-space: nowrap;
+      flex-shrink: 0;
+      cursor: pointer;
+      font-variant-numeric: tabular-nums;
+      transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .cat-tag-pill.is-active {
+      background: var(--accent-dark);
+      color: #FFFFFF;
+      border-color: var(--accent-dark);
+    }
+
+    .cat-tag-pill.more-pill {
+      background: var(--bg-subtle);
+      border-style: dashed;
+      color: var(--text-primary);
+    }
+
+    
+    /* Phase 2: Family Fund Card & Modal */
+    .family-fund-card {
+      margin-bottom: 14px;
+      cursor: pointer;
+      padding: 16px 18px;
+    }
+
+    .ff-header-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    .ff-summary-line {
+      font-size: 0.8125rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      font-variant-numeric: tabular-nums;
+      margin-bottom: 12px;
+      line-height: 1.4;
+    }
+
+    .ff-envelope-block {
+      margin-bottom: 10px;
+    }
+
+    .ff-envelope-block:last-child {
+      margin-bottom: 0;
+    }
+
+    .ff-env-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 0.8125rem;
+      margin-bottom: 5px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .ff-env-name {
+      font-weight: 700;
+      color: var(--text-primary);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .ff-env-nums {
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .ff-env-nums.is-over {
+      color: var(--expense-tone);
+    }
+
+    .ff-bar-track {
+      width: 100%;
+      height: 9px;
+      background: var(--bg-subtle);
+      border-radius: var(--radius-pill);
+      overflow: hidden;
+    }
+
+    .ff-bar-fill {
+      height: 100%;
+      border-radius: var(--radius-pill);
+      background: var(--income-tone);
+      transition: width 0.35s var(--ease-spring), background 0.2s ease;
+    }
+
+    .ff-bar-fill.is-over {
+      background: var(--expense-tone);
+    }
+
+    .ff-detail-section {
+      background: var(--bg-canvas);
+      border: 1px solid var(--border-hairline);
+      border-radius: 16px;
+      padding: 12px 14px;
+      margin-bottom: 12px;
+    }
+
+    .ff-history-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.75rem;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .ff-history-table th,
+    .ff-history-table td {
+      padding: 7px 4px;
+      text-align: right;
+      border-bottom: 1px solid var(--border-hairline);
+      white-space: nowrap;
+    }
+
+    .ff-history-table th:first-child,
+    .ff-history-table td:first-child {
+      text-align: left;
+    }
+
+    .ff-history-table tr.is-current-row {
+      background: var(--bg-subtle);
+      font-weight: 700;
     }
 
     /* 主視覺本月結餘大卡片 */
@@ -1435,6 +1780,105 @@
     .drill-item { display: flex; justify-content: space-between; align-items: center; padding: 6px 0; border-bottom: 1px solid var(--border-hairline); gap: 8px; }
     .drill-item:last-child { border-bottom: none; }
 
+    /* Phase 3: Trend Chart & Utility YoY Comparison Chart */
+    .trend-chart-wrap { position: relative; width: 100%; user-select: none; }
+    .trend-svg { width: 100%; height: 168px; display: block; overflow: visible; }
+    .trend-point-hit { cursor: pointer; }
+    .trend-tooltip {
+      background: var(--bg-canvas);
+      border: 1px solid var(--border-hairline);
+      border-radius: 14px;
+      padding: 9px 12px;
+      margin-top: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 0.78125rem;
+      font-variant-numeric: tabular-nums;
+    }
+    .yoy-seg-bar {
+      display: inline-flex;
+      background: var(--bg-subtle);
+      border-radius: 11px;
+      padding: 2px;
+      gap: 2px;
+    }
+    .yoy-seg-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 9px;
+      cursor: pointer;
+    }
+    .yoy-seg-btn.is-active {
+      background: var(--bg-card);
+      color: var(--text-primary);
+      box-shadow: 0 1px 4px rgba(31, 33, 36, 0.08);
+    }
+    .yoy-summary-strip {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      margin: 10px 0 12px;
+      font-variant-numeric: tabular-nums;
+    }
+    .yoy-stat-box {
+      background: var(--bg-subtle);
+      border-radius: 12px;
+      padding: 7px 8px;
+      text-align: center;
+    }
+    .yoy-stat-box .lbl { font-size: 0.6875rem; color: var(--text-muted); font-weight: 600; }
+    .yoy-stat-box .val { font-size: 0.875rem; color: var(--text-primary); font-weight: 800; margin-top: 2px; }
+    .yoy-bars-grid {
+      display: grid;
+      grid-template-columns: repeat(12, 1fr);
+      gap: 4px;
+      align-items: end;
+      height: 124px;
+      padding-top: 16px;
+      border-bottom: 1px solid var(--border-hairline);
+    }
+    .yoy-month-col {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      height: 100%;
+      justify-content: flex-end;
+      cursor: pointer;
+    }
+    .yoy-pair {
+      display: flex;
+      align-items: flex-end;
+      gap: 2px;
+      height: 96px;
+      width: 100%;
+      justify-content: center;
+    }
+    .yoy-bar {
+      width: 6px;
+      border-radius: 4px 4px 0 0;
+      transition: height 0.28s var(--ease-spring);
+    }
+    .yoy-bar.prev { background: #CBD2D9; }
+    .yoy-bar.curr { background: #D49A35; }
+    .yoy-bar.empty { height: 2px !important; background: transparent; border-bottom: 1px dashed rgba(31,33,36,0.18); border-radius: 0; }
+    .yoy-m-labels {
+      display: grid;
+      grid-template-columns: repeat(12, 1fr);
+      gap: 4px;
+      margin-top: 5px;
+      text-align: center;
+      font-size: 0.6875rem;
+      color: var(--text-muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+
     /* Receipt Gallery Grid */
     .gallery-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-top: 12px; }
     .gallery-card { background: var(--bg-subtle); border-radius: 16px; overflow: hidden; border: 1px solid var(--border-hairline); cursor: pointer; }
@@ -1626,11 +2070,8 @@
         <div class="hero-number-row">
           <div class="hero-number" id="hero-total">£0.00</div>
         </div>
-        <div class="hero-quick-flow" id="hero-quick-flow">
-          <span>當月入 <strong class="q-in">£0</strong></span>
-          <span>·</span>
-          <span>當月出 <strong class="q-out">£0</strong></span>
-        </div>
+        <div class="hero-net-subline" id="hero-net-subline">本月淨額 £0.00</div>
+        <div class="hero-summary-grid-4" id="hero-summary-grid-4"></div>
         <div class="family-hero-breakdown hidden" id="family-hero-breakdown"></div>
 
         <div class="balance-bottom-action">
@@ -1671,6 +2112,23 @@
         </div>
       </section>
 
+      <!-- Phase 2: 家庭基金卡（僅 family space 顯示） -->
+      <section class="soft-card interactive family-fund-card hidden" id="card-family-fund" role="button" tabindex="0" aria-label="家庭基金詳情">
+        <div class="ff-header-row">
+          <div style="display:inline-flex;align-items:center;gap:7px;">
+            <span class="monogram-badge monogram-home"><svg style="width:11px;height:11px;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9.5L12 3l9 6.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1V9.5z"/></svg></span>
+            <span class="title-md">家庭基金</span>
+            <span class="label-xs" id="ff-card-month-tag">2027-01</span>
+          </div>
+          <span class="expand-pill" style="padding:4px 10px;font-size:0.75rem;">
+            <span>調整 / 歷史</span>
+            <svg class="svg-icon" style="width:12px;height:12px;" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg>
+          </span>
+        </div>
+        <div class="ff-summary-line" id="ff-card-summary-line">本月供款 £1,200 · 上月結轉 £0.00 · 本月可用 £1,200.00</div>
+        <div id="ff-card-envelopes"></div>
+      </section>
+
       <!-- 跨月搜尋模式提示（搜尋時自動收合上方當月結餘卡片） -->
       <div id="search-mode-notice" class="search-mode-notice hidden">
         <span><strong>跨月搜尋</strong></span>
@@ -1683,23 +2141,16 @@
         <button type="button" id="btn-clear-search" class="search-clear-btn hidden" aria-label="清除搜尋">✕</button>
       </div>
 
-      <!-- 明細列表標頭 + 右上方類別篩選器（僅顯示當月有記錄的類別） -->
-      <div class="section-head">
+      <!-- 明細列表標頭 + 人物空間分段控制 + 橫向類別篩選 Tags -->
+      <div class="section-head" style="margin-bottom:4px;">
         <div class="section-title-group">
           <span class="title-md" id="tx-list-title">12月明細</span>
           <span class="label-xs num-tabular" id="tx-count-label">0 筆</span>
         </div>
-        <div class="filter-wrapper">
-          <button type="button" class="filter-trigger" id="filter-trigger">
-            <span id="active-filter-text">全部類別</span>
-            <span id="active-filter-total" class="num-tabular" style="font-size:0.75rem;font-weight:500;color:var(--text-muted);"></span>
-            <svg width="13" height="13" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2">
-              <path d="M5 7.5L10 12.5L15 7.5" stroke-linecap="round" stroke-linejoin="round" />
-            </svg>
-          </button>
-          <div class="filter-menu" id="filter-menu"></div>
-        </div>
+        <span id="active-filter-total" class="label-xs num-tabular" style="font-weight:700;color:var(--text-secondary);"></span>
       </div>
+
+      <div class="cat-tags-scroll" id="home-cat-tags" aria-label="類別篩選"></div>
 
       <section class="soft-card tx-list-card" id="tx-list-container"></section>
       <div class="swipe-hint">點擊編輯 · 左右滑動換月</div>
@@ -1834,7 +2285,7 @@
     <section class="soft-card" style="margin-bottom:14px;">
       <div style="display:flex;justify-content:space-between;align-items:center;">
         <div class="title-md">版本狀態</div>
-        <span class="badge-dot" style="font-weight:700;">Gutsmoney v1.4.0</span>
+        <span class="badge-dot" style="font-weight:700;">Gutsmoney v1.6.0</span>
       </div>
       <p class="label-xs" id="storage-persist-status" style="margin-top:6px;">IndexedDB 離線就緒</p>
     </section>
@@ -2095,6 +2546,88 @@
   </div>
 </div>
 
+<!-- FAMILY FUND DETAIL & CONFIG BOTTOM SHEET -->
+<div id="family-fund-sheet" class="sheet-backdrop" role="dialog" aria-modal="true" aria-labelledby="ff-sheet-title">
+  <div class="sheet-panel" id="family-fund-sheet-panel">
+    <div class="sheet-handle"></div>
+    <div class="sheet-header-row">
+      <div style="display:inline-flex;align-items:center;gap:8px;">
+        <span class="title-md" id="ff-sheet-title">家庭基金詳情</span>
+        <span class="badge-dot" id="ff-sheet-ym-badge" style="font-weight:700;">2027-01</span>
+      </div>
+      <button type="button" class="icon-btn" id="btn-close-ff-sheet" style="height:32px;padding:0 12px;">關閉</button>
+    </div>
+
+    <!-- 當月雙袋摘要與本月分配調整 -->
+    <div class="ff-detail-section">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+        <span class="title-md" style="font-size:0.9375rem;">本月供款與雙袋分配</span>
+        <span class="label-xs">總和鎖定總供款</span>
+      </div>
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px;">
+        <label for="input-ff-total" class="label-sm" style="font-weight:700;">本月總供款 (£)</label>
+        <input type="number" step="0.01" min="0" id="input-ff-total" class="input-clean num-tabular" style="width:130px;text-align:right;font-weight:700;" />
+      </div>
+      <div class="grid-2" style="margin-bottom:10px;">
+        <div>
+          <label for="input-ff-alloc-household" class="label-xs" style="display:block;margin-bottom:4px;font-weight:700;color:var(--text-primary);">家庭支出分配 (£)</label>
+          <input type="number" step="0.01" id="input-ff-alloc-household" class="input-clean num-tabular" style="text-align:right;font-weight:700;" />
+        </div>
+        <div>
+          <label for="input-ff-alloc-utility" class="label-xs" style="display:block;margin-bottom:4px;font-weight:700;color:var(--text-primary);">水電煤稅分配 (£)</label>
+          <input type="number" step="0.01" id="input-ff-alloc-utility" class="input-clean num-tabular" style="text-align:right;font-weight:700;" />
+        </div>
+      </div>
+      <div id="ff-sheet-live-preview" class="label-xs num-tabular" style="margin-bottom:10px;color:var(--text-secondary);"></div>
+      <div style="display:flex;gap:8px;justify-content:flex-end;">
+        <button type="button" class="icon-btn" id="btn-ff-reset-month" style="height:36px;padding:0 12px;">重設為預設 (840 / 360)</button>
+        <button type="button" class="icon-btn" id="btn-ff-save-alloc" style="height:36px;padding:0 16px;background:var(--accent-dark);color:#FFF;border:none;">儲存本月分配</button>
+      </div>
+    </div>
+
+    <!-- 開局結轉設定（2027-01 起計） -->
+    <div class="ff-detail-section">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+        <span class="title-md" style="font-size:0.9375rem;">2027-01 開局結轉</span>
+        <span class="label-xs">2026 年底結餘轉入</span>
+      </div>
+      <div class="grid-2" style="margin-bottom:10px;">
+        <div>
+          <label for="input-ff-open-household" class="label-xs" style="display:block;margin-bottom:4px;font-weight:700;">家庭支出開局 (£)</label>
+          <input type="number" step="0.01" id="input-ff-open-household" class="input-clean num-tabular" placeholder="0.00" style="text-align:right;font-weight:700;" />
+        </div>
+        <div>
+          <label for="input-ff-open-utility" class="label-xs" style="display:block;margin-bottom:4px;font-weight:700;">水電煤稅開局 (£)</label>
+          <input type="number" step="0.01" id="input-ff-open-utility" class="input-clean num-tabular" placeholder="0.00" style="text-align:right;font-weight:700;" />
+        </div>
+      </div>
+      <div style="display:flex;justify-content:flex-end;">
+        <button type="button" class="icon-btn" id="btn-ff-save-opening" style="height:36px;padding:0 16px;background:var(--accent-dark);color:#FFF;border:none;">儲存開局結轉</button>
+      </div>
+    </div>
+
+    <!-- 逐月結轉歷史表（2027-01 起） -->
+    <div class="ff-detail-section" style="margin-bottom:4px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+        <span class="title-md" style="font-size:0.9375rem;">逐月結轉歷史表（2027-01 起）</span>
+        <span class="label-xs">可用 = 結轉 + 分配</span>
+      </div>
+      <div style="overflow-x:auto;">
+        <table class="ff-history-table">
+          <thead>
+            <tr>
+              <th>月份</th>
+              <th>家庭可用/支/結</th>
+              <th>水電稅可用/支/結</th>
+            </tr>
+          </thead>
+          <tbody id="ff-history-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
 <!-- FULLSCREEN IMAGE LIGHTBOX -->
 <div id="lightbox" class="lightbox" role="dialog" aria-modal="true">
   <div class="lightbox-top-bar">
@@ -2107,7 +2640,7 @@
 
 <script>
 document.addEventListener('DOMContentLoaded', async () => {
-  const APP_VERSION = 'Gutsmoney v1.5.0';
+  const APP_VERSION = 'Gutsmoney v1.6.0';
   const DEFAULT_SYNC_URL = ''; // sync URL is per-device (Settings > 雲端同步); never hardcode it in a hosted file
 
   /* ================= LOCAL TIMEZONE HELPERS (Avoid UTC day shift) ================= */
@@ -2163,7 +2696,10 @@ document.addEventListener('DOMContentLoaded', async () => {
     { id: 'transport', name: '交通出行', type: 'expense', color: '#6A7FDB', icon: '<circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/>' },
     { id: 'leisure', name: '休閒購物', type: 'expense', color: '#9E6B8E', icon: '<path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/>' },
     { id: 'salary', name: '每週薪資', type: 'income', color: '#1A6B49', icon: '<rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2"/><path d="M6 12h.01M18 12h.01"/>' },
-    { id: 'other_in', name: '其他收入', type: 'income', color: '#4B9E78', icon: '<line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>' }
+    { id: 'other_in', name: '其他收入', type: 'income', color: '#4B9E78', icon: '<line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>' },
+    { id: 'family_contrib', name: '家庭供款', type: 'income', color: '#1A6B49', icon: '<path d="M3 9.5L12 3l9 6.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1V9.5z"/>' },
+    { id: 'fee', name: '費用', type: 'expense', color: '#4E6E9E', icon: '<rect x="3" y="4" width="18" height="16" rx="2"/><line x1="7" y1="9" x2="17" y2="9"/><line x1="7" y1="13" x2="13" y2="13"/>' },
+    { id: 'personal', name: '個人消費', type: 'expense', color: '#A85C7A', icon: '<circle cx="12" cy="8" r="4"/><path d="M4 20c1.8-4 14.2-4 16 0"/>' }
   ];
 
   // 嚴格隔離非商戶詞庫
@@ -2468,6 +3004,14 @@ document.addEventListener('DOMContentLoaded', async () => {
     syncOutbox: [],
     defaultCurrency: 'GBP',
     recurringRules: [],
+    familyFund: {
+      defaultTotal: 1200,
+      defaultHousehold: 840,
+      defaultUtilityTax: 360,
+      openingHousehold: 0,
+      openingUtilityTax: 0,
+      monthlyAllocations: {}
+    },
     currencies: JSON.parse(JSON.stringify(DEFAULT_CURRENCIES)),
     categories: JSON.parse(JSON.stringify(DEFAULT_CATEGORIES)),
     transactions: [],
@@ -2530,12 +3074,456 @@ document.addEventListener('DOMContentLoaded', async () => {
       receiptThumb: typeof raw.receiptThumb === 'string' && raw.receiptThumb.startsWith('data:image/') ? raw.receiptThumb : '',
       receiptUrl: typeof raw.receiptUrl === 'string' ? raw.receiptUrl : '',
       hasAttachment: Boolean(raw.hasAttachment || raw.receiptThumb || raw.receiptUrl || raw.receiptImg),
+      excludedFromTotals: Boolean(
+        raw.excludedFromTotals ||
+        /^(電費單|煤氣單)$/.test(String(raw.note || '').trim())
+      ),
       ocrText: String(raw.ocrText || ''),
       updatedAt: Number(raw.updatedAt) || Date.now()
     };
   }
 
+  /* ================= FAMILY FUND ENGINE (2027-01+) ================= */
+  const FAMILY_FUND_STORAGE_KEY = 'gutsmoney_family_fund_v1';
+  const FAMILY_FUND_START_YM = '2027-01';
+
+  function getDefaultFamilyFundConfig() {
+    return {
+      defaultTotal: 1200,
+      defaultHousehold: 840,
+      defaultUtilityTax: 360,
+      openingHousehold: 0,
+      openingUtilityTax: 0,
+      monthlyAllocations: {}
+    };
+  }
+
+  function sanitizeFamilyFundConfig(raw) {
+    const base = getDefaultFamilyFundConfig();
+    if (!raw || typeof raw !== 'object') return base;
+    const defTotal = Number(raw.defaultTotal);
+    const defHH = Number(raw.defaultHousehold);
+    const defUT = Number(raw.defaultUtilityTax);
+    const openHH = Number(raw.openingHousehold);
+    const openUT = Number(raw.openingUtilityTax);
+    base.defaultTotal = Number.isFinite(defTotal) && defTotal >= 0 ? Math.round(defTotal * 100) / 100 : 1200;
+    base.defaultHousehold = Number.isFinite(defHH) ? Math.round(defHH * 100) / 100 : 840;
+    base.defaultUtilityTax = Number.isFinite(defUT) ? Math.round(defUT * 100) / 100 : 360;
+    base.openingHousehold = Number.isFinite(openHH) ? Math.round(openHH * 100) / 100 : 0;
+    base.openingUtilityTax = Number.isFinite(openUT) ? Math.round(openUT * 100) / 100 : 0;
+    if (raw.monthlyAllocations && typeof raw.monthlyAllocations === 'object') {
+      Object.entries(raw.monthlyAllocations).forEach(([ym, val]) => {
+        if (!/^\d{4}-\d{2}$/.test(ym) || !val || typeof val !== 'object') return;
+        const hh = Number(val.household);
+        const ut = Number(val.utilityTax);
+        const tot = Number(val.total);
+        if (Number.isFinite(hh) && Number.isFinite(ut)) {
+          base.monthlyAllocations[ym] = {
+            total: Number.isFinite(tot) && tot >= 0 ? Math.round(tot * 100) / 100 : Math.round((hh + ut) * 100) / 100,
+            household: Math.round(hh * 100) / 100,
+            utilityTax: Math.round(ut * 100) / 100
+          };
+        }
+      });
+    }
+    return base;
+  }
+
+  function hasConfiguredFamilyFund(cfg) {
+    if (!cfg || typeof cfg !== 'object') return false;
+    if (Math.abs(Number(cfg.openingHousehold) || 0) > 0.0001) return true;
+    if (Math.abs(Number(cfg.openingUtilityTax) || 0) > 0.0001) return true;
+    if (Math.abs((Number(cfg.defaultTotal) || 1200) - 1200) > 0.0001) return true;
+    if (Math.abs((Number(cfg.defaultHousehold) || 840) - 840) > 0.0001) return true;
+    if (Math.abs((Number(cfg.defaultUtilityTax) || 360) - 360) > 0.0001) return true;
+    if (cfg.monthlyAllocations && Object.keys(cfg.monthlyAllocations).length > 0) return true;
+    return false;
+  }
+
+  function loadFamilyFundFromLocalStorage() {
+    try {
+      const raw = localStorage.getItem(FAMILY_FUND_STORAGE_KEY);
+      if (!raw) return null;
+      return sanitizeFamilyFundConfig(JSON.parse(raw));
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function saveFamilyFundToLocalStorage() {
+    try {
+      state.familyFund = sanitizeFamilyFundConfig(state.familyFund);
+      localStorage.setItem(FAMILY_FUND_STORAGE_KEY, JSON.stringify(state.familyFund));
+    } catch (e) {}
+  }
+
+  function ensureRequiredCategoriesExist() {
+    let added = false;
+    const ensureCat = (id, name, type, color, icon) => {
+      const exists = state.categories.some(c => c.id === id || (c.name === name && c.type === type));
+      if (!exists) {
+        state.categories.push({ id, name, type, color, icon });
+        added = true;
+      }
+    };
+    ensureCat('family_contrib', '家庭供款', 'income', '#1A6B49', '<path d="M3 9.5L12 3l9 6.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1V9.5z"/>');
+    ensureCat('family_contrib_out', '家庭供款', 'expense', '#1A6B49', '<path d="M3 9.5L12 3l9 6.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1V9.5z"/>');
+    ensureCat('fee', '費用', 'expense', '#4E6E9E', '<rect x="3" y="4" width="18" height="16" rx="2"/><line x1="7" y1="9" x2="17" y2="9"/><line x1="7" y1="13" x2="13" y2="13"/>');
+    ensureCat('personal', '個人消費', 'expense', '#A85C7A', '<circle cx="12" cy="8" r="4"/><path d="M4 20c1.8-4 14.2-4 16 0"/>');
+    return added;
+  }
+
+  function findCategoryIdByNameOrId(preferredId, catName, type) {
+    const byId = state.categories.find(c => c.id === preferredId && c.type === type);
+    if (byId) return byId.id;
+    const byName = state.categories.find(c => c.name === catName && c.type === type);
+    if (byName) return byName.id;
+    return preferredId;
+  }
+
+  function ensureFamilyFundRecurringRules() {
+    ensureRequiredCategoriesExist();
+    if (!Array.isArray(state.recurringRules)) state.recurringRules = [];
+    const existingIds = new Set(state.recurringRules.map(r => r.id));
+
+    const contribCatId = findCategoryIdByNameOrId('family_contrib', '家庭供款', 'income');
+    const contribOutCatId = findCategoryIdByNameOrId('family_contrib_out', '家庭供款', 'expense');
+    const feeCatId = findCategoryIdByNameOrId('fee', '費用', 'expense');
+    const utilCatId = findCategoryIdByNameOrId('utility', '水電煤', 'expense');
+
+    const presetRules = [
+      {
+        id: 'ff_rule_contrib_out_g',
+        space: 'gutson',
+        freq: 'monthly',
+        dayAnchor: 'first',
+        type: 'expense',
+        amount: 900,
+        currency: 'GBP',
+        rateToGBP: 1,
+        category: contribOutCatId,
+        subCategory: '',
+        merchant: '家庭基金',
+        account: '',
+        note: '',
+        startDate: '2027-01-01',
+        nextDate: '2027-01-01',
+        skippedDates: [],
+        excludedDates: [],
+        active: true
+      },
+      {
+        id: 'ff_rule_contrib_out_s',
+        space: 'sandy',
+        freq: 'monthly',
+        dayAnchor: 'first',
+        type: 'expense',
+        amount: 300,
+        currency: 'GBP',
+        rateToGBP: 1,
+        category: contribOutCatId,
+        subCategory: '',
+        merchant: '家庭基金',
+        account: '',
+        note: '',
+        startDate: '2027-01-01',
+        nextDate: '2027-01-01',
+        skippedDates: [],
+        excludedDates: [],
+        active: true
+      },
+      {
+        id: 'ff_rule_contrib_g',
+        space: 'family',
+        freq: 'monthly',
+        dayAnchor: 'first',
+        type: 'income',
+        amount: 900,
+        currency: 'GBP',
+        rateToGBP: 1,
+        category: contribCatId,
+        subCategory: '',
+        merchant: 'Gutson',
+        account: '',
+        note: '',
+        startDate: '2027-01-01',
+        nextDate: '2027-01-01',
+        skippedDates: [],
+        excludedDates: [],
+        active: true
+      },
+      {
+        id: 'ff_rule_contrib_s',
+        space: 'family',
+        freq: 'monthly',
+        dayAnchor: 'first',
+        type: 'income',
+        amount: 300,
+        currency: 'GBP',
+        rateToGBP: 1,
+        category: contribCatId,
+        subCategory: '',
+        merchant: 'Sandy',
+        account: '',
+        note: '',
+        startDate: '2027-01-01',
+        nextDate: '2027-01-01',
+        skippedDates: [],
+        excludedDates: [],
+        active: true
+      },
+      {
+        id: 'ff_rule_council_tax',
+        space: 'family',
+        freq: 'monthly',
+        dayAnchor: 'last',
+        type: 'expense',
+        amount: 174.25,
+        currency: 'GBP',
+        rateToGBP: 1,
+        category: feeCatId,
+        subCategory: '',
+        merchant: 'Council Tax',
+        account: '',
+        note: '',
+        startDate: '2027-01-31',
+        nextDate: '2027-01-31',
+        skippedDates: [],
+        excludedDates: [],
+        active: true
+      },
+      {
+        id: 'ff_rule_bt_broadband',
+        space: 'family',
+        freq: 'monthly',
+        dayAnchor: 'last',
+        type: 'expense',
+        amount: 31.00,
+        currency: 'GBP',
+        rateToGBP: 1,
+        category: utilCatId,
+        subCategory: '寬頻網絡',
+        merchant: 'BT Broadband',
+        account: '',
+        note: '',
+        startDate: '2027-01-31',
+        nextDate: '2027-01-31',
+        skippedDates: [],
+        excludedDates: [],
+        active: true
+      },
+      {
+        id: 'ff_rule_electricity',
+        space: 'family',
+        freq: 'monthly',
+        dayAnchor: 'last',
+        type: 'expense',
+        amount: 86.00,
+        currency: 'GBP',
+        rateToGBP: 1,
+        category: utilCatId,
+        subCategory: '電費',
+        merchant: 'Electricity',
+        account: '',
+        note: 'Sheet 月結',
+        startDate: '2027-01-31',
+        nextDate: '2027-01-31',
+        skippedDates: [],
+        excludedDates: [],
+        active: true
+      },
+      {
+        id: 'ff_rule_gas',
+        space: 'family',
+        freq: 'monthly',
+        dayAnchor: 'last',
+        type: 'expense',
+        amount: 22.00,
+        currency: 'GBP',
+        rateToGBP: 1,
+        category: utilCatId,
+        subCategory: '煤氣費',
+        merchant: 'Gas',
+        account: '',
+        note: 'Sheet 月結',
+        startDate: '2027-01-31',
+        nextDate: '2027-01-31',
+        skippedDates: [],
+        excludedDates: [],
+        active: true
+      }
+    ];
+
+    let changed = false;
+    for (const pr of presetRules) {
+      if (!existingIds.has(pr.id)) {
+        state.recurringRules.push({ ...pr, updatedAt: Date.now() });
+        changed = true;
+      }
+    }
+    return changed;
+  }
+
+  /**
+   * 家庭基金支出歸屬（僅 family space 支出）：
+   * - 水電煤稅 ('utilityTax'):
+   *     1) 類別「水電煤」全部 (id === 'utility' 或名稱 === '水電煤')
+   *     2) 類別「費用」且 merchant 含 Council Tax（大小寫不分）
+   *     3) 類別「汽車」且 note/merchant/subCategory 含 MOT、Service、Insurance、tyres（大小寫不分）
+   * - 排除：類別「個人消費」(id === 'personal' 或名稱 === '個人消費') → return null
+   * - 家庭支出 ('household'): 其餘 family space 支出（包含停車費等汽車細額）
+   */
+  function classifyFamilyFundExpense(tx) {
+    if (!tx || tx.type !== 'expense' || tx.excludedFromTotals) return null;
+    if (normalizeSpaceKey(tx.space, 'gutson') !== 'family') return null;
+    const catObj = getCategoryObj(tx.category);
+    const catId = tx.category || '';
+    const catName = (catObj?.name || '').trim();
+
+    if (catId === 'personal' || catName === '個人消費') return null;
+    if (catId === 'utility' || catName === '水電煤') return 'utilityTax';
+
+    const merchantStr = String(tx.merchant || '');
+    const noteStr = String(tx.note || '');
+    const subStr = String(tx.subCategory || '');
+
+    if ((catId === 'fee' || catName === '費用') && /council\s*tax/i.test(merchantStr)) {
+      return 'utilityTax';
+    }
+    if ((catId === 'car' || catName === '汽車') && /(mot|service|insurance|tyres?)/i.test(`${merchantStr} ${noteStr} ${subStr}`)) {
+      return 'utilityTax';
+    }
+    return 'household';
+  }
+
+  function getMonthAllocation(ym) {
+    const cfg = sanitizeFamilyFundConfig(state.familyFund);
+    const custom = cfg.monthlyAllocations[ym];
+    if (custom) {
+      return {
+        total: custom.total,
+        household: custom.household,
+        utilityTax: custom.utilityTax,
+        isCustom: true
+      };
+    }
+    return {
+      total: cfg.defaultTotal,
+      household: cfg.defaultHousehold,
+      utilityTax: cfg.defaultUtilityTax,
+      isCustom: false
+    };
+  }
+
+  function listMonthsBetween(startYM, endYM) {
+    if (endYM < startYM) return [];
+    const [sy, sm] = startYM.split('-').map(Number);
+    const [ey, em] = endYM.split('-').map(Number);
+    const out = [];
+    let y = sy, m = sm;
+    let guard = 0;
+    while ((y < ey || (y === ey && m <= em)) && guard < 240) {
+      guard++;
+      out.push(`${y}-${String(m).padStart(2, '0')}`);
+      m++;
+      if (m > 12) { m = 1; y++; }
+    }
+    return out;
+  }
+
+  function computeFamilyFundLedger(targetYM) {
+    const cfg = sanitizeFamilyFundConfig(state.familyFund);
+    const curRealYM = getLocalTodayISO().slice(0, 7);
+    const maxDataYM = state.transactions.reduce((acc, t) => {
+      const ym = (t.date || '').slice(0, 7);
+      return ym > acc ? ym : acc;
+    }, FAMILY_FUND_START_YM);
+    const endYM = [targetYM, curRealYM, maxDataYM].sort().pop();
+    const months = listMonthsBetween(FAMILY_FUND_START_YM, endYM);
+
+    // Pre-aggregate family space expenses by month (include virtual previews for future months)
+    const expByMonth = new Map();
+    const allFamilyPool = [...getSpaceTransactions('family')];
+    const existingIds = new Set(allFamilyPool.map(t => t.id));
+    (virtualProjectedTxs || []).forEach(v => {
+      if (normalizeSpaceKey(v.space, 'family') === 'family' && (v.date || '').slice(0, 7) > curRealYM) {
+        const realMirrorId = `rec_${v.recurringRuleId}_${v.date}`;
+        if (!existingIds.has(realMirrorId)) allFamilyPool.push(v);
+      }
+    });
+
+    allFamilyPool.forEach(tx => {
+      const ym = (tx.date || '').slice(0, 7);
+      if (ym < FAMILY_FUND_START_YM) return;
+      const bucket = classifyFamilyFundExpense(tx);
+      if (!bucket) return;
+      const rate = Number(tx.rateToGBP) > 0 ? Number(tx.rateToGBP) : (state.currencies[tx.currency]?.rateToGBP || 1);
+      const valGBP = (Number(tx.amount) || 0) * rate;
+      const cur = expByMonth.get(ym) || { household: 0, utilityTax: 0 };
+      cur[bucket] += valGBP;
+      expByMonth.set(ym, cur);
+    });
+
+    let carryHH = cfg.openingHousehold;
+    let carryUT = cfg.openingUtilityTax;
+    const rows = [];
+
+    for (const ym of months) {
+      const alloc = getMonthAllocation(ym);
+      const spent = expByMonth.get(ym) || { household: 0, utilityTax: 0 };
+      const spentHH = Math.round(spent.household * 100) / 100;
+      const spentUT = Math.round(spent.utilityTax * 100) / 100;
+
+      const availHH = Math.round((carryHH + alloc.household) * 100) / 100;
+      const availUT = Math.round((carryUT + alloc.utilityTax) * 100) / 100;
+
+      const endHH = Math.round((availHH - spentHH) * 100) / 100;
+      const endUT = Math.round((availUT - spentUT) * 100) / 100;
+
+      rows.push({
+        ym,
+        totalContrib: alloc.total,
+        carryInHH: carryHH,
+        carryInUT: carryUT,
+        carryInTotal: Math.round((carryHH + carryUT) * 100) / 100,
+        allocHH: alloc.household,
+        allocUT: alloc.utilityTax,
+        availHH,
+        availUT,
+        availTotal: Math.round((availHH + availUT) * 100) / 100,
+        spentHH,
+        spentUT,
+        endHH,
+        endUT
+      });
+
+      carryHH = endHH;
+      carryUT = endUT;
+    }
+
+    const selectedRow = rows.find(r => r.ym === targetYM) || {
+      ym: targetYM,
+      totalContrib: getMonthAllocation(targetYM).total,
+      carryInHH: cfg.openingHousehold,
+      carryInUT: cfg.openingUtilityTax,
+      carryInTotal: Math.round((cfg.openingHousehold + cfg.openingUtilityTax) * 100) / 100,
+      allocHH: getMonthAllocation(targetYM).household,
+      allocUT: getMonthAllocation(targetYM).utilityTax,
+      availHH: Math.round((cfg.openingHousehold + getMonthAllocation(targetYM).household) * 100) / 100,
+      availUT: Math.round((cfg.openingUtilityTax + getMonthAllocation(targetYM).utilityTax) * 100) / 100,
+      availTotal: Math.round((cfg.openingHousehold + cfg.openingUtilityTax + getMonthAllocation(targetYM).total) * 100) / 100,
+      spentHH: 0,
+      spentUT: 0,
+      endHH: Math.round((cfg.openingHousehold + getMonthAllocation(targetYM).household) * 100) / 100,
+      endUT: Math.round((cfg.openingUtilityTax + getMonthAllocation(targetYM).utilityTax) * 100) / 100
+    };
+
+    return { rows, selectedRow };
+  }
+
   async function saveMetaToIDB() {
+    state.familyFund = sanitizeFamilyFundConfig(state.familyFund);
+    saveFamilyFundToLocalStorage();
     const payload = {
       key: 'app_meta',
       schemaVersion: 3,
@@ -2546,6 +3534,7 @@ document.addEventListener('DOMContentLoaded', async () => {
       syncOutbox: Array.isArray(state.syncOutbox) ? state.syncOutbox : [],
       defaultCurrency: state.defaultCurrency || 'GBP',
       recurringRules: Array.isArray(state.recurringRules) ? state.recurringRules : [],
+      familyFund: state.familyFund,
       currencies: state.currencies,
       categories: state.categories,
       merchants: state.merchants
@@ -2574,6 +3563,8 @@ document.addEventListener('DOMContentLoaded', async () => {
         state.syncOutbox = Array.isArray(meta.syncOutbox) ? meta.syncOutbox : [];
         state.defaultCurrency = (meta.defaultCurrency && DEFAULT_CURRENCIES[meta.defaultCurrency]) ? meta.defaultCurrency : 'GBP';
         state.recurringRules = Array.isArray(meta.recurringRules) ? meta.recurringRules : [];
+        const lsFund = loadFamilyFundFromLocalStorage();
+        state.familyFund = lsFund || sanitizeFamilyFundConfig(meta.familyFund);
         state.currencies = { ...DEFAULT_CURRENCIES, ...(meta.currencies || {}) };
         // Lock GBP as unit base
         state.currencies.GBP = { ...DEFAULT_CURRENCIES.GBP, ...(state.currencies.GBP || {}), rateToGBP: 1 };
@@ -2598,7 +3589,8 @@ document.addEventListener('DOMContentLoaded', async () => {
           loaded.push(clean);
         }
         state.transactions = loaded;
-        if (migratedSpaceCount > 0 || (meta.schemaVersion || 1) < 3) {
+        const rulesAdded = ensureFamilyFundRecurringRules();
+        if (migratedSpaceCount > 0 || rulesAdded || (meta.schemaVersion || 1) < 3) {
           await saveMetaToIDB();
         }
         // Intentionally skip autoHealIncomeCategories on boot (avoids rewriting history)
@@ -2643,6 +3635,9 @@ document.addEventListener('DOMContentLoaded', async () => {
         }
         state.transactions = migratedTxs;
       }
+      const freshLsFund = loadFamilyFundFromLocalStorage();
+      if (freshLsFund) state.familyFund = freshLsFund;
+      ensureFamilyFundRecurringRules();
       await saveMetaToIDB();
       await updatePersistStatus();
     } catch (err) {
@@ -2655,7 +3650,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 
 
   /* ================= RECURRING TRANSACTIONS LAZY GENERATOR ================= */
-  function addIntervalToDate(isoDate, freq) {
+  function addIntervalToDate(isoDate, freq, dayAnchor = '') {
     const [y, m, d] = isoDate.split('-').map(Number);
     const dt = new Date(y, m - 1, d);
     if (freq === 'weekly') {
@@ -2663,6 +3658,10 @@ document.addEventListener('DOMContentLoaded', async () => {
     } else if (freq === 'biweekly') {
       dt.setDate(dt.getDate() + 14);
     } else if (freq === 'monthly') {
+      if (dayAnchor === 'last') {
+        const lastDay = new Date(y, m + 1, 0);
+        return `${lastDay.getFullYear()}-${String(lastDay.getMonth() + 1).padStart(2, '0')}-${String(lastDay.getDate()).padStart(2, '0')}`;
+      }
       const targetMonth = dt.getMonth() + 1;
       dt.setMonth(targetMonth);
       if (dt.getMonth() !== targetMonth % 12) dt.setDate(0);
@@ -2731,7 +3730,7 @@ document.addEventListener('DOMContentLoaded', async () => {
               generatedCount++;
             }
           }
-          cursor = addIntervalToDate(cursor, rule.freq);
+          cursor = addIntervalToDate(cursor, rule.freq, rule.dayAnchor || '');
           rule.nextDate = cursor;
           rule.updatedAt = Date.now();
           rulesUpdated = true;
@@ -2760,7 +3759,7 @@ document.addEventListener('DOMContentLoaded', async () => {
               recurringRuleId: rule.id
             });
           }
-          virtualCursor = addIntervalToDate(virtualCursor, rule.freq);
+          virtualCursor = addIntervalToDate(virtualCursor, rule.freq, rule.dayAnchor || '');
         }
       }
 
@@ -2777,6 +3776,8 @@ document.addEventListener('DOMContentLoaded', async () => {
 
   let ui = {
     heroExpanded: false,
+    homeMemberFilter: 'ALL', // 'ALL' | 'family' | 'gutson' | 'sandy'
+    catTagsExpanded: false,
     selectedFilter: 'ALL',
     searchQuery: '',
     editingTxId: null,
@@ -2786,7 +3787,10 @@ document.addEventListener('DOMContentLoaded', async () => {
     editingMerchantOldName: null,
     pendingConfirm: null,
     expandedChartCats: new Set(),
-    expandedChartMembers: new Set()
+    expandedChartMembers: new Set(),
+    trendSelectedIdx: 5,
+    yoyUtilityTab: 'Electricity',
+    yoySelectedMonth: null
   };
 
   let draft = {
@@ -3022,7 +4026,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     let inGBP = 0;
     let outGBP = 0;
     txs.forEach(tx => {
-      if (tx.type === 'transfer') return;
+      if (tx.type === 'transfer' || tx.excludedFromTotals) return;
       const amt = Number(tx.amount) || 0;
       const rate = Number(tx.rateToGBP) > 0 ? Number(tx.rateToGBP) : (state.currencies[tx.currency]?.rateToGBP || 1);
       const val = amt * rate;
@@ -3041,6 +4045,8 @@ document.addEventListener('DOMContentLoaded', async () => {
       state.activeSpace = SPACES[(idx + 1) % SPACES.length];
     }
     ui.selectedFilter = 'ALL';
+    ui.homeMemberFilter = 'ALL';
+    ui.catTagsExpanded = false;
     await saveMetaToIDB();
     await materializeRecurringTransactions(getSelectedMonthKey());
     renderAll();
@@ -3300,6 +4306,10 @@ document.addEventListener('DOMContentLoaded', async () => {
         lockBodyScroll(false);
         return;
       }
+      if (document.getElementById('family-fund-sheet').classList.contains('open')) {
+        closeFamilyFundSheet();
+        return;
+      }
       if (document.getElementById('add-sheet').classList.contains('open')) {
         closeAddSheet();
       }
@@ -3347,6 +4357,106 @@ document.addEventListener('DOMContentLoaded', async () => {
     }
   }
 
+  function setHomeMemberFilter(targetVal) {
+    const valid = ['ALL', 'family', 'gutson', 'sandy'];
+    const nextVal = valid.includes(targetVal) ? targetVal : 'ALL';
+    ui.homeMemberFilter = nextVal;
+    ui.selectedFilter = 'ALL';
+    ui.catTagsExpanded = false;
+    renderHome();
+  }
+
+  function syncHomeSpaceSegmentUI() {
+    // 嚴格分開：人物篩選已移除，space 切換係唯一人物機制
+    ui.homeMemberFilter = 'ALL';
+  }
+
+  function getBaseFilteredHomeList(monthTxs, isSearching) {
+    let baseList = monthTxs;
+    if (isSearching) {
+      const q = ui.searchQuery.trim().toLowerCase();
+      baseList = getVisibleTxs(state.activeSpace).filter(t => {
+        const catName = getCategoryObj(t.category).name.toLowerCase();
+        return (t.merchant || '').toLowerCase().includes(q)
+          || (t.note || '').toLowerCase().includes(q)
+          || (t.subCategory || '').toLowerCase().includes(q)
+          || (t.account || '').toLowerCase().includes(q)
+          || catName.includes(q)
+          || String(t.amount).includes(q)
+          || (t.date || '').includes(q);
+      });
+    }
+    return baseList;
+  }
+
+  function renderHomeCategoryTags(baseList) {
+    const container = document.getElementById('home-cat-tags');
+    if (!container) return;
+
+    // 依當前人物篩選後的交易計算各類別本月金額（GBP等值），按大至小排序
+    const catTotals = new Map();
+    baseList.forEach(t => {
+      if (t.type === 'transfer' || t.excludedFromTotals) return;
+      const cid = t.category || 'uncategorized';
+      const amt = Number(t.amount) || 0;
+      const rate = Number(t.rateToGBP) > 0 ? Number(t.rateToGBP) : (state.currencies[t.currency]?.rateToGBP || 1);
+      catTotals.set(cid, (catTotals.get(cid) || 0) + amt * rate);
+    });
+
+    const sortedCats = [...catTotals.entries()]
+      .sort((a, b) => b[1] - a[1])
+      .map(([cid, totalGBP]) => ({
+        id: cid,
+        name: getCategoryObj(cid).name,
+        totalGBP
+      }));
+
+    const validIds = new Set(['ALL', ...sortedCats.map(c => c.id)]);
+    if (!validIds.has(ui.selectedFilter)) {
+      ui.selectedFilter = 'ALL';
+    }
+
+    const MAX_VISIBLE_CATS = 8;
+    const needCollapse = sortedCats.length > MAX_VISIBLE_CATS;
+    const selectedIdx = sortedCats.findIndex(c => c.id === ui.selectedFilter);
+    const shouldExpand = ui.catTagsExpanded || (needCollapse && selectedIdx >= MAX_VISIBLE_CATS);
+    const visibleCats = (needCollapse && !shouldExpand) ? sortedCats.slice(0, MAX_VISIBLE_CATS) : sortedCats;
+
+    let html = `
+      <button type="button" class="cat-tag-pill ${ui.selectedFilter === 'ALL' ? 'is-active' : ''}" data-cat-tag="ALL">
+        全部
+      </button>
+    `;
+
+    html += visibleCats.map(c => {
+      const activeCls = ui.selectedFilter === c.id ? 'is-active' : '';
+      const amtLabel = formatCompactMoney('£', c.totalGBP, 'GBP');
+      return `
+        <button type="button" class="cat-tag-pill ${activeCls}" data-cat-tag="${escapeHTML(c.id)}">
+          <span>${escapeHTML(c.name)}</span>
+          <span>${amtLabel}</span>
+        </button>
+      `;
+    }).join('');
+
+    if (needCollapse && !shouldExpand) {
+      const hiddenCount = sortedCats.length - MAX_VISIBLE_CATS;
+      html += `
+        <button type="button" class="cat-tag-pill more-pill" data-cat-tag="__MORE__">
+          更多 +${hiddenCount}
+        </button>
+      `;
+    } else if (needCollapse && shouldExpand) {
+      html += `
+        <button type="button" class="cat-tag-pill more-pill" data-cat-tag="__LESS__">
+          收起
+        </button>
+      `;
+    }
+
+    container.innerHTML = html;
+  }
+
   function renderAll(animateDir = null) {
     try {
       updateSpaceSwitcherAppearance();
@@ -3361,19 +4471,19 @@ document.addEventListener('DOMContentLoaded', async () => {
       }
 
       document.getElementById('current-month-label').textContent = `${selectedYear}年${selectedMonth}月`;
+      const selYMForLabel = `${selectedYear}-${String(selectedMonth).padStart(2, '0')}`;
       document.getElementById('balance-title-label').innerHTML = isFamily
-        ? `<span class="hero-month-badge">${selectedMonth}月</span><span class="hero-title-suffix">全家總結餘（家庭+雙人）</span>`
-        : `<span class="hero-month-badge">${selectedMonth}月</span><span class="hero-title-suffix">${escapeHTML(spaceLabel)}結餘</span>`;
+        ? `<span class="hero-month-badge">${selectedMonth}月</span><span class="hero-title-suffix">${selYMForLabel >= FAMILY_FUND_START_YM ? '家庭基金結餘' : '家庭本月結餘'}</span>`
+        : `<span class="hero-month-badge">${selectedMonth}月</span><span class="hero-title-suffix">${escapeHTML(spaceLabel)}本月結餘</span>`;
 
       document.getElementById('tx-list-title').textContent = ui.searchQuery
         ? `${spaceLabel} · 跨月搜尋`
-        : (isFamily ? `${selectedMonth}月家庭明細` : `${selectedMonth}月${spaceLabel}明細`);
+        : (isFamily ? `${selectedMonth}月明細` : `${selectedMonth}月${spaceLabel}明細`);
 
       document.getElementById('stats-month-title').textContent = `${selectedMonth}月圖表`;
       const subEl = document.getElementById('stats-space-subtitle');
       if (subEl) subEl.textContent = `${spaceLabel}空間`;
 
-      renderFilterMenu();
       renderHome();
       if (document.getElementById('view-stats').classList.contains('active')) renderStats();
       if (document.getElementById('view-data').classList.contains('active')) renderSettings();
@@ -3388,47 +4498,141 @@ document.addEventListener('DOMContentLoaded', async () => {
     }
   }
 
-  /* 類別篩選器：保持清爽純文字選項，不放雜亂數字 */
-  function renderFilterMenu() {
-    const menu = document.getElementById('filter-menu');
-    const trigger = document.getElementById('filter-trigger');
-    const monthTxs = getMonthTransactions(state.activeSpace);
-    const activeCatIds = new Set(monthTxs.map(t => t.category).filter(Boolean));
-    const activeMonthCats = state.categories.filter(c => activeCatIds.has(c.id));
+  function fmtSignedGBP(val) {
+    const num = Math.round((Number(val) || 0) * 100) / 100;
+    const sign = num > 0.004 ? '+' : (num < -0.004 ? '-' : '');
+    return `${sign}£${Math.abs(num).toLocaleString('en-GB', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+  }
 
-    const validIds = ['ALL', 'INCOME_ONLY', 'EXPENSE_ONLY', 'RECEIPTS', ...activeMonthCats.map(c => c.id)];
-    if (!validIds.includes(ui.selectedFilter)) {
-      ui.selectedFilter = 'ALL';
+  function fmtPlainGBP(val) {
+    const num = Math.round((Number(val) || 0) * 100) / 100;
+    const sign = num < -0.004 ? '-' : '';
+    return `${sign}£${Math.abs(num).toLocaleString('en-GB', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+  }
+
+  function renderFamilyFundCard(visible) {
+    const cardEl = document.getElementById('card-family-fund');
+    if (!cardEl) return;
+    if (!visible) {
+      cardEl.classList.add('hidden');
+      return;
+    }
+    cardEl.classList.remove('hidden');
+
+    const selYM = getSelectedMonthKey();
+    const calcYM = selYM < FAMILY_FUND_START_YM ? FAMILY_FUND_START_YM : selYM;
+    const { selectedRow } = computeFamilyFundLedger(calcYM);
+
+    const tagEl = document.getElementById('ff-card-month-tag');
+    if (tagEl) {
+      tagEl.textContent = selYM < FAMILY_FUND_START_YM ? '2027-01 起計' : selYM;
     }
 
-    let label = '全部類別';
-    if (ui.selectedFilter === 'INCOME_ONLY') label = '僅看收入';
-    else if (ui.selectedFilter === 'EXPENSE_ONLY') label = '僅看支出';
-    else if (ui.selectedFilter === 'RECEIPTS') label = '僅看附圖';
-    else if (ui.selectedFilter !== 'ALL') {
-      const cat = activeMonthCats.find(c => c.id === ui.selectedFilter);
-      if (cat) label = cat.name;
+    const contribStr = formatCompactMoney('£', selectedRow.totalContrib, 'GBP');
+    const carryColor = selectedRow.carryInTotal < -0.004 ? 'var(--expense-tone)' : 'var(--text-primary)';
+    const availColor = selectedRow.availTotal < -0.004 ? 'var(--expense-tone)' : 'var(--text-primary)';
+    const sumLineEl = document.getElementById('ff-card-summary-line');
+    if (sumLineEl) {
+      sumLineEl.innerHTML = `本月供款 <strong style="color:var(--text-primary);">${contribStr}</strong> · 上月結轉 <strong style="color:${carryColor};">${fmtSignedGBP(selectedRow.carryInTotal)}</strong> · 本月可用 <strong style="color:${availColor};">${fmtPlainGBP(selectedRow.availTotal)}</strong>`;
     }
-    document.getElementById('active-filter-text').textContent = label;
-    trigger.classList.toggle('has-active-filter', ui.selectedFilter !== 'ALL');
 
-    const options = [
-      { id: 'ALL', name: '全部類別' },
-      { id: 'INCOME_ONLY', name: '僅看收入' },
-      { id: 'EXPENSE_ONLY', name: '僅看支出' },
-      ...activeMonthCats.map(c => ({ id: c.id, name: c.name })),
-      { id: 'RECEIPTS', name: '僅看附圖' }
-    ];
-
-    menu.innerHTML = options.map(opt => {
-      const sel = ui.selectedFilter === opt.id;
+    const renderEnvRow = (label, spent, avail, endCarry) => {
+      const isOver = endCarry < -0.004 || spent > avail + 0.004;
+      const pct = avail > 0 ? Math.min(100, Math.max(0, Math.round((spent / avail) * 100))) : (spent > 0 ? 100 : 0);
+      const overBadge = isOver
+        ? `<span class="badge-dot danger" style="margin-left:4px;">超支 結轉 ${fmtSignedGBP(endCarry)}</span>`
+        : `<span class="label-xs">結轉 ${fmtSignedGBP(endCarry)}</span>`;
       return `
-        <button type="button" class="filter-option ${sel ? 'is-selected' : ''}" data-filter="${escapeHTML(opt.id)}">
-          <span>${escapeHTML(opt.name)}</span>
-          ${sel ? '<strong style="color:var(--text-primary);">✓</strong>' : ''}
-        </button>
+        <div class="ff-envelope-block">
+          <div class="ff-env-head">
+            <span class="ff-env-name">
+              <span>${escapeHTML(label)}</span>
+              ${overBadge}
+            </span>
+            <span class="ff-env-nums ${isOver ? 'is-over' : ''}">
+              已用 ${fmtPlainGBP(spent)} / 可用 ${fmtPlainGBP(avail)}
+            </span>
+          </div>
+          <div class="ff-bar-track">
+            <div class="ff-bar-fill ${isOver ? 'is-over' : ''}" style="width:${pct}%;"></div>
+          </div>
+        </div>
       `;
-    }).join('');
+    };
+
+    const envBox = document.getElementById('ff-card-envelopes');
+    if (envBox) {
+      envBox.innerHTML =
+        renderEnvRow('家庭支出', selectedRow.spentHH, selectedRow.availHH, selectedRow.endHH) +
+        renderEnvRow('水電煤稅', selectedRow.spentUT, selectedRow.availUT, selectedRow.endUT);
+    }
+  }
+
+  function openFamilyFundSheet() {
+    lastFocusedEl = document.activeElement;
+    renderFamilyFundSheet();
+    const sheet = document.getElementById('family-fund-sheet');
+    sheet.classList.add('open');
+    lockBodyScroll(true);
+    trapFocusInModal(sheet);
+  }
+
+  function closeFamilyFundSheet() {
+    document.getElementById('family-fund-sheet').classList.remove('open');
+    lockBodyScroll(false);
+    if (lastFocusedEl) lastFocusedEl.focus();
+  }
+
+  function renderFamilyFundSheet() {
+    const selYM = getSelectedMonthKey();
+    const targetYM = selYM < FAMILY_FUND_START_YM ? FAMILY_FUND_START_YM : selYM;
+    const cfg = sanitizeFamilyFundConfig(state.familyFund);
+    const alloc = getMonthAllocation(targetYM);
+
+    document.getElementById('ff-sheet-ym-badge').textContent = targetYM;
+    document.getElementById('input-ff-total').value = alloc.total.toFixed(2);
+    document.getElementById('input-ff-alloc-household').value = alloc.household.toFixed(2);
+    document.getElementById('input-ff-alloc-utility').value = alloc.utilityTax.toFixed(2);
+
+    document.getElementById('input-ff-open-household').value = cfg.openingHousehold.toFixed(2);
+    document.getElementById('input-ff-open-utility').value = cfg.openingUtilityTax.toFixed(2);
+
+    updateFamilyFundLivePreview(targetYM);
+
+    const { rows } = computeFamilyFundLedger(targetYM);
+    const tbody = document.getElementById('ff-history-tbody');
+    if (tbody) {
+      tbody.innerHTML = [...rows].reverse().map(r => {
+        const hhColor = r.endHH < -0.004 ? 'var(--expense-tone)' : 'var(--income-tone)';
+        const utColor = r.endUT < -0.004 ? 'var(--expense-tone)' : 'var(--income-tone)';
+        return `
+          <tr class="${r.ym === targetYM ? 'is-current-row' : ''}">
+            <td>${escapeHTML(r.ym)}</td>
+            <td>
+              <div>可用 ${fmtPlainGBP(r.availHH)} · 支 ${fmtPlainGBP(r.spentHH)}</div>
+              <div style="color:${hhColor};font-weight:700;">結轉 ${fmtSignedGBP(r.endHH)}</div>
+            </td>
+            <td>
+              <div>可用 ${fmtPlainGBP(r.availUT)} · 支 ${fmtPlainGBP(r.spentUT)}</div>
+              <div style="color:${utColor};font-weight:700;">結轉 ${fmtSignedGBP(r.endUT)}</div>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+  }
+
+  function updateFamilyFundLivePreview(targetYM) {
+    const { selectedRow } = computeFamilyFundLedger(targetYM);
+    const tot = parseFloat(document.getElementById('input-ff-total').value) || 0;
+    const hh = parseFloat(document.getElementById('input-ff-alloc-household').value) || 0;
+    const ut = parseFloat(document.getElementById('input-ff-alloc-utility').value) || 0;
+    const previewAvailHH = Math.round((selectedRow.carryInHH + hh) * 100) / 100;
+    const previewAvailUT = Math.round((selectedRow.carryInUT + ut) * 100) / 100;
+    const previewEl = document.getElementById('ff-sheet-live-preview');
+    if (previewEl) {
+      previewEl.textContent = `試算可用（含上月結轉）：家庭支出 ${fmtPlainGBP(previewAvailHH)} · 水電煤稅 ${fmtPlainGBP(previewAvailUT)}（合計 £${tot.toFixed(2)}）`;
+    }
   }
 
   function renderHome() {
@@ -3438,6 +4642,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     const isSearching = Boolean(ui.searchQuery.trim());
     document.getElementById('card-balance').classList.toggle('hidden', isSearching);
     document.getElementById('search-mode-notice').classList.toggle('hidden', !isSearching);
+    renderFamilyFundCard(isFamily && !isSearching);
 
     let monthInGBP = 0;
     let monthOutGBP = 0;
@@ -3448,10 +4653,8 @@ document.addEventListener('DOMContentLoaded', async () => {
       monthHasFlowByCur[c] = false;
     });
 
-    // Unified visible list: family = family+gutson+sandy de-duped by id (same source as the tx list)
-    const monthTxsForBalance = getMonthTransactions(state.activeSpace);
-    monthTxsForBalance.forEach(tx => {
-      if (tx.type === 'transfer') return;
+    monthTxs.forEach(tx => {
+      if (tx.type === 'transfer' || tx.excludedFromTotals) return;
       const amt = Number(tx.amount) || 0;
       const rate = Number(tx.rateToGBP) > 0 ? Number(tx.rateToGBP) : (state.currencies[tx.currency]?.rateToGBP || 1);
       const inGBP = amt * rate;
@@ -3467,59 +4670,111 @@ document.addEventListener('DOMContentLoaded', async () => {
       }
     });
 
-    const sharedSum = isFamily ? computeSpaceMonthSummary('family') : null;
-    const gutsonSum = isFamily ? computeSpaceMonthSummary('gutson') : null;
-    const sandySum = isFamily ? computeSpaceMonthSummary('sandy') : null;
+    const sharedSum = computeSpaceMonthSummary('family');
+    const gutsonSum = computeSpaceMonthSummary('gutson');
+    const sandySum = computeSpaceMonthSummary('sandy');
 
     const monthBalanceGBP = monthInGBP - monthOutGBP;
     const heroEl = document.getElementById('hero-total');
-    const negArrowHtml = monthBalanceGBP < 0
+    // 嚴格分開：家庭主數字 = 家庭基金結餘（2027-01 起）；個人 = 本月結餘
+    const selYMForHero = `${selectedYear}-${String(selectedMonth).padStart(2, '0')}`;
+    let heroValueGBP = monthBalanceGBP;
+    let fundEndTotal = null;
+    if (isFamily && selYMForHero >= FAMILY_FUND_START_YM) {
+      const { selectedRow } = computeFamilyFundLedger(selYMForHero);
+      fundEndTotal = Math.round((selectedRow.endHH + selectedRow.endUT) * 100) / 100;
+      heroValueGBP = fundEndTotal;
+    }
+    const negArrowHtml = heroValueGBP < 0
       ? `<span style="display:inline-flex;align-items:center;margin-right:3px;"><svg class="svg-icon" style="width:24px;height:24px;stroke-width:2.4;" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><polyline points="19 12 12 19 5 12"/></svg></span>`
       : '';
-    heroEl.innerHTML = `${negArrowHtml}£${Math.abs(monthBalanceGBP).toLocaleString('en-GB', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
-    heroEl.style.color = monthBalanceGBP < 0 ? 'var(--expense-tone)' : 'var(--text-primary)';
+    heroEl.innerHTML = `${negArrowHtml}£${Math.abs(heroValueGBP).toLocaleString('en-GB', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+    heroEl.style.color = heroValueGBP < 0 ? 'var(--expense-tone)' : 'var(--text-primary)';
+
+    // 副行：家庭 = 全家本月淨額（全 spaces）；個人 = 累計結餘
+    const netSublineEl = document.getElementById('hero-net-subline');
+    if (netSublineEl) {
+      if (isFamily) {
+        const allNet = (sharedSum.inGBP - sharedSum.outGBP) + (gutsonSum.inGBP - gutsonSum.outGBP) + (sandySum.inGBP - sandySum.outGBP);
+        const s = allNet > 0.004 ? '+' : (allNet < -0.004 ? '-' : '');
+        const c = allNet > 0.004 ? 'var(--income-tone)' : (allNet < -0.004 ? 'var(--expense-tone)' : 'var(--text-muted)');
+        netSublineEl.innerHTML = `全家本月淨額 <strong style="color:${c};font-weight:700;">${s}£${Math.abs(allNet).toLocaleString('en-GB', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</strong>`;
+      } else {
+        let cum = 0;
+        getSpaceTransactions(state.activeSpace).forEach(tx => {
+          if (tx.type === 'transfer' || tx.excludedFromTotals) return;
+          const rate = Number(tx.rateToGBP) > 0 ? Number(tx.rateToGBP) : (state.currencies[tx.currency]?.rateToGBP || 1);
+          cum += (tx.type === 'income' ? 1 : -1) * (Number(tx.amount) || 0) * rate;
+        });
+        const s = cum < -0.004 ? '-' : '';
+        const c = cum < -0.004 ? 'var(--expense-tone)' : 'var(--text-secondary)';
+        netSublineEl.innerHTML = `累計結餘 <strong style="color:${c};font-weight:700;">${s}£${Math.abs(cum).toLocaleString('en-GB', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</strong>`;
+      }
+    }
 
     const inStr = formatCompactMoney('£', monthInGBP, 'GBP');
     const outStr = formatCompactMoney('£', monthOutGBP, 'GBP');
 
-    // 降低版面過多紅綠視覺干擾：快速總覽改用中性深色文字呈現
-    document.getElementById('hero-quick-flow').innerHTML = `
-      <span>${isFamily ? '全家總入' : '當月入'} <strong style="color:var(--text-primary);font-weight:700;">${inStr}</strong></span>
-      <span>·</span>
-      <span>${isFamily ? '全家總出' : '當月出'} <strong style="color:var(--text-primary);font-weight:700;">${outStr}</strong></span>
-    `;
+    // 摘要：家庭 = 基金語言三格（供款｜家庭支出｜水電煤稅）；個人 = 收入｜支出
+    const summaryGrid4El = document.getElementById('hero-summary-grid-4');
+    if (summaryGrid4El) {
+      summaryGrid4El.classList.remove('hidden');
+      const houseSvg = `<span class="monogram-badge monogram-home"><svg style="width:11px;height:11px;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9.5L12 3l9 6.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1V9.5z"/></svg></span>`;
+      const inBadge = `<span class="monogram-badge" style="background:var(--income-bg);color:var(--income-tone);">↑</span>`;
+      const outBadge = `<span class="monogram-badge" style="background:var(--expense-bg, #FDECEC);color:var(--expense-tone);">↓</span>`;
+      const boltBadge = `<span class="monogram-badge" style="background:#E0F2FE;color:#0369A1;"><svg style="width:11px;height:11px;" viewBox="0 0 24 24" fill="currentColor"><path d="M13 2L4.5 13.5H11L9.5 22 19 9.5h-6.5L13 2z"/></svg></span>`;
+      const fmt = v => formatCompactMoney('£', v, 'GBP');
+      if (isFamily) {
+        summaryGrid4El.style.gridTemplateColumns = 'repeat(3, 1fr)';
+        let contribGBP = sharedSum.inGBP, spentHH = sharedSum.outGBP, spentUT = 0;
+        if (selYMForHero >= FAMILY_FUND_START_YM) {
+          const { selectedRow } = computeFamilyFundLedger(selYMForHero);
+          contribGBP = selectedRow.totalContrib;
+          spentHH = selectedRow.spentHH;
+          spentUT = selectedRow.spentUT;
+        } else {
+          monthTxs.forEach(tx => {
+            if (classifyFamilyFundExpense(tx) === 'utilityTax') {
+              const rate = Number(tx.rateToGBP) > 0 ? Number(tx.rateToGBP) : (state.currencies[tx.currency]?.rateToGBP || 1);
+              spentUT += (Number(tx.amount) || 0) * rate;
+            }
+          });
+          spentHH = Math.max(0, sharedSum.outGBP - spentUT);
+        }
+        summaryGrid4El.innerHTML = `
+          <div class="summary-quad-cell">
+            <div class="summary-quad-head">${inBadge}<span>供款</span></div>
+            <div class="summary-quad-val" style="color:${contribGBP > 0 ? 'var(--income-tone)' : 'var(--text-muted)'};">${fmt(contribGBP)}</div>
+          </div>
+          <div class="summary-quad-cell">
+            <div class="summary-quad-head">${houseSvg}<span>家庭支出</span></div>
+            <div class="summary-quad-val">${fmt(spentHH)}</div>
+          </div>
+          <div class="summary-quad-cell">
+            <div class="summary-quad-head">${boltBadge}<span>水電煤稅</span></div>
+            <div class="summary-quad-val">${fmt(spentUT)}</div>
+          </div>
+        `;
+      } else {
+        summaryGrid4El.style.gridTemplateColumns = 'repeat(2, 1fr)';
+        summaryGrid4El.innerHTML = `
+          <div class="summary-quad-cell">
+            <div class="summary-quad-head">${inBadge}<span>收入</span></div>
+            <div class="summary-quad-val" style="color:${monthInGBP > 0 ? 'var(--income-tone)' : 'var(--text-muted)'};">${fmt(monthInGBP)}</div>
+          </div>
+          <div class="summary-quad-cell">
+            <div class="summary-quad-head">${outBadge}<span>支出</span></div>
+            <div class="summary-quad-val">${fmt(monthOutGBP)}</div>
+          </div>
+        `;
+      }
+    }
 
-    // 主卡片（家庭總覽）：三欄 共同 / Gutson / Sandy（單空間加總；主數字用合併列表）
+    // 人物格仔已移除（嚴格分開，space 切換係唯一人物機制）
     const familyBreakdownEl = document.getElementById('family-hero-breakdown');
-    if (isFamily && familyBreakdownEl && sharedSum && gutsonSum && sandySum) {
-      familyBreakdownEl.style.gridTemplateColumns = 'repeat(3, 1fr)';
-      familyBreakdownEl.classList.remove('hidden');
-      const tile = (label, avatarBg, avatarColor, avatarLetter, sum) => `
-        <div class="family-member-tile" style="pointer-events:none;">
-          <div class="family-member-tile-head">
-            <span class="family-member-id">
-              <span class="member-avatar-sm" style="background:${avatarBg};color:${avatarColor};">${avatarLetter}</span>
-              <span>${label}</span>
-            </span>
-            <span class="label-xs">${sum.count} 筆</span>
-          </div>
-          <div class="family-member-stats">
-            <div class="family-member-stat-line">
-              <span>收入</span>
-              <strong>${formatCompactMoney('£', sum.inGBP, 'GBP')}</strong>
-            </div>
-            <div class="family-member-stat-line">
-              <span>支出</span>
-              <strong>${formatCompactMoney('£', sum.outGBP, 'GBP')}</strong>
-            </div>
-          </div>
-        </div>`;
-      familyBreakdownEl.innerHTML =
-        tile('共同', '#E9ECEF', '#1F2124', '共', sharedSum) +
-        tile('Gutson', '#E6EEF6', '#1E4E79', 'G', gutsonSum) +
-        tile('Sandy', '#F5E8EF', '#7A3B5E', 'S', sandySum);
-    } else if (familyBreakdownEl) {
+    if (familyBreakdownEl) {
       familyBreakdownEl.classList.add('hidden');
+      familyBreakdownEl.innerHTML = '';
     }
 
     document.getElementById('flow-compact-summary').innerHTML =
@@ -3545,7 +4800,6 @@ document.addEventListener('DOMContentLoaded', async () => {
     document.getElementById('ratio-in-pct').textContent = `收入 ${inPct}%`;
     document.getElementById('ratio-out-pct').textContent = `支出 ${outPct}%`;
 
-    // 各貨幣淨收支改用克制深色字體，避免整排紅綠雜訊
     const activeCurrencies = Object.keys(state.currencies)
       .filter(c => monthHasFlowByCur[c])
       .sort((a, b) => Math.abs(monthNetByCur[b]) - Math.abs(monthNetByCur[a]));
@@ -3567,41 +4821,87 @@ document.addEventListener('DOMContentLoaded', async () => {
         `<div class="label-xs" style="width:100%;text-align:center;padding:4px 0;">當月尚無貨幣收支</div>`;
     }
 
-    // 跨月搜尋：與可見範圍一致（家庭 = 三空間合併）
-    let baseList = monthTxs;
-    if (isSearching) {
-      const q = ui.searchQuery.trim().toLowerCase();
-      baseList = getVisibleTxs(state.activeSpace).filter(t => {
-        const catName = getCategoryObj(t.category).name.toLowerCase();
-        return (t.merchant || '').toLowerCase().includes(q)
-          || (t.note || '').toLowerCase().includes(q)
-          || (t.subCategory || '').toLowerCase().includes(q)
-          || (t.account || '').toLowerCase().includes(q)
-          || catName.includes(q)
-          || String(t.amount).includes(q)
-          || (t.date || '').includes(q);
-      });
+    // 同步分段控制狀態 + 依人物篩選生成類別 Tags
+    syncHomeSpaceSegmentUI();
+    const baseList = getBaseFilteredHomeList(monthTxs, isSearching);
+    renderHomeCategoryTags(baseList);
+
+    const isMemberFiltered = isFamily && (ui.homeMemberFilter === 'gutson' || ui.homeMemberFilter === 'sandy');
+
+    // 當選取 G / S 格仔（或分段控制 G/S）且未額外點選特定類別時，顯示該人物類別彙總；點選類別 tag 後顯示該類別明細
+    let filteredList = baseList;
+    if (ui.selectedFilter !== 'ALL') {
+      filteredList = baseList.filter(t => t.category === ui.selectedFilter);
     }
 
-    let filteredList = baseList;
-    if (ui.selectedFilter === 'INCOME_ONLY') {
-      filteredList = baseList.filter(t => t.type === 'income');
-    } else if (ui.selectedFilter === 'EXPENSE_ONLY') {
-      filteredList = baseList.filter(t => t.type === 'expense');
-    } else if (ui.selectedFilter === 'RECEIPTS') {
-      filteredList = baseList.filter(t => t.hasAttachment);
-    } else if (ui.selectedFilter !== 'ALL') {
-      filteredList = baseList.filter(t => t.category === ui.selectedFilter);
+    const listEl = document.getElementById('tx-list-container');
+    const filterTotalEl = document.getElementById('active-filter-total');
+
+    if (isMemberFiltered && ui.selectedFilter === 'ALL' && !isSearching) {
+      const catAgg = new Map();
+      let totalMemberGBP = 0;
+      baseList.forEach(t => {
+        if (t.type === 'transfer' || t.excludedFromTotals) return;
+        const cid = t.category || 'uncategorized';
+        const amt = Number(t.amount) || 0;
+        const rate = Number(t.rateToGBP) > 0 ? Number(t.rateToGBP) : (state.currencies[t.currency]?.rateToGBP || 1);
+        const val = amt * rate;
+        const curEntry = catAgg.get(cid) || { id: cid, type: t.type, totalGBP: 0, count: 0 };
+        curEntry.totalGBP += val;
+        curEntry.count += 1;
+        catAgg.set(cid, curEntry);
+        totalMemberGBP += (t.type === 'income' ? val : -val);
+      });
+
+      const summaryRows = [...catAgg.values()].sort((a, b) => b.totalGBP - a.totalGBP);
+      document.getElementById('tx-count-label').textContent = `${summaryRows.length} 類 · ${baseList.length} 筆`;
+      if (filterTotalEl) {
+        const s = totalMemberGBP > 0.004 ? '+' : (totalMemberGBP < -0.004 ? '-' : '');
+        filterTotalEl.textContent = baseList.length ? `${s}${formatCompactMoney('£', Math.abs(totalMemberGBP), 'GBP')}` : '';
+      }
+
+      if (!summaryRows.length) {
+        const mLabel = ui.homeMemberFilter === 'gutson' ? 'G' : 'S';
+        listEl.innerHTML = `<div style="padding:32px 0;text-align:center;" class="label-sm">${mLabel} 本月暫無類別記錄</div>`;
+        return;
+      }
+
+      listEl.innerHTML = summaryRows.map(row => {
+        const cat = getCategoryObj(row.id);
+        const isInc = row.type === 'income';
+        return `
+          <div class="tx-item" data-summary-cat="${escapeHTML(row.id)}">
+            <div class="tx-left">
+              <div class="cat-icon-box ${isInc ? 'income' : ''}">
+                <svg viewBox="0 0 24 24">${cat.icon}</svg>
+              </div>
+              <div class="tx-meta">
+                <div class="tx-title">${escapeHTML(cat.name)}</div>
+                <div class="tx-sub">
+                  <span>共 ${row.count} 筆</span>
+                  <span>· 點擊檢視明細</span>
+                </div>
+              </div>
+            </div>
+            <div class="tx-right">
+              <div class="tx-amount ${isInc ? 'income' : ''}" style="${isInc ? '' : 'color:var(--text-primary);'}">
+                <span>${isInc ? '+' : '-'}£${row.totalGBP.toLocaleString('en-GB', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+      return;
     }
 
     document.getElementById('tx-count-label').textContent = `${filteredList.length} 筆`;
 
-    const filterTotalEl = document.getElementById('active-filter-total');
     if (filterTotalEl) {
       if (filteredList.length > 0) {
         let catNetGBP = 0;
         let catAbsGBP = 0;
         filteredList.forEach(t => {
+          if (t.type === 'transfer' || t.excludedFromTotals) return;
           const amt = Number(t.amount) || 0;
           const rate = Number(t.rateToGBP) > 0 ? Number(t.rateToGBP) : (state.currencies[t.currency]?.rateToGBP || 1);
           const val = amt * rate;
@@ -3619,7 +4919,6 @@ document.addEventListener('DOMContentLoaded', async () => {
       }
     }
 
-    const listEl = document.getElementById('tx-list-container');
     if (!filteredList.length) {
       const spaceName = SPACE_LABELS[state.activeSpace] || '家庭';
       const emptyMsg = isSearching
@@ -3629,7 +4928,6 @@ document.addEventListener('DOMContentLoaded', async () => {
       return;
     }
 
-    // 明細列表：僅收入保留柔和綠色標示，一般支出回歸沉穩深炭色，大幅減少畫面紅綠雜亂感
     const sorted = [...filteredList].sort((a, b) => (b.date || '').localeCompare(a.date || ''));
     const txRowsHtml = sorted.map(tx => {
       const cat = getCategoryObj(tx.category);
@@ -3653,6 +4951,7 @@ document.addEventListener('DOMContentLoaded', async () => {
       const accTag = (tx.account && tx.type !== 'transfer') ? `<span class="badge-dot">${escapeHTML(tx.account)}</span>` : '';
       const noteTag = (tx.note && tx.note !== titleText) ? `<span class="badge-dot">${escapeHTML(tx.note)}</span>` : '';
       const recTag = tx.recurringRuleId ? `<span class="badge-dot">↻</span>` : '';
+      const exclTag = tx.excludedFromTotals ? `<span class="badge-dot" title="用量月帳單，不重複計入支出總數">不計總數</span>` : '';
       const receiptTag = tx.hasAttachment ? `<span class="badge-dot" style="color:var(--text-primary);">附圖</span>` : '';
       const dateDisplay = isSearching ? tx.date : (tx.date || '').slice(5);
       const cachedThumb = tx.receiptThumb || (tx.hasAttachment ? (attachmentUrlCache.get(tx.id) || '') : '');
@@ -3670,7 +4969,7 @@ document.addEventListener('DOMContentLoaded', async () => {
               <div class="tx-title">${escapeHTML(titleText)}</div>
               <div class="tx-sub">
                 <span>${escapeHTML(dateDisplay)}</span>
-                ${transferSubHtml}${showCatBadge}${spaceBadgeHtml}${virtualBadgeHtml}${extraTag}${accTag}${noteTag}${recTag}${receiptTag}
+                ${transferSubHtml}${showCatBadge}${spaceBadgeHtml}${virtualBadgeHtml}${extraTag}${accTag}${noteTag}${recTag}${exclTag}${receiptTag}
               </div>
             </div>
           </div>
@@ -3733,6 +5032,179 @@ document.addEventListener('DOMContentLoaded', async () => {
     `;
   }
 
+  function formatTrendAmount(val) {
+    const abs = Math.abs(val);
+    if (abs === 0) return '£0';
+    if (abs >= 100 || Math.abs(abs - Math.round(abs)) < 0.05) {
+      return `£${Math.round(abs)}`;
+    }
+    return `£${abs.toFixed(1)}`;
+  }
+
+  function renderUtilityYoYCard() {
+    // 僅讀取：類別「水電煤」、merchant=Electricity/Gas、note=「電費單」或「煤氣單」
+    // 嚴格排除 note=「Sheet 月結」與其他付款口徑紀錄
+    const kind = ui.yoyUtilityTab === 'Gas' ? 'Gas' : 'Electricity';
+    const targetNote = kind === 'Electricity' ? '電費單' : '煤氣單';
+    const currYear = selectedYear;
+    const prevYear = selectedYear - 1;
+
+    const byYearMonth = { [prevYear]: Array(12).fill(null), [currYear]: Array(12).fill(null) };
+
+    const seenIds = new Set();
+    state.transactions.forEach(t => {
+      if (!t || t.deleted || seenIds.has(t.id)) return;
+      seenIds.add(t.id);
+      const catObj = getCategoryObj(t.category);
+      const isUtilCat = t.category === 'utility' || (catObj && catObj.name === '水電煤');
+      if (!isUtilCat) return;
+      const merch = String(t.merchant || '').trim();
+      const note = String(t.note || '').trim();
+      if (note === 'Sheet 月結') return;
+      if (merch.toLowerCase() !== kind.toLowerCase()) return;
+      if (note !== targetNote) return;
+
+      const dStr = safeDateStr(t.date, false);
+      if (!dStr) return;
+      const y = parseInt(dStr.slice(0, 4), 10);
+      const mIdx = parseInt(dStr.slice(5, 7), 10) - 1;
+      if ((y === currYear || y === prevYear) && mIdx >= 0 && mIdx < 12) {
+        const rate = Number(t.rateToGBP) > 0 ? Number(t.rateToGBP) : (state.currencies[t.currency]?.rateToGBP || 1);
+        const val = (Number(t.amount) || 0) * rate;
+        byYearMonth[y][mIdx] = (byYearMonth[y][mIdx] || 0) + val;
+      }
+    });
+
+    const prevArr = byYearMonth[prevYear];
+    const currArr = byYearMonth[currYear];
+
+    // 全年總數與差額（£ 與 %）；若有未出單月份，同時計算已出單同月對比差額與全年總額
+    let prevFullTotal = 0;
+    let prevMatchedTotal = 0;
+    let currTotal = 0;
+    let matchedMonths = 0;
+    for (let i = 0; i < 12; i++) {
+      if (prevArr[i] !== null) prevFullTotal += prevArr[i];
+      if (currArr[i] !== null) {
+        currTotal += currArr[i];
+        if (prevArr[i] !== null) {
+          prevMatchedTotal += prevArr[i];
+          matchedMonths++;
+        }
+      }
+    }
+
+    const baseComparePrev = matchedMonths > 0 && matchedMonths < 12 ? prevMatchedTotal : prevFullTotal;
+    const diffGBP = currTotal - baseComparePrev;
+    const diffPct = baseComparePrev > 0 ? (diffGBP / baseComparePrev) * 100 : 0;
+    const diffSign = diffGBP > 0.004 ? '+' : (diffGBP < -0.004 ? '-' : '');
+    const pctSign = diffPct > 0.05 ? '+' : (diffPct < -0.05 ? '-' : '');
+    const diffColor = diffGBP > 0.004 ? 'var(--expense-tone)' : (diffGBP < -0.004 ? 'var(--income-tone)' : 'var(--text-primary)');
+
+    const allVals = [...prevArr, ...currArr].filter(v => v !== null && v > 0);
+    const maxBarVal = Math.max(10, ...allVals);
+
+    const selM = (ui.yoySelectedMonth !== null && ui.yoySelectedMonth >= 0 && ui.yoySelectedMonth < 12)
+      ? ui.yoySelectedMonth
+      : null;
+
+    const barsHtml = Array.from({ length: 12 }, (_, idx) => {
+      const pVal = prevArr[idx];
+      const cVal = currArr[idx];
+      const pH = pVal !== null ? Math.max(4, Math.round((pVal / maxBarVal) * 90)) : 0;
+      const cH = cVal !== null ? Math.max(4, Math.round((cVal / maxBarVal) * 90)) : 0;
+      const isSel = selM === idx;
+      return `
+        <div class="yoy-month-col" data-yoy-month="${idx}" style="${isSel ? 'background:var(--bg-subtle);border-radius:6px;' : ''}">
+          <div class="yoy-pair">
+            ${pVal !== null
+              ? `<div class="yoy-bar prev" style="height:${pH}px;" title="${prevYear}年${idx + 1}月 £${pVal.toFixed(2)}"></div>`
+              : `<div class="yoy-bar empty" title="${prevYear}年${idx + 1}月 無數據"></div>`}
+            ${cVal !== null
+              ? `<div class="yoy-bar curr" style="height:${cH}px;" title="${currYear}年${idx + 1}月 £${cVal.toFixed(2)}"></div>`
+              : `<div class="yoy-bar empty" title="${currYear}年${idx + 1}月 未出單"></div>`}
+          </div>
+        </div>
+      `;
+    }).join('');
+
+    const labelsHtml = Array.from({ length: 12 }, (_, idx) => {
+      const isSel = selM === idx;
+      return `<span style="${isSel ? 'color:var(--text-primary);font-weight:800;' : ''}">${idx + 1}</span>`;
+    }).join('');
+
+    let monthDetailHtml = '';
+    if (selM !== null) {
+      const pVal = prevArr[selM];
+      const cVal = currArr[selM];
+      const pStr = pVal !== null ? `£${pVal.toFixed(2)}` : '無數據';
+      const cStr = cVal !== null ? `£${cVal.toFixed(2)}` : '未出單';
+      let mDiffStr = '';
+      if (pVal !== null && cVal !== null) {
+        const d = cVal - pVal;
+        const p = pVal > 0 ? (d / pVal) * 100 : 0;
+        const s = d > 0.004 ? '+' : (d < -0.004 ? '-' : '');
+        mDiffStr = ` · 差額 ${s}£${Math.abs(d).toFixed(2)} (${s}${Math.abs(p).toFixed(1)}%)`;
+      }
+      monthDetailHtml = `
+        <div class="trend-tooltip" style="margin-top:8px;">
+          <span style="font-weight:700;color:var(--text-primary);">${selM + 1}月明細</span>
+          <span style="color:var(--text-secondary);">${prevYear}: <strong>${pStr}</strong> · ${currYear}: <strong>${cStr}</strong>${mDiffStr}</span>
+        </div>
+      `;
+    }
+
+    const compareSubNote = (matchedMonths > 0 && matchedMonths < 12)
+      ? `（同期 1–${matchedMonths}月 £${prevMatchedTotal.toFixed(2)}）`
+      : '';
+
+    return `
+      <section class="soft-card chart-card">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px;">
+          <div>
+            <span class="title-md">電費 / 煤氣同比</span>
+            <span class="label-xs" style="margin-left:6px;">${prevYear} vs ${currYear}</span>
+          </div>
+          <div class="yoy-seg-bar" role="tablist" aria-label="能源類別切換">
+            <button type="button" class="yoy-seg-btn ${kind === 'Electricity' ? 'is-active' : ''}" data-yoy-tab="Electricity">電費</button>
+            <button type="button" class="yoy-seg-btn ${kind === 'Gas' ? 'is-active' : ''}" data-yoy-tab="Gas">煤氣</button>
+          </div>
+        </div>
+
+        <div style="display:flex;align-items:center;gap:12px;font-size:0.75rem;color:var(--text-secondary);">
+          <span><span class="legend-dot" style="background:#CBD2D9;"></span>${prevYear} 全年</span>
+          <span><span class="legend-dot" style="background:#D49A35;"></span>${currYear} 帳單</span>
+          <span class="label-xs" style="margin-left:auto;">用量月口徑</span>
+        </div>
+
+        <div class="yoy-summary-strip">
+          <div class="yoy-stat-box">
+            <div class="lbl">${prevYear} 全年</div>
+            <div class="val">£${prevFullTotal.toFixed(2)}</div>
+          </div>
+          <div class="yoy-stat-box">
+            <div class="lbl">${currYear} 累計</div>
+            <div class="val">£${currTotal.toFixed(2)}</div>
+          </div>
+          <div class="yoy-stat-box">
+            <div class="lbl">同比差額${matchedMonths > 0 && matchedMonths < 12 ? ` (1-${matchedMonths}月)` : ''}</div>
+            <div class="val" style="color:${diffColor};">${diffSign}£${Math.abs(diffGBP).toFixed(2)} (${pctSign}${Math.abs(diffPct).toFixed(1)}%)</div>
+          </div>
+        </div>
+
+        ${compareSubNote ? `<div class="label-xs" style="margin-bottom:4px;">${prevYear} 同期參考${compareSubNote} · 未出單月份留空</div>` : ''}
+
+        <div class="yoy-bars-grid">
+          ${barsHtml}
+        </div>
+        <div class="yoy-m-labels">
+          ${labelsHtml}
+        </div>
+        ${monthDetailHtml}
+      </section>
+    `;
+  }
+
   function renderStats() {
     const container = document.getElementById('stats-content');
     const isFamily = state.activeSpace === 'family';
@@ -3753,7 +5225,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     const spaceTxs = getAggregatedTxs(getSpaceTransactions);
     const monthTxs = getAggregatedTxs(getMonthTransactions);
 
-    // 1. 近6個月收支對比走勢
+    // 1. 近6個月收支走勢（折線圖 + 每點金額標示 + 輕水平格線 + 最高/最低標示 + 點擊出 tooltip）
     const trendMonths = [];
     for (let i = 5; i >= 0; i--) {
       const d = new Date(selectedYear, selectedMonth - 1 - i, 1);
@@ -3763,7 +5235,7 @@ document.addEventListener('DOMContentLoaded', async () => {
       const targetSpaces = isFamily ? ['family', 'gutson', 'sandy'] : [state.activeSpace];
       targetSpaces.forEach(sp => {
         getSpaceTransactions(sp).filter(t => (t.date || '').startsWith(ym)).forEach(t => {
-          if (seen.has(t.id)) return;
+          if (seen.has(t.id) || t.type === 'transfer' || t.excludedFromTotals) return;
           seen.add(t.id);
           const rate = Number(t.rateToGBP) > 0 ? Number(t.rateToGBP) : (state.currencies[t.currency]?.rateToGBP || 1);
           const val = Number(t.amount) * rate;
@@ -3771,30 +5243,120 @@ document.addEventListener('DOMContentLoaded', async () => {
           else exp += val;
         });
       });
-      trendMonths.push({ label: `${d.getMonth() + 1}月`, inc, exp, isCurrent: i === 0 });
+      trendMonths.push({
+        ym,
+        label: `${d.getMonth() + 1}月`,
+        inc,
+        exp,
+        net: inc - exp,
+        isCurrent: i === 0
+      });
     }
-    const maxVal = Math.max(100, ...trendMonths.map(m => Math.max(m.inc, m.exp)));
 
-    const trendBarsHtml = trendMonths.map(m => {
-      const incH = Math.round((m.inc / maxVal) * 86);
-      const expH = Math.round((m.exp / maxVal) * 86);
+    const expValues = trendMonths.map(m => m.exp);
+    const maxExpVal = Math.max(...expValues);
+    const minExpVal = Math.min(...expValues);
+    const maxExpIdx = maxExpVal > 0 ? expValues.indexOf(maxExpVal) : -1;
+    const minExpIdx = (maxExpVal > 0 && minExpVal !== maxExpVal) ? expValues.indexOf(minExpVal) : -1;
+
+    const chartMaxY = Math.max(100, ...trendMonths.map(m => Math.max(m.inc, m.exp))) * 1.16;
+    const svgW = 360;
+    const svgH = 168;
+    const padL = 26;
+    const padR = 26;
+    const padT = 26;
+    const padB = 26;
+    const plotW = svgW - padL - padR;
+    const plotH = svgH - padT - padB;
+
+    const getX = (idx) => padL + (idx / 5) * plotW;
+    const getY = (val) => padT + plotH - (Math.max(0, val) / chartMaxY) * plotH;
+
+    // 3 條輕水平格線
+    const gridLevels = [0.25, 0.5, 0.75, 1];
+    const gridLinesSvg = gridLevels.map(ratio => {
+      const y = (padT + plotH * (1 - ratio)).toFixed(1);
+      return `<line x1="${padL - 8}" y1="${y}" x2="${svgW - padR + 8}" y2="${y}" stroke="rgba(31,33,36,0.07)" stroke-width="1" stroke-dasharray="3 3" />`;
+    }).join('');
+
+    const incPoints = trendMonths.map((m, idx) => `${getX(idx).toFixed(1)},${getY(m.inc).toFixed(1)}`).join(' ');
+    const expPoints = trendMonths.map((m, idx) => `${getX(idx).toFixed(1)},${getY(m.exp).toFixed(1)}`).join(' ');
+
+    const selIdx = (ui.trendSelectedIdx >= 0 && ui.trendSelectedIdx < trendMonths.length) ? ui.trendSelectedIdx : 5;
+    const selMonthObj = trendMonths[selIdx];
+
+    const pointsSvg = trendMonths.map((m, idx) => {
+      const cx = getX(idx);
+      const cyExp = getY(m.exp);
+      const cyInc = getY(m.inc);
+      const isSelected = idx === selIdx;
+      const isMax = idx === maxExpIdx;
+      const isMin = idx === minExpIdx;
+
+      const labelY = Math.max(12, cyExp - 9);
+      const badgeTag = isMax ? '最高' : (isMin ? '最低' : '');
+      const badgeColor = isMax ? '#B83330' : '#1A6B49';
+
       return `
-        <div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;">
-          <div style="height:92px;display:flex;align-items:flex-end;gap:4px;">
-            <div title="收入 £${m.inc.toFixed(0)}" style="width:12px;height:${Math.max(4, incH)}px;background:var(--income-tone);border-radius:6px 6px 0 0;opacity:${m.isCurrent ? 1 : 0.72};"></div>
-            <div title="支出 £${m.exp.toFixed(0)}" style="width:12px;height:${Math.max(4, expH)}px;background:#4A5568;border-radius:6px 6px 0 0;opacity:${m.isCurrent ? 1 : 0.65};"></div>
-          </div>
-          <span class="label-xs" style="${m.isCurrent ? 'color:var(--text-primary);font-weight:700;' : ''}">${m.label}</span>
-        </div>
+        <g class="trend-point-hit" data-trend-idx="${idx}">
+          <rect x="${(cx - 24).toFixed(1)}" y="0" width="48" height="${svgH}" fill="transparent" />
+          ${isSelected ? `<line x1="${cx.toFixed(1)}" y1="${padT - 6}" x2="${cx.toFixed(1)}" y2="${svgH - padB}" stroke="rgba(31,33,36,0.16)" stroke-width="1.2" />` : ''}
+          <circle cx="${cx.toFixed(1)}" cy="${cyInc.toFixed(1)}" r="${isSelected ? 4 : 2.8}" fill="#1A6B49" stroke="#FFFFFF" stroke-width="1.2" />
+          <circle cx="${cx.toFixed(1)}" cy="${cyExp.toFixed(1)}" r="${isSelected ? 5.2 : 3.8}" fill="${isMax ? '#B83330' : (isMin ? '#1A6B49' : '#1F2124')}" stroke="#FFFFFF" stroke-width="1.5" />
+          <text x="${cx.toFixed(1)}" y="${labelY.toFixed(1)}" text-anchor="middle" font-size="9.5" font-weight="700" fill="${isMax ? '#B83330' : (isMin ? '#1A6B49' : '#1F2124')}">
+            ${formatTrendAmount(m.exp)}
+          </text>
+          ${badgeTag ? `
+            <text x="${cx.toFixed(1)}" y="${Math.max(9, labelY - 10).toFixed(1)}" text-anchor="middle" font-size="8.5" font-weight="800" fill="${badgeColor}">
+              ${badgeTag}
+            </text>
+          ` : ''}
+          <text x="${cx.toFixed(1)}" y="${svgH - 6}" text-anchor="middle" font-size="10.5" font-weight="${isSelected || m.isCurrent ? '800' : '500'}" fill="${isSelected || m.isCurrent ? '#1F2124' : '#646B73'}">
+            ${m.label}
+          </text>
+        </g>
       `;
     }).join('');
 
-    // 2. 支出結構（移除卡片內重複月份字樣 + 加粗 11px 圓角進度條 + 點擊展開該分類明細）
+    const netSign = selMonthObj.net > 0.004 ? '+' : (selMonthObj.net < -0.004 ? '-' : '');
+    const netColor = selMonthObj.net > 0.004 ? 'var(--income-tone)' : (selMonthObj.net < -0.004 ? 'var(--expense-tone)' : 'var(--text-primary)');
+
+    const trendSectionHtml = `
+      <section class="soft-card chart-card">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+          <span class="title-md">近6個月走勢</span>
+          <div style="display:flex;gap:10px;font-size:0.75rem;color:var(--text-secondary);">
+            <span><span class="legend-dot" style="background:var(--income-tone);"></span>收入</span>
+            <span><span class="legend-dot" style="background:#1F2124;"></span>支出</span>
+          </div>
+        </div>
+        <div class="trend-chart-wrap">
+          <svg class="trend-svg" viewBox="0 0 ${svgW} ${svgH}" preserveAspectRatio="none">
+            ${gridLinesSvg}
+            <line x1="${padL - 8}" y1="${svgH - padB}" x2="${svgW - padR + 8}" y2="${svgH - padB}" stroke="rgba(31,33,36,0.12)" stroke-width="1" />
+            <polyline fill="none" stroke="#1A6B49" stroke-width="2" stroke-dasharray="4 3" stroke-linecap="round" stroke-linejoin="round" points="${incPoints}" />
+            <polyline fill="none" stroke="#1F2124" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" points="${expPoints}" />
+            ${pointsSvg}
+          </svg>
+          <div class="trend-tooltip" id="trend-point-tooltip">
+            <span style="font-weight:800;color:var(--text-primary);">${escapeHTML(selMonthObj.ym)}</span>
+            <span style="color:var(--income-tone);font-weight:700;">入 £${selMonthObj.inc.toFixed(2)}</span>
+            <span style="color:var(--expense-tone);font-weight:700;">出 £${selMonthObj.exp.toFixed(2)}</span>
+            <span style="color:${netColor};font-weight:800;">淨 ${netSign}£${Math.abs(selMonthObj.net).toFixed(2)}</span>
+          </div>
+        </div>
+      </section>
+    `;
+
+    // 1.5 電費 / 煤氣同比圖（在走勢圖下方）
+    const utilityYoYHtml = renderUtilityYoYCard();
+
+    // 2. 支出結構（排除 excludedFromTotals 避免電煤單重複計算）
     const byExpCat = {};
     const expCatCount = {};
     const expCatItems = {};
     let expSum = 0;
-    monthTxs.filter(t => t.type === 'expense').forEach(t => {
+    monthTxs.filter(t => t.type === 'expense' && !t.excludedFromTotals).forEach(t => {
       const rate = Number(t.rateToGBP) > 0 ? Number(t.rateToGBP) : (state.currencies[t.currency]?.rateToGBP || 1);
       const gbp = Number(t.amount) * rate;
       byExpCat[t.category] = (byExpCat[t.category] || 0) + gbp;
@@ -3877,7 +5439,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     const seenIncIds = new Set();
     const incSpaces = isFamily ? ['family', 'gutson', 'sandy'] : [state.activeSpace];
     incSpaces.forEach(sp => {
-      getMonthTransactions(sp).filter(t => t.type === 'income').forEach(t => {
+      getMonthTransactions(sp).filter(t => t.type === 'income' && !t.excludedFromTotals).forEach(t => {
         if (seenIncIds.has(t.id)) return;
         seenIncIds.add(t.id);
         const rate = Number(t.rateToGBP) > 0 ? Number(t.rateToGBP) : (state.currencies[t.currency]?.rateToGBP || 1);
@@ -3891,7 +5453,7 @@ document.addEventListener('DOMContentLoaded', async () => {
       headerIncEl.style.color = 'var(--text-primary)';
     }
 
-    // 3. 家庭成員對比（僅家庭 View 顯示；固定同時顯示 Gutson 與 Sandy；單條前後並排顯示收入與支出；點擊展開 Top 3 支出分類）
+    // 3. 家庭成員對比
     const gSum = computeSpaceMonthSummary('gutson');
     const sSum = computeSpaceMonthSummary('sandy');
     const memberRows = [
@@ -3916,7 +5478,7 @@ document.addEventListener('DOMContentLoaded', async () => {
           let top3Html = '';
           if (isExpanded) {
             const mExpMap = {};
-            getMonthTransactions(m.key).filter(t => t.type === 'expense').forEach(t => {
+            getMonthTransactions(m.key).filter(t => t.type === 'expense' && !t.excludedFromTotals).forEach(t => {
               const rate = Number(t.rateToGBP) > 0 ? Number(t.rateToGBP) : (state.currencies[t.currency]?.rateToGBP || 1);
               mExpMap[t.category] = (mExpMap[t.category] || 0) + (Number(t.amount) || 0) * rate;
             });
@@ -3956,7 +5518,7 @@ document.addEventListener('DOMContentLoaded', async () => {
       </section>
     ` : '';
 
-    // 4. 水電煤用量趨勢（11px 圓角粗條）
+    // 4. 水電煤用量趨勢
     const utilGroups = new Map();
     spaceTxs
       .filter(t => t.category === 'utility' && Number(t.reading) > 0)
@@ -4030,7 +5592,7 @@ document.addEventListener('DOMContentLoaded', async () => {
       </section>
     ` : '';
 
-    // 6. 收據憑證相簿（優先使用 WebP 縮圖秒開）
+    // 6. 收據憑證相簿
     const withPhotos = spaceTxs.filter(t => t.hasAttachment);
     const receiptsCardHtml = withPhotos.length ? `
       <section class="soft-card chart-card">
@@ -4053,18 +5615,8 @@ document.addEventListener('DOMContentLoaded', async () => {
     ` : '';
 
     container.innerHTML = `
-      <section class="soft-card chart-card">
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
-          <span class="title-md">近6個月走勢</span>
-          <div style="display:flex;gap:10px;font-size:0.75rem;color:var(--text-secondary);">
-            <span><span class="legend-dot" style="background:var(--income-tone);"></span>收入</span>
-            <span><span class="legend-dot" style="background:#4A5568;"></span>支出</span>
-          </div>
-        </div>
-        <div style="display:flex;align-items:flex-end;justify-content:space-between;padding-top:8px;">
-          ${trendBarsHtml}
-        </div>
-      </section>
+      ${trendSectionHtml}
+      ${utilityYoYHtml}
 
       <section class="soft-card chart-card">
         <div style="display:flex;justify-content:space-between;align-items:center;">
@@ -4985,14 +6537,14 @@ document.addEventListener('DOMContentLoaded', async () => {
 
   swipeArea.addEventListener('touchstart', (e) => {
     if (document.querySelector('.sheet-backdrop.open') || document.querySelector('.modal-overlay.open')) return;
-    if (e.target.closest('.chip-scroll') || e.target.closest('.currency-spend-row')) return;
+    if (e.target.closest('.chip-scroll') || e.target.closest('.cat-tags-scroll') || e.target.closest('.currency-spend-row')) return;
     touchStartX = e.changedTouches[0].screenX;
     touchStartY = e.changedTouches[0].screenY;
   }, { passive: true });
 
   swipeArea.addEventListener('touchend', (e) => {
     if (!touchStartX || document.querySelector('.sheet-backdrop.open') || document.querySelector('.modal-overlay.open')) return;
-    if (e.target.closest('.chip-scroll') || e.target.closest('.currency-spend-row')) {
+    if (e.target.closest('.chip-scroll') || e.target.closest('.cat-tags-scroll') || e.target.closest('.currency-spend-row')) {
       touchStartX = 0;
       return;
     }
@@ -5017,10 +6569,10 @@ document.addEventListener('DOMContentLoaded', async () => {
     showToast('已返回本月');
   });
 
-  // 鍵盤與點擊皆可展開本月結餘卡片
+  // 鍵盤與點擊皆可展開本月結餘卡片（點擊 G/S 人物格仔時不觸發卡片摺疊）
   const balanceCardEl = document.getElementById('card-balance');
   function toggleBalanceCard(e) {
-    if (e && e.target.closest('.currency-spend-row')) return;
+    if (e && (e.target.closest('.currency-spend-row') || e.target.closest('[data-member-tile]') || e.target.closest('.hero-summary-grid-4'))) return;
     ui.heroExpanded = !ui.heroExpanded;
     balanceCardEl.classList.toggle('is-expanded', ui.heroExpanded);
     balanceCardEl.setAttribute('aria-expanded', String(ui.heroExpanded));
@@ -5056,24 +6608,115 @@ document.addEventListener('DOMContentLoaded', async () => {
     renderAll();
   });
 
-  document.getElementById('filter-trigger').addEventListener('click', (e) => {
-    e.stopPropagation();
-    document.getElementById('filter-menu').classList.toggle('is-open');
+  // Phase 2: 家庭基金卡與詳情調整彈窗事件
+  const ffCardEl = document.getElementById('card-family-fund');
+  if (ffCardEl) {
+    ffCardEl.addEventListener('click', () => openFamilyFundSheet());
+    ffCardEl.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        openFamilyFundSheet();
+      }
+    });
+  }
+  document.getElementById('btn-close-ff-sheet').addEventListener('click', closeFamilyFundSheet);
+  document.getElementById('family-fund-sheet').addEventListener('click', (e) => {
+    if (e.target.id === 'family-fund-sheet') closeFamilyFundSheet();
   });
 
-  document.getElementById('filter-menu').addEventListener('click', (e) => {
-    const opt = e.target.closest('.filter-option');
-    if (!opt) return;
-    ui.selectedFilter = opt.dataset.filter;
-    document.getElementById('filter-menu').classList.remove('is-open');
-    renderFilterMenu();
-    renderHome();
+  // 兩金額總和鎖定總供款；改總供款按比例/差額同步
+  const inpFFTotal = document.getElementById('input-ff-total');
+  const inpFFHH = document.getElementById('input-ff-alloc-household');
+  const inpFFUT = document.getElementById('input-ff-alloc-utility');
+
+  inpFFTotal.addEventListener('input', () => {
+    const tot = Math.max(0, parseFloat(inpFFTotal.value) || 0);
+    const prevHH = parseFloat(inpFFHH.value) || 0;
+    const prevUT = parseFloat(inpFFUT.value) || 0;
+    const prevSum = prevHH + prevUT;
+    let newUT = prevSum > 0 ? Math.round((tot * (prevUT / prevSum)) * 100) / 100 : Math.round((tot * 0.3) * 100) / 100;
+    let newHH = Math.round((tot - newUT) * 100) / 100;
+    inpFFHH.value = newHH.toFixed(2);
+    inpFFUT.value = newUT.toFixed(2);
+    const selYM = getSelectedMonthKey();
+    updateFamilyFundLivePreview(selYM < FAMILY_FUND_START_YM ? FAMILY_FUND_START_YM : selYM);
   });
 
-  document.addEventListener('click', (e) => {
-    if (!e.target.closest('.filter-wrapper')) {
-      document.getElementById('filter-menu').classList.remove('is-open');
+  inpFFHH.addEventListener('input', () => {
+    const tot = Math.max(0, parseFloat(inpFFTotal.value) || 0);
+    const hh = parseFloat(inpFFHH.value) || 0;
+    const ut = Math.round((tot - hh) * 100) / 100;
+    inpFFUT.value = ut.toFixed(2);
+    const selYM = getSelectedMonthKey();
+    updateFamilyFundLivePreview(selYM < FAMILY_FUND_START_YM ? FAMILY_FUND_START_YM : selYM);
+  });
+
+  inpFFUT.addEventListener('input', () => {
+    const tot = Math.max(0, parseFloat(inpFFTotal.value) || 0);
+    const ut = parseFloat(inpFFUT.value) || 0;
+    const hh = Math.round((tot - ut) * 100) / 100;
+    inpFFHH.value = hh.toFixed(2);
+    const selYM = getSelectedMonthKey();
+    updateFamilyFundLivePreview(selYM < FAMILY_FUND_START_YM ? FAMILY_FUND_START_YM : selYM);
+  });
+
+  document.getElementById('btn-ff-reset-month').addEventListener('click', () => {
+    inpFFTotal.value = '1200.00';
+    inpFFHH.value = '840.00';
+    inpFFUT.value = '360.00';
+    const selYM = getSelectedMonthKey();
+    updateFamilyFundLivePreview(selYM < FAMILY_FUND_START_YM ? FAMILY_FUND_START_YM : selYM);
+  });
+
+  document.getElementById('btn-ff-save-alloc').addEventListener('click', async () => {
+    const selYM = getSelectedMonthKey();
+    const targetYM = selYM < FAMILY_FUND_START_YM ? FAMILY_FUND_START_YM : selYM;
+    const tot = Math.max(0, Math.round((parseFloat(inpFFTotal.value) || 0) * 100) / 100);
+    const hh = Math.round((parseFloat(inpFFHH.value) || 0) * 100) / 100;
+    const ut = Math.round((tot - hh) * 100) / 100;
+    inpFFUT.value = ut.toFixed(2);
+
+    state.familyFund = sanitizeFamilyFundConfig(state.familyFund);
+    state.familyFund.monthlyAllocations[targetYM] = {
+      total: tot,
+      household: hh,
+      utilityTax: ut
+    };
+    await saveMetaToIDB();
+    renderAll();
+    renderFamilyFundSheet();
+    showToast(`已儲存 ${targetYM} 分配（家庭 £${hh.toFixed(2)} / 水電煤稅 £${ut.toFixed(2)}）`);
+  });
+
+  document.getElementById('btn-ff-save-opening').addEventListener('click', async () => {
+    const openHH = Math.round((parseFloat(document.getElementById('input-ff-open-household').value) || 0) * 100) / 100;
+    const openUT = Math.round((parseFloat(document.getElementById('input-ff-open-utility').value) || 0) * 100) / 100;
+    state.familyFund = sanitizeFamilyFundConfig(state.familyFund);
+    state.familyFund.openingHousehold = openHH;
+    state.familyFund.openingUtilityTax = openUT;
+    await saveMetaToIDB();
+    renderAll();
+    renderFamilyFundSheet();
+    showToast(`已儲存 2027-01 開局結轉（家庭 £${openHH.toFixed(2)} / 水電煤稅 £${openUT.toFixed(2)}）`);
+  });
+
+  // 橫向類別篩選 Tags（全部 + 按金額排序類別 + 更多/收起）
+  document.getElementById('home-cat-tags').addEventListener('click', (e) => {
+    const pill = e.target.closest('[data-cat-tag]');
+    if (!pill) return;
+    const val = pill.dataset.catTag;
+    if (val === '__MORE__') {
+      ui.catTagsExpanded = true;
+      renderHome();
+      return;
     }
+    if (val === '__LESS__') {
+      ui.catTagsExpanded = false;
+      renderHome();
+      return;
+    }
+    ui.selectedFilter = (ui.selectedFilter === val && val !== 'ALL') ? 'ALL' : val;
+    renderHome();
   });
 
   document.querySelectorAll('.nav-tab').forEach(btn => {
@@ -5114,12 +6757,37 @@ document.addEventListener('DOMContentLoaded', async () => {
     }
     const item = e.target.closest('.tx-item');
     if (!item) return;
+    if (item.dataset.summaryCat) {
+      ui.selectedFilter = item.dataset.summaryCat;
+      renderHome();
+      return;
+    }
     const tx = state.transactions.find(t => t.id === item.dataset.txId);
     if (tx) openSheet(tx);
     else if ((item.dataset.txId || '').startsWith('virtual_')) showToast('此為未來預計自動入帳項目，將於當月自動生效');
   });
 
   document.getElementById('stats-content').addEventListener('click', (e) => {
+    const trendHit = e.target.closest('[data-trend-idx]');
+    if (trendHit) {
+      ui.trendSelectedIdx = parseInt(trendHit.dataset.trendIdx, 10);
+      renderStats();
+      return;
+    }
+    const yoyTabBtn = e.target.closest('[data-yoy-tab]');
+    if (yoyTabBtn) {
+      ui.yoyUtilityTab = yoyTabBtn.dataset.yoyTab;
+      ui.yoySelectedMonth = null;
+      renderStats();
+      return;
+    }
+    const yoyMonthCol = e.target.closest('[data-yoy-month]');
+    if (yoyMonthCol) {
+      const m = parseInt(yoyMonthCol.dataset.yoyMonth, 10);
+      ui.yoySelectedMonth = ui.yoySelectedMonth === m ? null : m;
+      renderStats();
+      return;
+    }
     const drillCat = e.target.closest('[data-drill-cat]');
     if (drillCat) {
       const catId = drillCat.dataset.drillCat;
@@ -6061,6 +7729,7 @@ document.addEventListener('DOMContentLoaded', async () => {
           expiry: '',
           reading: '',
           period: '',
+          excludedFromTotals: /^(電費單|煤氣單)$/.test(noteText),
           hasAttachment: false,
           ocrText: ''
         };
@@ -6223,6 +7892,7 @@ document.addEventListener('DOMContentLoaded', async () => {
       liteBackup: true,
       exportedAt: new Date().toISOString(),
       defaultCurrency: state.defaultCurrency || 'GBP',
+      familyFund: sanitizeFamilyFundConfig(state.familyFund),
       recurringRules: (state.recurringRules || []).filter(r => normalizeSpaceKey(r.space, 'family') === targetSp),
       currencies: state.currencies,
       categories: state.categories,
@@ -6252,6 +7922,7 @@ document.addEventListener('DOMContentLoaded', async () => {
       schemaVersion: 2,
       space: targetSp,
       exportedAt: new Date().toISOString(),
+      familyFund: sanitizeFamilyFundConfig(state.familyFund),
       recurringRules: (state.recurringRules || []).filter(r => normalizeSpaceKey(r.space, 'family') === targetSp),
       currencies: state.currencies,
       categories: state.categories,
@@ -6275,6 +7946,14 @@ document.addEventListener('DOMContentLoaded', async () => {
         if (!Array.isArray(parsed.transactions)) {
           showToast('備份檔案格式不符');
           return;
+        }
+        // Restore familyFund config only if local does not already have configured familyFund
+        if (parsed.familyFund && typeof parsed.familyFund === 'object') {
+          const localFund = loadFamilyFundFromLocalStorage() || state.familyFund;
+          if (!hasConfiguredFamilyFund(localFund)) {
+            state.familyFund = sanitizeFamilyFundConfig(parsed.familyFund);
+            saveFamilyFundToLocalStorage();
+          }
         }
         // Do NOT overwrite global currencies on space restore (preserves other spaces' rate views)
         if (Array.isArray(parsed.categories) && parsed.categories.length) {
@@ -6373,6 +8052,13 @@ document.addEventListener('DOMContentLoaded', async () => {
           return;
         }
         const fallbackSpace = normalizeSpaceKey(parsed.space, state.activeSpace);
+        if (parsed.familyFund && typeof parsed.familyFund === 'object') {
+          const localFund = loadFamilyFundFromLocalStorage() || state.familyFund;
+          if (!hasConfiguredFamilyFund(localFund)) {
+            state.familyFund = sanitizeFamilyFundConfig(parsed.familyFund);
+            saveFamilyFundToLocalStorage();
+          }
+        }
         if (Array.isArray(parsed.categories)) {
           const existingIds = new Set(state.categories.map(c => c.id));
           parsed.categories.forEach(c => {
