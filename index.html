@@ -2540,6 +2540,26 @@
   </div>
 </div>
 
+<!-- BULK CATEGORY SHEET（改 tag 時問一齊改） -->
+<div id="bulk-cat-sheet" class="sheet-backdrop" role="dialog" aria-modal="true" aria-labelledby="bulk-cat-title">
+  <div class="sheet-panel">
+    <div class="sheet-handle"></div>
+    <div class="sheet-header-row">
+      <span class="title-md" id="bulk-cat-title">一齊改？</span>
+      <button type="button" class="icon-btn" id="btn-close-bulk-cat" style="height:32px;padding:0 12px;">唔改</button>
+    </div>
+    <div class="label-sm" id="bulk-cat-desc" style="margin-bottom:10px;"></div>
+    <label style="display:flex;align-items:center;gap:8px;padding:8px 2px;font-weight:700;cursor:pointer;">
+      <input type="checkbox" id="bulk-cat-all" checked style="width:18px;height:18px;" /> 全選
+    </label>
+    <div id="bulk-cat-list" style="max-height:46vh;overflow-y:auto;border-top:1px solid var(--border-light);"></div>
+    <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:12px;">
+      <button type="button" class="icon-btn" id="btn-bulk-cat-cancel" style="height:38px;padding:0 14px;">淨改嗰筆</button>
+      <button type="button" class="icon-btn" id="btn-bulk-cat-apply" style="height:38px;padding:0 16px;background:var(--accent-dark);color:#FFF;border:none;">改 0 筆</button>
+    </div>
+  </div>
+</div>
+
 <!-- FAMILY FUND DETAIL & CONFIG BOTTOM SHEET -->
 <div id="family-fund-sheet" class="sheet-backdrop" role="dialog" aria-modal="true" aria-labelledby="ff-sheet-title">
   <div class="sheet-panel" id="family-fund-sheet-panel">
@@ -2634,7 +2654,7 @@
 
 <script>
 document.addEventListener('DOMContentLoaded', async () => {
-  const APP_VERSION = 'Gutsmoney v1.6.1';
+  const APP_VERSION = 'Gutsmoney v1.6.2';
   const DEFAULT_SYNC_URL = ''; // sync URL is per-device (Settings > 雲端同步); never hardcode it in a hosted file
 
   /* ================= LOCAL TIMEZONE HELPERS (Avoid UTC day shift) ================= */
@@ -6276,6 +6296,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 
     const txDate = safeDateStr(document.getElementById('tx-date').value);
     const existingTx = ui.editingTxId ? state.transactions.find(t => t.id === ui.editingTxId) : null;
+    const oldCategory = existingTx?.category || '';
     const targetSpace = existingTx ? normalizeSpaceKey(existingTx.space, state.activeSpace) : state.activeSpace;
 
     let recurringScope = 'single';
@@ -6486,9 +6507,83 @@ document.addEventListener('DOMContentLoaded', async () => {
       await materializeRecurringTransactions(getSelectedMonthKey());
       renderAll();
       closeAddSheet();
+
+      // 改咗 tag：搵同商戶嘅相似紀錄，問係咪一齊改（剔選確認）
+      if (existingTx && oldCategory && oldCategory !== draft.category && merchantName) {
+        maybeOfferBulkCategory(record, merchantName, draft.category, draft.subCategory);
+      }
     } catch (err) {
       showToast('儲存異常，請匯出備份');
     }
+  }
+
+  /* ================= BULK CATEGORY（一齊改 tag） ================= */
+  let bulkCatState = null;
+  function normalizeMerchantKey(name) {
+    return String(name || '').trim().toLowerCase().replace(/\s+/g, ' ').replace(/[.\u3002]+$/g, '');
+  }
+  function maybeOfferBulkCategory(editedRecord, merchantName, newCat, newSub) {
+    const key = normalizeMerchantKey(merchantName);
+    if (!key) return;
+    const matches = state.transactions.filter(t =>
+      t.id !== editedRecord.id &&
+      normalizeSpaceKey(t.space, 'gutson') === editedRecord.space &&
+      normalizeMerchantKey(t.merchant) === key &&
+      t.category !== newCat
+    ).sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+    if (!matches.length) return;
+    bulkCatState = { ids: matches.map(m => m.id), newCat, newSub: newSub || '' };
+    const newCatName = getCategoryObj(newCat).name;
+    document.getElementById('bulk-cat-desc').textContent =
+      `搵到 ${matches.length} 筆「${merchantName}」紀錄未係「${newCatName}」，剔選要一齊改嘅：`;
+    const list = document.getElementById('bulk-cat-list');
+    list.innerHTML = matches.map(m => {
+      const sym = state.currencies[m.currency]?.symbol || '£';
+      return `
+      <label style="display:flex;align-items:center;gap:10px;padding:9px 2px;border-bottom:1px solid var(--border-light);cursor:pointer;">
+        <input type="checkbox" class="bulk-cat-check" data-bulk-id="${escapeHTML(m.id)}" checked style="width:18px;height:18px;flex-shrink:0;" />
+        <span style="flex:1;min-width:0;">
+          <span style="display:block;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHTML(m.merchant || '（無商戶）')}</span>
+          <span class="label-xs">${escapeHTML(m.date || '')} · 而家：${escapeHTML(getCategoryObj(m.category).name)}</span>
+        </span>
+        <span class="num-tabular" style="font-weight:700;">${sym}${Number(m.amount || 0).toFixed(2)}</span>
+      </label>`;
+    }).join('');
+    document.getElementById('bulk-cat-all').checked = true;
+    updateBulkCatCount();
+    const sheet = document.getElementById('bulk-cat-sheet');
+    sheet.classList.add('is-open');
+    sheet.setAttribute('aria-hidden', 'false');
+  }
+  function updateBulkCatCount() {
+    const n = document.querySelectorAll('.bulk-cat-check:checked').length;
+    document.getElementById('btn-bulk-cat-apply').textContent = `改 ${n} 筆`;
+    document.getElementById('btn-bulk-cat-apply').disabled = n === 0;
+  }
+  function closeBulkCatSheet() {
+    const sheet = document.getElementById('bulk-cat-sheet');
+    sheet.classList.remove('is-open');
+    sheet.setAttribute('aria-hidden', 'true');
+    bulkCatState = null;
+  }
+  async function applyBulkCategory() {
+    if (!bulkCatState) return;
+    const { newCat, newSub } = bulkCatState;
+    const selected = [...document.querySelectorAll('.bulk-cat-check:checked')].map(c => c.dataset.bulkId);
+    let changed = 0;
+    for (const id of selected) {
+      const tx = state.transactions.find(t => t.id === id);
+      if (!tx) continue;
+      tx.category = newCat;
+      tx.subCategory = newSub;
+      tx.updatedAt = Date.now() + changed;
+      await idbPut('transactions', tx);
+      queueCloudChange({ ...tx });
+      changed++;
+    }
+    closeBulkCatSheet();
+    renderAll();
+    showToast(`已一齊改 ${changed} 筆`);
   }
 
   /* ================= IOS SHARE SHEET / DOWNLOAD FALLBACK BACKUP ================= */
@@ -6607,6 +6702,14 @@ document.addEventListener('DOMContentLoaded', async () => {
     });
   }
   document.getElementById('btn-close-ff-sheet').addEventListener('click', closeFamilyFundSheet);
+  document.getElementById('btn-close-bulk-cat').addEventListener('click', closeBulkCatSheet);
+  document.getElementById('btn-bulk-cat-cancel').addEventListener('click', closeBulkCatSheet);
+  document.getElementById('btn-bulk-cat-apply').addEventListener('click', applyBulkCategory);
+  document.getElementById('bulk-cat-all').addEventListener('change', (e) => {
+    document.querySelectorAll('.bulk-cat-check').forEach(c => { c.checked = e.target.checked; });
+    updateBulkCatCount();
+  });
+  document.getElementById('bulk-cat-list').addEventListener('change', updateBulkCatCount);
   document.getElementById('family-fund-sheet').addEventListener('click', (e) => {
     if (e.target.id === 'family-fund-sheet') closeFamilyFundSheet();
   });
