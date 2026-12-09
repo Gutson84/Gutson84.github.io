@@ -2,7 +2,7 @@
 <html lang="zh-Hant">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="theme-color" content="#F8F9FA" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
@@ -1674,6 +1674,9 @@
       border: 1px solid var(--border-hairline);
     }
 
+    html { touch-action: manipulation; }
+    button, .chip, .key-btn { touch-action: manipulation; }
+    input, select, textarea { font-size: 16px; }
     .input-clean {
       width: 100%;
       background: var(--bg-card);
@@ -1776,6 +1779,18 @@
 
     /* Phase 3: Trend Chart & Utility YoY Comparison Chart */
     .trend-chart-wrap { position: relative; width: 100%; user-select: none; }
+    .pool-alloc { font-size: 0.72em; color: var(--text-muted); font-weight: 600; }
+    .pool-bar-track { height: 4px; border-radius: 2px; background: rgba(31,33,36,0.08); margin-top: 5px; overflow: hidden; }
+    .pool-bar-fill { height: 100%; background: #D49A35; border-radius: 2px; }
+    .pool-bar-fill.is-over { background: var(--expense-tone); }
+    .pool-cell { cursor: pointer; }
+    .pool-cell.is-selected { outline: 2px solid var(--accent-dark); outline-offset: -2px; }
+    .tx-sort-row { display: flex; gap: 6px; margin: 2px 0 8px; }
+    .tx-sort-btn { border: 1px solid rgba(31,33,36,0.12); background: var(--bg-card, #fff); border-radius: 999px; padding: 4px 12px; font-size: 0.78rem; cursor: pointer; color: var(--text-secondary); }
+    .tx-sort-btn.is-active { background: var(--accent-dark); color: #fff; border-color: var(--accent-dark); }
+    .sync-now-btn { width: 100%; height: 44px; justify-content: center; font-size: 1rem; font-weight: 700; }
+    .ff-expand-hint { font-size: 0.72rem; color: var(--text-muted); margin-top: 6px; }
+    .picker-search { width: 100%; margin-bottom: 6px; height: 36px; }
     .trend-svg { width: 100%; height: auto; display: block; overflow: visible; }
     .trend-point-hit { cursor: pointer; }
     .trend-tooltip {
@@ -2120,7 +2135,8 @@
           </span>
         </div>
         <div class="ff-summary-line" id="ff-card-summary-line">本月供款 £1,200 · 上月結轉 £0.00 · 本月可用 £1,200.00</div>
-        <div id="ff-card-envelopes"></div>
+        <div id="ff-card-envelopes" class="hidden"></div>
+        <div class="ff-expand-hint" id="ff-expand-hint">撳開睇兩袋詳情</div>
       </section>
 
       <!-- 跨月搜尋模式提示（搜尋時自動收合上方當月結餘卡片） -->
@@ -2142,6 +2158,11 @@
           <span class="label-xs num-tabular" id="tx-count-label">0 筆</span>
         </div>
         <span id="active-filter-total" class="label-xs num-tabular" style="font-weight:700;color:var(--text-secondary);"></span>
+      </div>
+      <div class="tx-sort-row" role="tablist" aria-label="明細排序">
+        <button type="button" class="tx-sort-btn" data-tx-sort="date">日期</button>
+        <button type="button" class="tx-sort-btn" data-tx-sort="amtDesc">金額大→細</button>
+        <button type="button" class="tx-sort-btn" data-tx-sort="amtAsc">金額細→大</button>
       </div>
 
       <div class="cat-tags-scroll" id="home-cat-tags" aria-label="類別篩選"></div>
@@ -2182,16 +2203,17 @@
           <span id="sync-status-text">未綁定</span>
         </span>
       </div>
-      <div style="display:flex;gap:8px;margin-bottom:10px;">
+      <button type="button" class="icon-btn sync-now-btn" id="btn-manual-sync">
+        <svg class="svg-icon" style="width:16px;height:16px;" viewBox="0 0 24 24"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
+        <span>立即同步</span>
+      </button>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px;">
+        <span class="label-xs" id="sync-last-time">尚未同步</span>
+        <button type="button" class="badge-dot" id="btn-toggle-sync-adv" style="border:none;cursor:pointer;">進階設定</button>
+      </div>
+      <div id="sync-adv-box" class="hidden" style="display:flex;gap:8px;margin-top:10px;">
         <input type="url" id="input-sync-url" value="" class="input-clean" placeholder="Apps Script 網址" style="flex:1;font-size:0.8125rem;" />
         <button type="button" class="badge-dot" id="btn-save-sync-url" style="border:none;background:var(--accent-dark);color:#FFF;padding:0 14px;cursor:pointer;white-space:nowrap;">儲存</button>
-      </div>
-      <div style="display:flex;gap:8px;align-items:center;justify-content:space-between;">
-        <button type="button" class="icon-btn" id="btn-manual-sync" style="height:36px;padding:0 14px;">
-          <svg class="svg-icon" style="width:15px;height:15px;" viewBox="0 0 24 24"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
-          <span>立即同步</span>
-        </button>
-        <span class="label-xs" id="sync-last-time">尚未同步</span>
       </div>
     </section>
 
@@ -2370,11 +2392,22 @@
         <span class="picker-title">類別</span>
         <button type="button" class="tag-manage-btn" id="btn-toggle-cat-manage">管理</button>
       </div>
+      <input type="search" id="input-cat-search" class="input-clean picker-search" placeholder="打字搵類別..." autocomplete="off" />
       <div class="chip-scroll" id="category-chips"></div>
       <div class="inline-tag-editor" id="inline-cat-editor">
         <input type="text" id="input-cat-name" class="input-clean" placeholder="輸入類別名稱..." maxlength="18" />
         <button type="button" class="icon-btn" id="btn-confirm-cat" style="background:var(--accent-dark);color:#FFF;border:none;height:36px;">確定</button>
       </div>
+    </div>
+
+    <!-- 1.5 子類別選擇列 -->
+    <div class="picker-section">
+      <div class="picker-header">
+        <span class="picker-title">子類別</span>
+        <span class="label-xs" id="subcat-current-label"></span>
+      </div>
+      <input type="search" id="input-subcat-search" class="input-clean picker-search" placeholder="打字搵或新增子類別..." autocomplete="off" />
+      <div class="chip-scroll" id="subcat-chips"></div>
     </div>
 
     <!-- 2. 商戶選擇列 -->
@@ -2386,6 +2419,7 @@
           <button type="button" class="tag-manage-btn" id="btn-toggle-merchant-manage">管理</button>
         </div>
       </div>
+      <input type="search" id="input-merchant-search" class="input-clean picker-search" placeholder="打字搵商戶..." autocomplete="off" />
       <div class="chip-scroll" id="merchant-chips"></div>
       <div class="inline-tag-editor" id="inline-merchant-editor">
         <input type="text" id="input-merchant-inline" class="input-clean" placeholder="輸入商戶名稱..." maxlength="28" />
@@ -2654,7 +2688,7 @@
 
 <script>
 document.addEventListener('DOMContentLoaded', async () => {
-  const APP_VERSION = 'Gutsmoney v1.6.2';
+  const APP_VERSION = 'Gutsmoney v1.7.0';
   const DEFAULT_SYNC_URL = ''; // sync URL is per-device (Settings > 雲端同步); never hardcode it in a hosted file
 
   /* ================= LOCAL TIMEZONE HELPERS (Avoid UTC day shift) ================= */
@@ -3804,7 +3838,13 @@ document.addEventListener('DOMContentLoaded', async () => {
     expandedChartMembers: new Set(),
     trendSelectedIdx: 5,
     yoyUtilityTab: 'Electricity',
-    yoySelectedMonth: null
+    yoySelectedMonth: null,
+    txSort: 'date', // 'date' | 'amtDesc' | 'amtAsc'
+    poolFilter: 'ALL', // 'ALL' | 'contrib' | 'household' | 'utilityTax'
+    ffExpanded: false,
+    catSearchQuery: '',
+    merchSearchQuery: '',
+    subcatSearchQuery: ''
   };
 
   let draft = {
@@ -4513,7 +4553,9 @@ document.addEventListener('DOMContentLoaded', async () => {
     const availColor = selectedRow.availTotal < -0.004 ? 'var(--expense-tone)' : 'var(--text-primary)';
     const sumLineEl = document.getElementById('ff-card-summary-line');
     if (sumLineEl) {
-      sumLineEl.innerHTML = `可用 <strong style="color:${availColor};">${fmtPlainGBP(selectedRow.availTotal)}</strong> · 供款 ${contribStr} · 結轉 <strong style="color:${carryColor};">${fmtSignedGBP(selectedRow.carryInTotal)}</strong>`;
+      const hhC = selectedRow.endHH < -0.004 ? 'var(--expense-tone)' : 'var(--text-primary)';
+      const utC = selectedRow.endUT < -0.004 ? 'var(--expense-tone)' : 'var(--text-primary)';
+      sumLineEl.innerHTML = `家庭支出剩 <strong style="color:${hhC};">${fmtSignedGBP(selectedRow.endHH)}</strong> · 水電煤稅剩 <strong style="color:${utC};">${fmtSignedGBP(selectedRow.endUT)}</strong>`;
     }
 
     const renderEnvRow = (label, spent, avail, endCarry) => {
@@ -4537,7 +4579,10 @@ document.addEventListener('DOMContentLoaded', async () => {
       envBox.innerHTML =
         renderEnvRow('家庭支出', selectedRow.spentHH, selectedRow.availHH, selectedRow.endHH) +
         renderEnvRow('水電煤稅', selectedRow.spentUT, selectedRow.availUT, selectedRow.endUT);
+      envBox.classList.toggle('hidden', !ui.ffExpanded);
     }
+    const ffHint = document.getElementById('ff-expand-hint');
+    if (ffHint) ffHint.textContent = ui.ffExpanded ? '撳收起' : '撳開睇兩袋詳情';
   }
 
   function openFamilyFundSheet() {
@@ -4713,19 +4758,35 @@ document.addEventListener('DOMContentLoaded', async () => {
           });
           spentHH = Math.max(0, sharedSum.outGBP - spentUT);
         }
+        const fundActive = selYMForHero >= FAMILY_FUND_START_YM;
+        const allocNow = fundActive ? getMonthAllocation(selYMForHero) : null;
+        const poolCell = (badge, label, poolKey, spent, remain, allocAmt) => {
+          const isSel = ui.poolFilter === poolKey;
+          const over = fundActive && remain < -0.004;
+          const pct = fundActive && allocAmt > 0 ? Math.min(100, Math.max(0, Math.round(((allocAmt - remain) / allocAmt) * 100))) : 0;
+          const mainVal = fundActive
+            ? `<span style="color:${over ? 'var(--expense-tone)' : 'var(--text-primary)'};">${fmtSignedGBP(remain)}</span><span class="pool-alloc"> / ${fmt(allocAmt)}</span>`
+            : fmt(spent);
+          const bar = fundActive ? `<div class="pool-bar-track"><div class="pool-bar-fill ${over ? 'is-over' : ''}" style="width:${pct}%;"></div></div>` : '';
+          return `
+          <div class="summary-quad-cell pool-cell ${isSel ? 'is-selected' : ''}" data-pool="${poolKey}" role="button" tabindex="0" aria-label="${label}篩選">
+            <div class="summary-quad-head">${badge}<span>${label}</span></div>
+            <div class="summary-quad-val">${mainVal}</div>
+            ${bar}
+          </div>`;
+        };
+        let remainHH = 0, remainUT = 0;
+        if (fundActive) {
+          const { selectedRow } = computeFamilyFundLedger(selYMForHero);
+          remainHH = selectedRow.endHH; remainUT = selectedRow.endUT;
+        }
         summaryGrid4El.innerHTML = `
-          <div class="summary-quad-cell">
+          <div class="summary-quad-cell pool-cell ${ui.poolFilter === 'contrib' ? 'is-selected' : ''}" data-pool="contrib" role="button" tabindex="0" aria-label="供款篩選">
             <div class="summary-quad-head">${inBadge}<span>供款</span></div>
             <div class="summary-quad-val" style="color:${contribGBP > 0 ? 'var(--income-tone)' : 'var(--text-muted)'};">${fmt(contribGBP)}</div>
           </div>
-          <div class="summary-quad-cell">
-            <div class="summary-quad-head">${houseSvg}<span>家庭支出</span></div>
-            <div class="summary-quad-val">${fmt(spentHH)}</div>
-          </div>
-          <div class="summary-quad-cell">
-            <div class="summary-quad-head">${boltBadge}<span>水電煤稅</span></div>
-            <div class="summary-quad-val">${fmt(spentUT)}</div>
-          </div>
+          ${poolCell(houseSvg, '家庭支出', 'household', spentHH, remainHH, allocNow ? allocNow.household : 0)}
+          ${poolCell(boltBadge, '水電煤稅', 'utilityTax', spentUT, remainUT, allocNow ? allocNow.utilityTax : 0)}
         `;
       } else {
         summaryGrid4El.style.gridTemplateColumns = 'repeat(2, 1fr)';
@@ -4804,6 +4865,13 @@ document.addEventListener('DOMContentLoaded', async () => {
     let filteredList = baseList;
     if (ui.selectedFilter !== 'ALL') {
       filteredList = baseList.filter(t => t.category === ui.selectedFilter);
+    }
+    if (isFamily && ui.poolFilter !== 'ALL') {
+      filteredList = filteredList.filter(t => {
+        if (ui.poolFilter === 'contrib') return t.category === 'family_contrib';
+        if (t.type !== 'expense') return false;
+        return classifyFamilyFundExpense(t) === ui.poolFilter;
+      });
     }
 
     const listEl = document.getElementById('tx-list-container');
@@ -4900,7 +4968,13 @@ document.addEventListener('DOMContentLoaded', async () => {
       return;
     }
 
-    const sorted = [...filteredList].sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+    document.querySelectorAll('[data-tx-sort]').forEach(b => b.classList.toggle('is-active', b.dataset.txSort === ui.txSort));
+    const gbpOf = (t) => (Number(t.amount) || 0) * (Number(t.rateToGBP) > 0 ? Number(t.rateToGBP) : (state.currencies[t.currency]?.rateToGBP || 1));
+    const sorted = [...filteredList].sort((a, b) => {
+      if (ui.txSort === 'amtDesc') return gbpOf(b) - gbpOf(a);
+      if (ui.txSort === 'amtAsc') return gbpOf(a) - gbpOf(b);
+      return (b.date || '').localeCompare(a.date || '');
+    });
     const txRowsHtml = sorted.map(tx => {
       const cat = getCategoryObj(tx.category);
       const sym = state.currencies[tx.currency]?.symbol || tx.currency;
@@ -5011,6 +5085,101 @@ document.addEventListener('DOMContentLoaded', async () => {
       return `£${Math.round(abs)}`;
     }
     return `£${abs.toFixed(1)}`;
+  }
+
+  // v1.7.0 helpers (Gemini Flash draft, Muse-verified)
+  function canonicalizeName(input, existingNames = []) {
+    const trimmed = (input || '').trim();
+    if (!trimmed) return '';
+    const target = trimmed.toLowerCase();
+
+    for (const name of existingNames) {
+      if (name.trim().toLowerCase() === target) return name;
+    }
+
+    function lev(a, b) {
+      if (Math.abs(a.length - b.length) > 1) return 2;
+      const r = Array.from({ length: b.length + 1 }, (_, i) => i);
+      for (let i = 0; i < a.length; i++) {
+        let p = r[0]++;
+        for (let j = 0; j < b.length; j++) {
+          const t = r[j + 1];
+          r[j + 1] = a[i] === b[j] ? p : Math.min(p, r[j], r[j + 1]) + 1;
+          p = t;
+        }
+      }
+      return r[b.length];
+    }
+
+    for (const name of existingNames) {
+      const ext = name.trim().toLowerCase();
+      if (!ext) continue;
+      const isPrefix = target.startsWith(ext) || ext.startsWith(target);
+      const isLevClose = target.length >= 4 && ext.length >= 4 && lev(target, ext) <= 1;
+      if (isPrefix || isLevClose) return name;
+    }
+
+    return trimmed;
+  }
+
+  function filterChipsByQuery(names = [], query = '') {
+    const q = (query || '').trim().toLowerCase();
+    if (!q) return [...names];
+    const prefixes = [];
+    const includes = [];
+    for (const name of names) {
+      const lower = name.toLowerCase();
+      if (lower.startsWith(q)) {
+        prefixes.push(name);
+      } else if (lower.includes(q)) {
+        includes.push(name);
+      }
+    }
+    return [...prefixes, ...includes];
+  }
+
+  function buildTrendBarsSvg(months, selIdx, fmt) {
+    const maxVal = Math.max(100, ...months.flatMap(m => [m.inc || 0, m.exp || 0]));
+    const scale = 120 / maxVal;
+    const baselineY = 168;
+
+    const gridVals = [maxVal, maxVal / 2, 0];
+    const gridLinesSvg = gridVals.map(v => {
+      const y = (baselineY - v * scale).toFixed(1);
+      return `<line x1="36.0" y1="${y}" x2="352.0" y2="${y}" stroke="#E5E7EB" stroke-dasharray="3 3"/>` +
+        `<text x="32.0" y="${(parseFloat(y) + 3).toFixed(1)}" text-anchor="end" font-size="8.5" fill="#9CA3AF">${fmt(v)}</text>`;
+    }).join('');
+
+    const groupsSvg = months.map((m, i) => {
+      const cx = 36 + i * 54 + 27;
+      const incX = (cx - 18).toFixed(1);
+      const expX = (cx + 2).toFixed(1);
+      const incVal = m.inc || 0;
+      const expVal = m.exp || 0;
+      const incH = incVal * scale;
+      const expH = expVal * scale;
+      const incY = (baselineY - incH).toFixed(1);
+      const expY = (baselineY - expH).toFixed(1);
+
+      const isSel = i === selIdx;
+      const bgRect = isSel ? `<rect x="${(cx - 21).toFixed(1)}" y="36.0" width="42.0" height="140.0" rx="6" fill="rgba(31,33,36,0.05)"/>` : '';
+
+      const incBar = incH > 0 ? `<rect x="${incX}" y="${incY}" width="16.0" height="${incH.toFixed(1)}" rx="3" fill="#1A6B49"/><text x="${(cx - 10).toFixed(1)}" y="${(parseFloat(incY) - 4).toFixed(1)}" text-anchor="middle" font-size="8.5" fill="#1A6B49">${fmt(incVal)}</text>` : '';
+
+      const expBar = expH > 0 ? `<rect x="${expX}" y="${expY}" width="16.0" height="${expH.toFixed(1)}" rx="3" fill="#1F2124"/><text x="${(cx + 10).toFixed(1)}" y="${(parseFloat(expY) - 4).toFixed(1)}" text-anchor="middle" font-size="8.5" fill="#1F2124">${fmt(expVal)}</text>` : '';
+
+      const labelWeight = isSel ? 'bold' : 'normal';
+      const labelColor = isSel ? '#1F2124' : '#646B73';
+      const monthLabel = `<text x="${cx.toFixed(1)}" y="184.0" text-anchor="middle" font-size="10.5" font-weight="${labelWeight}" fill="${labelColor}">${m.label}</text>`;
+
+      const currentMarker = m.isCurrent ? `<circle cx="${cx.toFixed(1)}" cy="192.0" r="2.0" fill="#1A6B49"/>` : '';
+
+      const hitRect = `<rect x="${(cx - 27).toFixed(1)}" y="0.0" width="54.0" height="200.0" fill="transparent"/>`;
+
+      return `<g class="trend-point-hit" data-trend-idx="${i}" style="cursor:pointer">${bgRect}${incBar}${expBar}${monthLabel}${currentMarker}${hitRect}</g>`;
+    }).join('');
+
+    return `<svg viewBox="0 0 360 200" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:auto;display:block;">${gridLinesSvg}${groupsSvg}</svg>`;
   }
 
   function renderUtilityYoYCard() {
@@ -5225,94 +5394,8 @@ document.addEventListener('DOMContentLoaded', async () => {
       });
     }
 
-    const expValues = trendMonths.map(m => m.exp);
-    const maxExpVal = Math.max(...expValues);
-    const minExpVal = Math.min(...expValues);
-    const maxExpIdx = maxExpVal > 0 ? expValues.indexOf(maxExpVal) : -1;
-    const minExpIdx = (maxExpVal > 0 && minExpVal !== maxExpVal) ? expValues.indexOf(minExpVal) : -1;
-
-    const chartMaxY = Math.max(100, ...trendMonths.map(m => Math.max(m.inc, m.exp))) * 1.22;
-    const svgW = 360;
-    const svgH = 190;
-    const padL = 30;
-    const padR = 30;
-    const padT = 30;
-    const padB = 28;
-    const plotW = svgW - padL - padR;
-    const plotH = svgH - padT - padB;
-
-    const getX = (idx) => padL + (idx / 5) * plotW;
-    const getY = (val) => padT + plotH - (Math.max(0, val) / chartMaxY) * plotH;
-
-    // 平滑曲線（Catmull-Rom → cubic bezier）
-    const smoothPath = (pts) => {
-      if (pts.length < 3) return 'M' + pts.map(p => `${p[0].toFixed(1)},${p[1].toFixed(1)}`).join(' L');
-      let d = `M${pts[0][0].toFixed(1)},${pts[0][1].toFixed(1)}`;
-      for (let i = 0; i < pts.length - 1; i++) {
-        const p0 = pts[Math.max(0, i - 1)], p1 = pts[i], p2 = pts[i + 1], p3 = pts[Math.min(pts.length - 1, i + 2)];
-        const c1x = p1[0] + (p2[0] - p0[0]) / 6, c1y = p1[1] + (p2[1] - p0[1]) / 6;
-        const c2x = p2[0] - (p3[0] - p1[0]) / 6, c2y = p2[1] - (p3[1] - p1[1]) / 6;
-        d += ` C${c1x.toFixed(1)},${c1y.toFixed(1)} ${c2x.toFixed(1)},${c2y.toFixed(1)} ${p2[0].toFixed(1)},${p2[1].toFixed(1)}`;
-      }
-      return d;
-    };
-    const incPts = trendMonths.map((m, idx) => [getX(idx), getY(m.inc)]);
-    const expPts = trendMonths.map((m, idx) => [getX(idx), getY(m.exp)]);
-    const baseY = (svgH - padB).toFixed(1);
-    const incPath = smoothPath(incPts);
-    const expPath = smoothPath(expPts);
-    const incArea = `${incPath} L${getX(5).toFixed(1)},${baseY} L${getX(0).toFixed(1)},${baseY} Z`;
-    const expArea = `${expPath} L${getX(5).toFixed(1)},${baseY} L${getX(0).toFixed(1)},${baseY} Z`;
-
-    // 3 條輕水平格線 + 頂部刻度
-    const gridLevels = [0.33, 0.66, 1];
-    const gridLinesSvg = gridLevels.map(ratio => {
-      const y = (padT + plotH * (1 - ratio)).toFixed(1);
-      const val = Math.round(chartMaxY * ratio / 1.22);
-      return `<line x1="${padL - 6}" y1="${y}" x2="${svgW - padR + 6}" y2="${y}" stroke="rgba(31,33,36,0.06)" stroke-width="1" /><text x="${padL - 9}" y="${(Number(y) + 3).toFixed(1)}" text-anchor="end" font-size="8" fill="#9AA1A9">£${val >= 1000 ? (val/1000).toFixed(1) + 'k' : val}</text>`;
-    }).join('');
-
     const selIdx = (ui.trendSelectedIdx >= 0 && ui.trendSelectedIdx < trendMonths.length) ? ui.trendSelectedIdx : 5;
     const selMonthObj = trendMonths[selIdx];
-
-    const pointsSvg = trendMonths.map((m, idx) => {
-      const cx = getX(idx);
-      const cyExp = getY(m.exp);
-      const cyInc = getY(m.inc);
-      const isSelected = idx === selIdx;
-      const isMax = idx === maxExpIdx;
-      const isMin = idx === minExpIdx;
-
-      const expLabelY = Math.max(11, cyExp - 10);
-      const incLabelY = Math.min(svgH - padB - 4, cyInc + 15);
-      const badgeTag = isMax ? '最高' : (isMin ? '最低' : '');
-      const badgeColor = isMax ? '#B83330' : '#1A6B49';
-
-      return `
-        <g class="trend-point-hit" data-trend-idx="${idx}">
-          <rect x="${(cx - 24).toFixed(1)}" y="0" width="48" height="${svgH}" fill="transparent" />
-          ${isSelected ? `<line x1="${cx.toFixed(1)}" y1="${padT - 8}" x2="${cx.toFixed(1)}" y2="${svgH - padB}" stroke="rgba(31,33,36,0.14)" stroke-width="1.2" />` : ''}
-          ${isSelected ? `<circle cx="${cx.toFixed(1)}" cy="${cyExp.toFixed(1)}" r="9" fill="rgba(31,33,36,0.08)" />` : ''}
-          <circle cx="${cx.toFixed(1)}" cy="${cyInc.toFixed(1)}" r="${isSelected ? 4 : 2.8}" fill="#1A6B49" stroke="#FFFFFF" stroke-width="1.4" />
-          <circle cx="${cx.toFixed(1)}" cy="${cyExp.toFixed(1)}" r="${isSelected ? 5.2 : 3.8}" fill="${isMax ? '#B83330' : '#1F2124'}" stroke="#FFFFFF" stroke-width="1.6" />
-          <text x="${cx.toFixed(1)}" y="${expLabelY.toFixed(1)}" text-anchor="middle" font-size="9.5" font-weight="700" fill="${isMax ? '#B83330' : '#1F2124'}">
-            ${formatTrendAmount(m.exp)}
-          </text>
-          ${badgeTag ? `
-            <text x="${cx.toFixed(1)}" y="${Math.max(9, expLabelY - 10).toFixed(1)}" text-anchor="middle" font-size="8.5" font-weight="800" fill="${badgeColor}">
-              ${badgeTag}
-            </text>
-          ` : ''}
-          <text x="${cx.toFixed(1)}" y="${incLabelY.toFixed(1)}" text-anchor="middle" font-size="8.5" font-weight="600" fill="#1A6B49">
-            ${m.inc > 0 ? formatTrendAmount(m.inc) : ''}
-          </text>
-          <text x="${cx.toFixed(1)}" y="${svgH - 6}" text-anchor="middle" font-size="10.5" font-weight="${isSelected || m.isCurrent ? '800' : '500'}" fill="${isSelected || m.isCurrent ? '#1F2124' : '#646B73'}">
-            ${m.label}
-          </text>
-        </g>
-      `;
-    }).join('');
-
     const netSign = selMonthObj.net > 0.004 ? '+' : (selMonthObj.net < -0.004 ? '-' : '');
     const netColor = selMonthObj.net > 0.004 ? 'var(--income-tone)' : (selMonthObj.net < -0.004 ? 'var(--expense-tone)' : 'var(--text-primary)');
 
@@ -5321,30 +5404,12 @@ document.addEventListener('DOMContentLoaded', async () => {
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
           <span class="title-md">近6個月走勢</span>
           <div style="display:flex;gap:10px;font-size:0.75rem;color:var(--text-secondary);">
-            <span><span class="legend-dot" style="background:var(--income-tone);"></span>收入</span>
+            <span><span class="legend-dot" style="background:#1A6B49;"></span>收入</span>
             <span><span class="legend-dot" style="background:#1F2124;"></span>支出</span>
           </div>
         </div>
         <div class="trend-chart-wrap">
-          <svg class="trend-svg" viewBox="0 0 ${svgW} ${svgH}">
-            <defs>
-              <linearGradient id="trendExpFill" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stop-color="rgba(31,33,36,0.14)" />
-                <stop offset="100%" stop-color="rgba(31,33,36,0.01)" />
-              </linearGradient>
-              <linearGradient id="trendIncFill" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stop-color="rgba(26,107,73,0.16)" />
-                <stop offset="100%" stop-color="rgba(26,107,73,0.01)" />
-              </linearGradient>
-            </defs>
-            ${gridLinesSvg}
-            <line x1="${padL - 6}" y1="${svgH - padB}" x2="${svgW - padR + 6}" y2="${svgH - padB}" stroke="rgba(31,33,36,0.12)" stroke-width="1" />
-            <path d="${incArea}" fill="url(#trendIncFill)" stroke="none" />
-            <path d="${expArea}" fill="url(#trendExpFill)" stroke="none" />
-            <path d="${incPath}" fill="none" stroke="#1A6B49" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
-            <path d="${expPath}" fill="none" stroke="#1F2124" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" />
-            ${pointsSvg}
-          </svg>
+          ${buildTrendBarsSvg(trendMonths, selIdx, formatTrendAmount)}
           <div class="trend-tooltip" id="trend-point-tooltip">
             <span style="font-weight:800;color:var(--text-primary);">${escapeHTML(selMonthObj.ym)}</span>
             <span style="color:var(--income-tone);font-weight:700;">入 £${selMonthObj.inc.toFixed(2)}</span>
@@ -5963,6 +6028,8 @@ document.addEventListener('DOMContentLoaded', async () => {
   function hideMerchantEditor() {
     ui.editingMerchantOldName = null;
     document.getElementById('inline-merchant-editor').classList.remove('is-visible');
+    ui.catSearchQuery = ''; ui.merchSearchQuery = ''; ui.subcatSearchQuery = '';
+    ['input-cat-search','input-merchant-search','input-subcat-search'].forEach(id => { const el = document.getElementById(id); if (el) el.value = ''; });
     document.getElementById('input-merchant-inline').value = '';
   }
 
@@ -6150,7 +6217,11 @@ document.addEventListener('DOMContentLoaded', async () => {
     catManageBtn.textContent = ui.catManageMode ? '完成' : '管理';
     catManageBtn.classList.toggle('is-active', ui.catManageMode);
 
-    const sortedCats = getSortedCategories(draft.type);
+    const sortedCatsAll = getSortedCategories(draft.type);
+    const catQuery = (ui.catSearchQuery || '').trim().toLowerCase();
+    const sortedCats = catQuery
+      ? sortedCatsAll.filter(c => c.name.toLowerCase().includes(catQuery))
+      : sortedCatsAll;
     const catChipsHtml = sortedCats.map(c => {
       if (ui.catManageMode) {
         const protectUncat = c.id === 'uncategorized';
@@ -6180,7 +6251,11 @@ document.addEventListener('DOMContentLoaded', async () => {
     merchManageBtn.classList.toggle('is-active', ui.merchantManageMode);
     cleanNonMerchBtn.classList.toggle('hidden', !ui.merchantManageMode);
 
-    const sortedMerchants = getSortedMerchants();
+    const sortedMerchantsAll = getSortedMerchants();
+    const merchNamesFiltered = filterChipsByQuery(sortedMerchantsAll.map(m => m.name), ui.merchSearchQuery || '');
+    const merchNameSet = new Set(merchNamesFiltered.map(n => n.toLowerCase()));
+    const sortedMerchants = sortedMerchantsAll.filter(m => merchNameSet.has(m.name.toLowerCase()))
+      .sort((a, b) => merchNamesFiltered.findIndex(n => n.toLowerCase() === a.name.toLowerCase()) - merchNamesFiltered.findIndex(n => n.toLowerCase() === b.name.toLowerCase()));
     const merchChipsHtml = sortedMerchants.map(m => {
       const isSel = draft.merchant && draft.merchant.toLowerCase() === m.name.toLowerCase();
       if (ui.merchantManageMode) {
@@ -6201,6 +6276,25 @@ document.addEventListener('DOMContentLoaded', async () => {
 
     document.getElementById('merchant-chips').innerHTML =
       merchChipsHtml + `<button type="button" class="chip add-tag-pill" id="btn-open-add-merchant">+ 新增商戶</button>`;
+
+    /* 1.5 Render Subcategory Chips (suggestions from existing data, free text allowed) */
+    const subFreq = new Map();
+    state.transactions.forEach(t => {
+      if (t.category === draft.category && t.subCategory && t.subCategory.trim()) {
+        const k = t.subCategory.trim();
+        subFreq.set(k, (subFreq.get(k) || 0) + 1);
+      }
+    });
+    const subNamesAll = [...subFreq.entries()].sort((a, b) => b[1] - a[1]).map(e => e[0]);
+    const subNames = filterChipsByQuery(subNamesAll, ui.subcatSearchQuery || '');
+    const subChipsEl = document.getElementById('subcat-chips');
+    if (subChipsEl) {
+      subChipsEl.innerHTML = subNames.map(sn => `
+        <button type="button" class="chip ${draft.subCategory === sn ? 'selected' : ''}" data-subcat-select="${escapeHTML(sn)}">${escapeHTML(sn)}</button>
+      `).join('') + `<button type="button" class="chip add-tag-pill" id="btn-add-subcat">+ 新增子類別</button>`;
+    }
+    const subCurLabel = document.getElementById('subcat-current-label');
+    if (subCurLabel) subCurLabel.textContent = draft.subCategory ? `已選：${draft.subCategory}` : '可選填';
 
     document.getElementById('btn-car-extra').classList.toggle('hidden', draft.category !== 'car');
     document.getElementById('btn-util-extra').classList.toggle('hidden', draft.category !== 'utility');
@@ -6281,6 +6375,9 @@ document.addEventListener('DOMContentLoaded', async () => {
     }
 
     const catNames = new Set(state.categories.map(c => c.name.toLowerCase()));
+    draft.merchant = canonicalizeName(draft.merchant || '', state.merchants.map(m => m.name));
+    const subExisting = [...new Set(state.transactions.filter(t => t.category === draft.category && t.subCategory).map(t => t.subCategory.trim()))];
+    draft.subCategory = canonicalizeName(draft.subCategory || '', subExisting);
     const rawMerchant = (draft.merchant || '').trim();
     const merchantName = isNonMerchantLabel(rawMerchant, catNames) ? '' : rawMerchant;
 
@@ -6693,15 +6790,68 @@ document.addEventListener('DOMContentLoaded', async () => {
   // Phase 2: 家庭基金卡與詳情調整彈窗事件
   const ffCardEl = document.getElementById('card-family-fund');
   if (ffCardEl) {
-    ffCardEl.addEventListener('click', () => openFamilyFundSheet());
+    ffCardEl.addEventListener('click', (e) => {
+      if (e.target.closest('.expand-pill')) { openFamilyFundSheet(); return; }
+      ui.ffExpanded = !ui.ffExpanded;
+      renderFamilyFundCard(state.activeSpace === 'family');
+    });
     ffCardEl.addEventListener('keydown', (e) => {
       if (e.key === 'Enter' || e.key === ' ') {
         e.preventDefault();
-        openFamilyFundSheet();
+        ui.ffExpanded = !ui.ffExpanded;
+        renderFamilyFundCard(state.activeSpace === 'family');
       }
     });
   }
   document.getElementById('btn-close-ff-sheet').addEventListener('click', closeFamilyFundSheet);
+
+  // v1.7.0: pool tile filter + tx sort + sync advanced toggle
+  document.addEventListener('click', (e) => {
+    const poolCell = e.target.closest('[data-pool]');
+    if (poolCell) {
+      const key = poolCell.dataset.pool;
+      ui.poolFilter = (ui.poolFilter === key) ? 'ALL' : key;
+      renderHome();
+      return;
+    }
+    const sortBtn = e.target.closest('[data-tx-sort]');
+    if (sortBtn) {
+      ui.txSort = sortBtn.dataset.txSort;
+      renderHome();
+      return;
+    }
+    if (e.target.closest('#btn-toggle-sync-adv')) {
+      document.getElementById('sync-adv-box')?.classList.toggle('hidden');
+      return;
+    }
+    const subBtn = e.target.closest('[data-subcat-select]');
+    if (subBtn) {
+      const sn = subBtn.dataset.subcatSelect;
+      draft.subCategory = (draft.subCategory === sn) ? '' : sn;
+      syncSheetUI();
+      return;
+    }
+    if (e.target.closest('#btn-add-subcat')) {
+      const inp = document.getElementById('input-subcat-search');
+      const val = (inp?.value || '').trim();
+      if (val) {
+        const existing = [...new Set(state.transactions.filter(t => t.category === draft.category && t.subCategory).map(t => t.subCategory.trim()))];
+        draft.subCategory = canonicalizeName(val, existing);
+        ui.subcatSearchQuery = '';
+        if (inp) inp.value = '';
+        syncSheetUI();
+      } else if (inp) {
+        inp.focus();
+      }
+      return;
+    }
+  });
+  document.getElementById('input-cat-search')?.addEventListener('input', (e) => { ui.catSearchQuery = e.target.value; syncSheetUI(); });
+  document.getElementById('input-merchant-search')?.addEventListener('input', (e) => { ui.merchSearchQuery = e.target.value; syncSheetUI(); });
+  document.getElementById('input-subcat-search')?.addEventListener('input', (e) => { ui.subcatSearchQuery = e.target.value; syncSheetUI(); });
+  document.getElementById('input-subcat-search')?.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') { e.preventDefault(); document.getElementById('btn-add-subcat')?.click(); }
+  });
   document.getElementById('btn-close-bulk-cat').addEventListener('click', closeBulkCatSheet);
   document.getElementById('btn-bulk-cat-cancel').addEventListener('click', closeBulkCatSheet);
   document.getElementById('btn-bulk-cat-apply').addEventListener('click', applyBulkCategory);
@@ -7344,6 +7494,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   keypadGridEl.addEventListener('click', (e) => {
     const keyBtn = e.target.closest('[data-key]');
     if (keyBtn) {
+      if (navigator.vibrate) navigator.vibrate(8);
       const k = keyBtn.dataset.key;
       if (k === 'DEL') {
         draft.expr = draft.expr.length > 1 ? draft.expr.slice(0, -1) : '0';
@@ -7372,6 +7523,7 @@ document.addEventListener('DOMContentLoaded', async () => {
       return;
     }
     if (e.target.closest('#btn-save-tx')) {
+      if (navigator.vibrate) navigator.vibrate(15);
       saveTransaction();
     }
   });
