@@ -2218,6 +2218,16 @@
     </section>
 
     <section class="soft-card" style="margin-bottom:14px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <div>
+          <div class="title-md">版本</div>
+          <div class="label-xs" id="app-version-label" style="margin-top:2px;">—</div>
+        </div>
+        <button type="button" class="badge-dot" id="btn-test-haptic" style="border:none;cursor:pointer;padding:8px 14px;">試震動</button>
+      </div>
+    </section>
+
+    <section class="soft-card" style="margin-bottom:14px;">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
         <div class="title-md">本機角色</div>
         <select id="select-local-role" class="filter-trigger" style="padding:5px 12px;">
@@ -2688,7 +2698,7 @@
 
 <script>
 document.addEventListener('DOMContentLoaded', async () => {
-  const APP_VERSION = 'Gutsmoney v1.7.1';
+  const APP_VERSION = 'Gutsmoney v1.7.2';
   const DEFAULT_SYNC_URL = ''; // sync URL is per-device (Settings > 雲端同步); never hardcode it in a hosted file
 
   /* ================= LOCAL TIMEZONE HELPERS (Avoid UTC day shift) ================= */
@@ -6804,6 +6814,12 @@ document.addEventListener('DOMContentLoaded', async () => {
     });
   }
   document.getElementById('btn-close-ff-sheet').addEventListener('click', closeFamilyFundSheet);
+  const verLabel = document.getElementById('app-version-label');
+  if (verLabel) verLabel.textContent = APP_VERSION;
+  document.getElementById('btn-test-haptic')?.addEventListener('click', () => {
+    const ok = navigator.vibrate ? navigator.vibrate([60, 60, 60]) : false;
+    showToast(navigator.vibrate ? (ok ? '已發出震動' : '震動被拒絕') : '呢部機/瀏覽器唔支援網頁震動');
+  });
 
   // v1.7.0: pool tile filter + tx sort + sync advanced toggle
   document.addEventListener('click', (e) => {
@@ -7491,9 +7507,9 @@ document.addEventListener('DOMContentLoaded', async () => {
     }
   });
 
-  keypadGridEl.addEventListener('pointerdown', (e) => {
-    if (e.target.closest('[data-key]') && navigator.vibrate) navigator.vibrate(20);
-  });
+  const keyHaptic = (e) => { if (e.target.closest('[data-key]') && navigator.vibrate) navigator.vibrate(30); };
+  keypadGridEl.addEventListener('pointerdown', keyHaptic);
+  keypadGridEl.addEventListener('touchstart', keyHaptic, { passive: true });
   keypadGridEl.addEventListener('click', (e) => {
     const keyBtn = e.target.closest('[data-key]');
     if (keyBtn) {
