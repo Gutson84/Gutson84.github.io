@@ -7,7 +7,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="Gutsmoney" />
-  <title>Gutsmoney v1.7.3</title>
+  <title>Gutsmoney v1.7.4</title>
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
   <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png" />
@@ -2311,7 +2311,7 @@
     <section class="soft-card" style="margin-bottom:14px;">
       <div style="display:flex;justify-content:space-between;align-items:center;">
         <div class="title-md">版本狀態</div>
-        <span class="badge-dot" id="app-version-badge" style="font-weight:700;">Gutsmoney v1.7.3</span>
+        <span class="badge-dot" id="app-version-badge" style="font-weight:700;">Gutsmoney v1.7.4</span>
       </div>
       <p class="label-xs" id="storage-persist-status" style="margin-top:6px;">IndexedDB 離線就緒</p>
     </section>
@@ -2698,7 +2698,7 @@
 
 <script>
 document.addEventListener('DOMContentLoaded', async () => {
-  const APP_VERSION = 'Gutsmoney v1.7.3';
+  const APP_VERSION = 'Gutsmoney v1.7.4';
   const DEFAULT_SYNC_URL = ''; // sync URL is per-device (Settings > 雲端同步); never hardcode it in a hosted file
 
   /* ================= LOCAL TIMEZONE HELPERS (Avoid UTC day shift) ================= */
@@ -4997,7 +4997,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         ? `<span>· 轉帳 ${escapeHTML(tx.account)} → ${escapeHTML(tx.toAccount || '')}</span>`
         : '';
       const spMeta = SPACE_BADGE_META[normalizeSpaceKey(tx.space, 'gutson')];
-      const spaceBadgeHtml = (isFamily && spMeta)
+      const spaceBadgeHtml = (isFamily && spMeta && normalizeSpaceKey(tx.space, 'gutson') !== 'family')
         ? `<span class="badge-dot" style="background:${spMeta.bg};color:${spMeta.color};font-weight:700;">${spMeta.label}</span>`
         : '';
       const virtualBadgeHtml = tx.isVirtual
@@ -5005,7 +5005,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         : '';
       const extraTag = (tx.subCategory && tx.subCategory !== titleText) ? `<span class="badge-dot">${escapeHTML(tx.subCategory)}</span>` : '';
       const accTag = (tx.account && tx.type !== 'transfer') ? `<span class="badge-dot">${escapeHTML(tx.account)}</span>` : '';
-      const noteTag = (tx.note && tx.note !== titleText) ? `<span class="badge-dot">${escapeHTML(tx.note)}</span>` : '';
+      const noteTag = (tx.note && tx.note !== titleText && tx.note !== 'Sheet 月結') ? `<span class="badge-dot">${escapeHTML(tx.note)}</span>` : '';
       const recTag = tx.recurringRuleId ? `<span class="badge-dot">↻</span>` : '';
       const exclTag = tx.excludedFromTotals ? `<span class="badge-dot" title="用量月帳單，不重複計入支出總數">不計總數</span>` : '';
       const receiptTag = tx.hasAttachment ? `<span class="badge-dot" style="color:var(--text-primary);">附圖</span>` : '';
