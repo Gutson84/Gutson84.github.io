@@ -2688,7 +2688,7 @@
 
 <script>
 document.addEventListener('DOMContentLoaded', async () => {
-  const APP_VERSION = 'Gutsmoney v1.7.0';
+  const APP_VERSION = 'Gutsmoney v1.7.1';
   const DEFAULT_SYNC_URL = ''; // sync URL is per-device (Settings > 雲端同步); never hardcode it in a hosted file
 
   /* ================= LOCAL TIMEZONE HELPERS (Avoid UTC day shift) ================= */
@@ -7491,10 +7491,12 @@ document.addEventListener('DOMContentLoaded', async () => {
     }
   });
 
+  keypadGridEl.addEventListener('pointerdown', (e) => {
+    if (e.target.closest('[data-key]') && navigator.vibrate) navigator.vibrate(20);
+  });
   keypadGridEl.addEventListener('click', (e) => {
     const keyBtn = e.target.closest('[data-key]');
     if (keyBtn) {
-      if (navigator.vibrate) navigator.vibrate(8);
       const k = keyBtn.dataset.key;
       if (k === 'DEL') {
         draft.expr = draft.expr.length > 1 ? draft.expr.slice(0, -1) : '0';
@@ -7523,7 +7525,7 @@ document.addEventListener('DOMContentLoaded', async () => {
       return;
     }
     if (e.target.closest('#btn-save-tx')) {
-      if (navigator.vibrate) navigator.vibrate(15);
+      if (navigator.vibrate) navigator.vibrate([25, 40, 25]);
       saveTransaction();
     }
   });
