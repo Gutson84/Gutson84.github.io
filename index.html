@@ -7,7 +7,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="Gutsmoney" />
-  <title>Gutsmoney v1.7.5</title>
+  <title>Gutsmoney v1.7.6</title>
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
   <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png" />
@@ -2311,7 +2311,7 @@
     <section class="soft-card" style="margin-bottom:14px;">
       <div style="display:flex;justify-content:space-between;align-items:center;">
         <div class="title-md">版本狀態</div>
-        <span class="badge-dot" id="app-version-badge" style="font-weight:700;">Gutsmoney v1.7.5</span>
+        <span class="badge-dot" id="app-version-badge" style="font-weight:700;">Gutsmoney v1.7.6</span>
       </div>
       <p class="label-xs" id="storage-persist-status" style="margin-top:6px;">IndexedDB 離線就緒</p>
     </section>
@@ -2698,7 +2698,7 @@
 
 <script>
 document.addEventListener('DOMContentLoaded', async () => {
-  const APP_VERSION = 'Gutsmoney v1.7.5';
+  const APP_VERSION = 'Gutsmoney v1.7.6';
   const DEFAULT_SYNC_URL = ''; // sync URL is per-device (Settings > 雲端同步); never hardcode it in a hosted file
 
   /* ================= LOCAL TIMEZONE HELPERS (Avoid UTC day shift) ================= */
@@ -5217,7 +5217,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   ];
 
   function renderUtilitySpendCard() {
-    // 水電煤稅支出走勢：付款口徑（classifyFamilyFundExpense = utilityTax），近 12 個月堆疊柱
+    // 水電煤稅支出：付款口徑（utilityTax），近 12 個月堆疊柱，文字從簡、柱要大
     const endYM = getSelectedMonthKey();
     const [ey, em] = endYM.split('-').map(Number);
     const months = [];
@@ -5226,7 +5226,6 @@ document.addEventListener('DOMContentLoaded', async () => {
       months.push(`${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`);
     }
     const byMonth = new Map(months.map(ym => [ym, { total: 0, parts: {} }]));
-
     const seenIds = new Set();
     state.transactions.forEach(t => {
       if (!t || t.deleted || seenIds.has(t.id)) return;
@@ -5247,6 +5246,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     const activeMonths = totals.filter(v => v > 0.004).length;
     const avgTotal = activeMonths ? totals.reduce((a, b) => a + b, 0) / activeMonths : 0;
     const yearTotal = totals.reduce((a, b) => a + b, 0);
+    const BAR_H = 140;
 
     const selIdx = (ui.yoySelectedMonth !== null && ui.yoySelectedMonth >= 0 && ui.yoySelectedMonth < 12)
       ? ui.yoySelectedMonth : null;
@@ -5255,24 +5255,19 @@ document.addEventListener('DOMContentLoaded', async () => {
       const slot = byMonth.get(ym);
       const isSel = selIdx === idx;
       const segs = UTIL_SPEND_META.filter(m => (slot.parts[m.key] || 0) > 0.004).map(m => {
-        const h = Math.max(2, Math.round((slot.parts[m.key] / maxTotal) * 90));
-        return `<div style="height:${h}px;background:${m.color};border-radius:2px;" title="${m.label} £${slot.parts[m.key].toFixed(2)}"></div>`;
+        const h = Math.max(3, Math.round((slot.parts[m.key] / maxTotal) * BAR_H));
+        return `<div style="height:${h}px;background:${m.color};border-radius:3px;" title="${m.label} £${slot.parts[m.key].toFixed(2)}"></div>`;
       }).join('');
-      const totLabel = slot.total > 0.004 ? `<div style="font-size:0.5625rem;color:var(--text-muted);text-align:center;">£${Math.round(slot.total)}</div>` : '<div style="font-size:0.5625rem;color:transparent;">£0</div>';
+      const mNum = parseInt(ym.slice(5, 7), 10);
       return `
-        <div class="yoy-month-col" data-yoy-month="${idx}" style="${isSel ? 'background:var(--bg-subtle);border-radius:6px;' : ''}cursor:pointer;">
-          ${totLabel}
-          <div style="display:flex;flex-direction:column-reverse;justify-content:flex-start;height:94px;gap:1px;padding:0 3px;">
+        <div data-yoy-month="${idx}" style="flex:1;display:flex;flex-direction:column;align-items:center;cursor:pointer;${isSel ? 'background:var(--bg-subtle);border-radius:8px;' : ''}">
+          <div style="font-size:0.5625rem;color:${isSel ? 'var(--text-primary)' : 'var(--text-muted)'};font-weight:${isSel ? '800' : '600'};height:14px;">${slot.total > 0.004 ? '£' + Math.round(slot.total) : ''}</div>
+          <div style="display:flex;flex-direction:column-reverse;height:${BAR_H}px;width:100%;padding:0 2px;gap:1px;justify-content:flex-start;">
             ${segs || '<div style="height:2px;border-bottom:1px dashed rgba(31,33,36,0.18);"></div>'}
           </div>
+          <div style="font-size:0.6875rem;color:${isSel ? 'var(--text-primary)' : 'var(--text-muted)'};font-weight:${isSel ? '800' : '500'};margin-top:4px;">${mNum}月</div>
         </div>
       `;
-    }).join('');
-
-    const labelsHtml = months.map((ym, idx) => {
-      const mNum = parseInt(ym.slice(5, 7), 10);
-      const isSel = selIdx === idx;
-      return `<span style="${isSel ? 'color:var(--text-primary);font-weight:800;' : ''}">${mNum}</span>`;
     }).join('');
 
     let monthDetailHtml = '';
@@ -5290,48 +5285,26 @@ document.addEventListener('DOMContentLoaded', async () => {
       }
       monthDetailHtml = `
         <div class="trend-tooltip" style="margin-top:8px;">
-          <span style="font-weight:700;color:var(--text-primary);">${ym} 合計 £${slot.total.toFixed(2)}</span>
+          <span style="font-weight:700;color:var(--text-primary);">${ym} £${slot.total.toFixed(2)}</span>
           <span style="color:var(--text-secondary);">${partsStr}${diffStr}</span>
         </div>
       `;
     }
 
     const legendHtml = UTIL_SPEND_META.filter(m => months.some(ym => (byMonth.get(ym).parts[m.key] || 0) > 0.004))
-      .map(m => `<span><span class="legend-dot" style="background:${m.color};"></span>${m.label}</span>`).join('');
+      .map(m => `<span style="white-space:nowrap;"><span class="legend-dot" style="background:${m.color};"></span>${m.label}</span>`).join('');
 
     return `
       <section class="soft-card chart-card">
-        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px;">
-          <div>
-            <span class="title-md">水電煤稅支出走勢</span>
-            <span class="label-xs" style="margin-left:6px;">近 12 個月 · 付款口徑</span>
-          </div>
+        <div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px;">
+          <span class="title-md">水電煤稅支出</span>
+          <span class="label-xs">12個月 £${Math.round(yearTotal)} · 月均 £${Math.round(avgTotal)}</span>
         </div>
-
-        <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;font-size:0.75rem;color:var(--text-secondary);">
-          ${legendHtml}
-        </div>
-
-        <div class="yoy-summary-strip">
-          <div class="yoy-stat-box">
-            <div class="lbl">12 個月合計</div>
-            <div class="val">£${yearTotal.toFixed(2)}</div>
-          </div>
-          <div class="yoy-stat-box">
-            <div class="lbl">月均（有支出月份）</div>
-            <div class="val">£${avgTotal.toFixed(2)}</div>
-          </div>
-          <div class="yoy-stat-box">
-            <div class="lbl">本月</div>
-            <div class="val">£${totals[11].toFixed(2)}</div>
-          </div>
-        </div>
-
-        <div class="yoy-bars-grid">
+        <div style="display:flex;align-items:flex-end;gap:3px;border-bottom:1px solid var(--border-hairline);padding-top:6px;">
           ${barsHtml}
         </div>
-        <div class="yoy-m-labels">
-          ${labelsHtml}
+        <div style="display:flex;gap:10px;flex-wrap:wrap;font-size:0.6875rem;color:var(--text-secondary);margin-top:8px;">
+          ${legendHtml}
         </div>
         ${monthDetailHtml}
       </section>
@@ -5691,7 +5664,6 @@ document.addEventListener('DOMContentLoaded', async () => {
       </section>
 
       ${familyMemberChartHtml}
-      ${utilityCardHtml}
       ${carCardHtml}
       ${receiptsCardHtml}
     `;
