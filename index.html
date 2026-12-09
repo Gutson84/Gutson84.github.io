@@ -7,7 +7,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="Gutsmoney" />
-  <title>Gutsmoney v1.7.4</title>
+  <title>Gutsmoney v1.7.5</title>
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
   <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png" />
@@ -2311,7 +2311,7 @@
     <section class="soft-card" style="margin-bottom:14px;">
       <div style="display:flex;justify-content:space-between;align-items:center;">
         <div class="title-md">版本狀態</div>
-        <span class="badge-dot" id="app-version-badge" style="font-weight:700;">Gutsmoney v1.7.4</span>
+        <span class="badge-dot" id="app-version-badge" style="font-weight:700;">Gutsmoney v1.7.5</span>
       </div>
       <p class="label-xs" id="storage-persist-status" style="margin-top:6px;">IndexedDB 離線就緒</p>
     </section>
@@ -2698,7 +2698,7 @@
 
 <script>
 document.addEventListener('DOMContentLoaded', async () => {
-  const APP_VERSION = 'Gutsmoney v1.7.4';
+  const APP_VERSION = 'Gutsmoney v1.7.5';
   const DEFAULT_SYNC_URL = ''; // sync URL is per-device (Settings > 雲端同步); never hardcode it in a hosted file
 
   /* ================= LOCAL TIMEZONE HELPERS (Avoid UTC day shift) ================= */
@@ -5192,158 +5192,140 @@ document.addEventListener('DOMContentLoaded', async () => {
     return `<svg viewBox="0 0 360 200" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:auto;display:block;">${gridLinesSvg}${groupsSvg}</svg>`;
   }
 
-  function renderUtilityYoYCard() {
-    // 僅讀取：類別「水電煤」、merchant=Electricity/Gas、note=「電費單」或「煤氣單」
-    // 嚴格排除 note=「Sheet 月結」與其他付款口徑紀錄
-    const kind = ui.yoyUtilityTab === 'Gas' ? 'Gas' : 'Electricity';
-    const targetNote = kind === 'Electricity' ? '電費單' : '煤氣單';
-    const currYear = selectedYear;
-    const prevYear = selectedYear - 1;
+  function utilitySpendBucket(tx) {
+    const merch = String(tx.merchant || '').trim();
+    const sub = String(tx.subCategory || '').trim();
+    const both = `${merch} ${sub}`;
+    if (/council\s*tax/i.test(both)) return 'ctax';
+    if (/\bbt\b|broadband/i.test(both)) return 'bt';
+    if (/electric|電費/i.test(both)) return 'elec';
+    if (/\bgas\b|煤氣/i.test(both)) return 'gas';
+    if (/water|水費/i.test(both)) return 'water';
+    const catObj = getCategoryObj(tx.category);
+    if (tx.category === 'car' || (catObj && catObj.name === '汽車')) return 'car';
+    return 'other';
+  }
 
-    const byYearMonth = { [prevYear]: Array(12).fill(null), [currYear]: Array(12).fill(null) };
+  const UTIL_SPEND_META = [
+    { key: 'elec', label: '電費', color: '#D49A35' },
+    { key: 'gas', label: '煤氣', color: '#C46A4A' },
+    { key: 'water', label: '水費', color: '#5B8DB8' },
+    { key: 'ctax', label: 'Council Tax', color: '#7A8B6F' },
+    { key: 'bt', label: '寬頻', color: '#8A7BA8' },
+    { key: 'car', label: '汽車大額', color: '#9A938A' },
+    { key: 'other', label: '其他', color: '#CBD2D9' }
+  ];
+
+  function renderUtilitySpendCard() {
+    // 水電煤稅支出走勢：付款口徑（classifyFamilyFundExpense = utilityTax），近 12 個月堆疊柱
+    const endYM = getSelectedMonthKey();
+    const [ey, em] = endYM.split('-').map(Number);
+    const months = [];
+    for (let i = 11; i >= 0; i--) {
+      const d = new Date(ey, em - 1 - i, 1);
+      months.push(`${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`);
+    }
+    const byMonth = new Map(months.map(ym => [ym, { total: 0, parts: {} }]));
 
     const seenIds = new Set();
     state.transactions.forEach(t => {
       if (!t || t.deleted || seenIds.has(t.id)) return;
       seenIds.add(t.id);
-      const catObj = getCategoryObj(t.category);
-      const isUtilCat = t.category === 'utility' || (catObj && catObj.name === '水電煤');
-      if (!isUtilCat) return;
-      const merch = String(t.merchant || '').trim();
-      const note = String(t.note || '').trim();
-      if (note === 'Sheet 月結') return;
-      if (merch.toLowerCase() !== kind.toLowerCase()) return;
-      if (note !== targetNote) return;
-
-      const dStr = safeDateStr(t.date, false);
-      if (!dStr) return;
-      const y = parseInt(dStr.slice(0, 4), 10);
-      const mIdx = parseInt(dStr.slice(5, 7), 10) - 1;
-      if ((y === currYear || y === prevYear) && mIdx >= 0 && mIdx < 12) {
-        const rate = Number(t.rateToGBP) > 0 ? Number(t.rateToGBP) : (state.currencies[t.currency]?.rateToGBP || 1);
-        const val = (Number(t.amount) || 0) * rate;
-        byYearMonth[y][mIdx] = (byYearMonth[y][mIdx] || 0) + val;
-      }
+      if (classifyFamilyFundExpense(t) !== 'utilityTax') return;
+      const ym = safeDateStr(t.date, false).slice(0, 7);
+      const slot = byMonth.get(ym);
+      if (!slot) return;
+      const rate = Number(t.rateToGBP) > 0 ? Number(t.rateToGBP) : (state.currencies[t.currency]?.rateToGBP || 1);
+      const val = (Number(t.amount) || 0) * rate;
+      const b = utilitySpendBucket(t);
+      slot.parts[b] = (slot.parts[b] || 0) + val;
+      slot.total += val;
     });
 
-    const prevArr = byYearMonth[prevYear];
-    const currArr = byYearMonth[currYear];
+    const totals = months.map(ym => byMonth.get(ym).total);
+    const maxTotal = Math.max(10, ...totals);
+    const activeMonths = totals.filter(v => v > 0.004).length;
+    const avgTotal = activeMonths ? totals.reduce((a, b) => a + b, 0) / activeMonths : 0;
+    const yearTotal = totals.reduce((a, b) => a + b, 0);
 
-    // 全年總數與差額（£ 與 %）；若有未出單月份，同時計算已出單同月對比差額與全年總額
-    let prevFullTotal = 0;
-    let prevMatchedTotal = 0;
-    let currTotal = 0;
-    let matchedMonths = 0;
-    for (let i = 0; i < 12; i++) {
-      if (prevArr[i] !== null) prevFullTotal += prevArr[i];
-      if (currArr[i] !== null) {
-        currTotal += currArr[i];
-        if (prevArr[i] !== null) {
-          prevMatchedTotal += prevArr[i];
-          matchedMonths++;
-        }
-      }
-    }
+    const selIdx = (ui.yoySelectedMonth !== null && ui.yoySelectedMonth >= 0 && ui.yoySelectedMonth < 12)
+      ? ui.yoySelectedMonth : null;
 
-    const baseComparePrev = matchedMonths > 0 && matchedMonths < 12 ? prevMatchedTotal : prevFullTotal;
-    const diffGBP = currTotal - baseComparePrev;
-    const diffPct = baseComparePrev > 0 ? (diffGBP / baseComparePrev) * 100 : 0;
-    const diffSign = diffGBP > 0.004 ? '+' : (diffGBP < -0.004 ? '-' : '');
-    const pctSign = diffPct > 0.05 ? '+' : (diffPct < -0.05 ? '-' : '');
-    const diffColor = diffGBP > 0.004 ? 'var(--expense-tone)' : (diffGBP < -0.004 ? 'var(--income-tone)' : 'var(--text-primary)');
-
-    const allVals = [...prevArr, ...currArr].filter(v => v !== null && v > 0);
-    const maxBarVal = Math.max(10, ...allVals);
-
-    const selM = (ui.yoySelectedMonth !== null && ui.yoySelectedMonth >= 0 && ui.yoySelectedMonth < 12)
-      ? ui.yoySelectedMonth
-      : null;
-
-    const barsHtml = Array.from({ length: 12 }, (_, idx) => {
-      const pVal = prevArr[idx];
-      const cVal = currArr[idx];
-      const pH = pVal !== null ? Math.max(4, Math.round((pVal / maxBarVal) * 90)) : 0;
-      const cH = cVal !== null ? Math.max(4, Math.round((cVal / maxBarVal) * 90)) : 0;
-      const isSel = selM === idx;
+    const barsHtml = months.map((ym, idx) => {
+      const slot = byMonth.get(ym);
+      const isSel = selIdx === idx;
+      const segs = UTIL_SPEND_META.filter(m => (slot.parts[m.key] || 0) > 0.004).map(m => {
+        const h = Math.max(2, Math.round((slot.parts[m.key] / maxTotal) * 90));
+        return `<div style="height:${h}px;background:${m.color};border-radius:2px;" title="${m.label} £${slot.parts[m.key].toFixed(2)}"></div>`;
+      }).join('');
+      const totLabel = slot.total > 0.004 ? `<div style="font-size:0.5625rem;color:var(--text-muted);text-align:center;">£${Math.round(slot.total)}</div>` : '<div style="font-size:0.5625rem;color:transparent;">£0</div>';
       return `
-        <div class="yoy-month-col" data-yoy-month="${idx}" style="${isSel ? 'background:var(--bg-subtle);border-radius:6px;' : ''}">
-          <div class="yoy-pair">
-            ${pVal !== null
-              ? `<div class="yoy-bar prev" style="height:${pH}px;" title="${prevYear}年${idx + 1}月 £${pVal.toFixed(2)}"></div>`
-              : `<div class="yoy-bar empty" title="${prevYear}年${idx + 1}月 無數據"></div>`}
-            ${cVal !== null
-              ? `<div class="yoy-bar curr" style="height:${cH}px;" title="${currYear}年${idx + 1}月 £${cVal.toFixed(2)}"></div>`
-              : `<div class="yoy-bar empty" title="${currYear}年${idx + 1}月 未出單"></div>`}
+        <div class="yoy-month-col" data-yoy-month="${idx}" style="${isSel ? 'background:var(--bg-subtle);border-radius:6px;' : ''}cursor:pointer;">
+          ${totLabel}
+          <div style="display:flex;flex-direction:column-reverse;justify-content:flex-start;height:94px;gap:1px;padding:0 3px;">
+            ${segs || '<div style="height:2px;border-bottom:1px dashed rgba(31,33,36,0.18);"></div>'}
           </div>
         </div>
       `;
     }).join('');
 
-    const labelsHtml = Array.from({ length: 12 }, (_, idx) => {
-      const isSel = selM === idx;
-      return `<span style="${isSel ? 'color:var(--text-primary);font-weight:800;' : ''}">${idx + 1}</span>`;
+    const labelsHtml = months.map((ym, idx) => {
+      const mNum = parseInt(ym.slice(5, 7), 10);
+      const isSel = selIdx === idx;
+      return `<span style="${isSel ? 'color:var(--text-primary);font-weight:800;' : ''}">${mNum}</span>`;
     }).join('');
 
     let monthDetailHtml = '';
-    if (selM !== null) {
-      const pVal = prevArr[selM];
-      const cVal = currArr[selM];
-      const pStr = pVal !== null ? `£${pVal.toFixed(2)}` : '無數據';
-      const cStr = cVal !== null ? `£${cVal.toFixed(2)}` : '未出單';
-      let mDiffStr = '';
-      if (pVal !== null && cVal !== null) {
-        const d = cVal - pVal;
-        const p = pVal > 0 ? (d / pVal) * 100 : 0;
-        const s = d > 0.004 ? '+' : (d < -0.004 ? '-' : '');
-        mDiffStr = ` · 差額 ${s}£${Math.abs(d).toFixed(2)} (${s}${Math.abs(p).toFixed(1)}%)`;
+    if (selIdx !== null) {
+      const ym = months[selIdx];
+      const slot = byMonth.get(ym);
+      const partsStr = UTIL_SPEND_META.filter(m => (slot.parts[m.key] || 0) > 0.004)
+        .map(m => `${m.label} <strong>£${slot.parts[m.key].toFixed(2)}</strong>`).join(' · ') || '無支出';
+      const prevTotal = selIdx > 0 ? totals[selIdx - 1] : null;
+      let diffStr = '';
+      if (prevTotal !== null && prevTotal > 0.004) {
+        const d = slot.total - prevTotal;
+        const sgn = d > 0.004 ? '+' : (d < -0.004 ? '-' : '');
+        diffStr = ` · 比上月 ${sgn}£${Math.abs(d).toFixed(2)}`;
       }
       monthDetailHtml = `
         <div class="trend-tooltip" style="margin-top:8px;">
-          <span style="font-weight:700;color:var(--text-primary);">${selM + 1}月明細</span>
-          <span style="color:var(--text-secondary);">${prevYear}: <strong>${pStr}</strong> · ${currYear}: <strong>${cStr}</strong>${mDiffStr}</span>
+          <span style="font-weight:700;color:var(--text-primary);">${ym} 合計 £${slot.total.toFixed(2)}</span>
+          <span style="color:var(--text-secondary);">${partsStr}${diffStr}</span>
         </div>
       `;
     }
 
-    const compareSubNote = (matchedMonths > 0 && matchedMonths < 12)
-      ? `（同期 1–${matchedMonths}月 £${prevMatchedTotal.toFixed(2)}）`
-      : '';
+    const legendHtml = UTIL_SPEND_META.filter(m => months.some(ym => (byMonth.get(ym).parts[m.key] || 0) > 0.004))
+      .map(m => `<span><span class="legend-dot" style="background:${m.color};"></span>${m.label}</span>`).join('');
 
     return `
       <section class="soft-card chart-card">
         <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px;">
           <div>
-            <span class="title-md">電費 / 煤氣同比</span>
-            <span class="label-xs" style="margin-left:6px;">${prevYear} vs ${currYear}</span>
-          </div>
-          <div class="yoy-seg-bar" role="tablist" aria-label="能源類別切換">
-            <button type="button" class="yoy-seg-btn ${kind === 'Electricity' ? 'is-active' : ''}" data-yoy-tab="Electricity">電費</button>
-            <button type="button" class="yoy-seg-btn ${kind === 'Gas' ? 'is-active' : ''}" data-yoy-tab="Gas">煤氣</button>
+            <span class="title-md">水電煤稅支出走勢</span>
+            <span class="label-xs" style="margin-left:6px;">近 12 個月 · 付款口徑</span>
           </div>
         </div>
 
-        <div style="display:flex;align-items:center;gap:12px;font-size:0.75rem;color:var(--text-secondary);">
-          <span><span class="legend-dot" style="background:#CBD2D9;"></span>${prevYear} 全年</span>
-          <span><span class="legend-dot" style="background:#D49A35;"></span>${currYear} 帳單</span>
-          <span class="label-xs" style="margin-left:auto;">用量月口徑</span>
+        <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;font-size:0.75rem;color:var(--text-secondary);">
+          ${legendHtml}
         </div>
 
         <div class="yoy-summary-strip">
           <div class="yoy-stat-box">
-            <div class="lbl">${prevYear} 全年</div>
-            <div class="val">£${prevFullTotal.toFixed(2)}</div>
+            <div class="lbl">12 個月合計</div>
+            <div class="val">£${yearTotal.toFixed(2)}</div>
           </div>
           <div class="yoy-stat-box">
-            <div class="lbl">${currYear} 累計</div>
-            <div class="val">£${currTotal.toFixed(2)}</div>
+            <div class="lbl">月均（有支出月份）</div>
+            <div class="val">£${avgTotal.toFixed(2)}</div>
           </div>
           <div class="yoy-stat-box">
-            <div class="lbl">同比差額${matchedMonths > 0 && matchedMonths < 12 ? ` (1-${matchedMonths}月)` : ''}</div>
-            <div class="val" style="color:${diffColor};">${diffSign}£${Math.abs(diffGBP).toFixed(2)} (${pctSign}${Math.abs(diffPct).toFixed(1)}%)</div>
+            <div class="lbl">本月</div>
+            <div class="val">£${totals[11].toFixed(2)}</div>
           </div>
         </div>
-
-        ${compareSubNote ? `<div class="label-xs" style="margin-bottom:4px;">${prevYear} 同期參考${compareSubNote} · 未出單月份留空</div>` : ''}
 
         <div class="yoy-bars-grid">
           ${barsHtml}
@@ -5431,7 +5413,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     `;
 
     // 1.5 電費 / 煤氣同比圖（在走勢圖下方）
-    const utilityYoYHtml = renderUtilityYoYCard();
+    const utilityYoYHtml = renderUtilitySpendCard();
 
     // 2. 支出結構（排除 excludedFromTotals 避免電煤單重複計算）
     const byExpCat = {};
