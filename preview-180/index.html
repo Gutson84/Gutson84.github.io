@@ -546,10 +546,12 @@
     .settings-action-grid .icon-btn { background: rgba(250,247,242,0.55); border: 1px solid rgba(255,255,255,0.5); border-radius: 14px; }
     /* v1.8.2 thickness */
     .soft-card {
-      background: linear-gradient(180deg, rgba(255,255,255,0.38), rgba(255,255,255,0) 42%), var(--glass-low-bg);
-      border: 1px solid rgba(255,255,255,0.62);
-      box-shadow: 0 18px 40px rgba(58,42,22,0.12), 0 3px 10px rgba(58,42,22,0.06), inset 0 1px 0 rgba(255,255,255,0.65);
+      background: linear-gradient(180deg, rgba(255,255,255,0.42), rgba(255,255,255,0) 42%), var(--glass-low-bg);
+      border: 1px solid rgba(154,126,83,0.30);
+      box-shadow: 0 22px 44px rgba(58,42,22,0.14), 0 4px 12px rgba(58,42,22,0.07), inset 0 1px 0 rgba(255,255,255,0.72), inset 0 0 0 1px rgba(255,255,255,0.35);
     }
+    .tx-item { border: 1px solid rgba(154,126,83,0.26); box-shadow: 0 16px 34px rgba(58,42,22,0.12), 0 3px 8px rgba(58,42,22,0.06), inset 0 1px 0 rgba(255,255,255,0.68); }
+    .ff-inner { background: rgba(226,217,200,0.38); border-radius: 16px; padding: 12px 14px; box-shadow: inset 0 1.5px 4px rgba(58,42,22,0.08), 0 1px 0 rgba(255,255,255,0.6); border-top: none; }
     .ff-inner { margin-top: 14px; padding-top: 14px; border-top: 1px solid rgba(154,126,83,0.18); }
     .ff-poolbar-wrap { background: linear-gradient(180deg, rgba(255,255,255,0.5), rgba(255,255,255,0.08)), rgba(250,247,242,0.62); border: 1px solid rgba(255,255,255,0.65); border-radius: 16px; padding: 12px 14px; box-shadow: 0 8px 20px rgba(58,42,22,0.08), inset 0 1px 0 rgba(255,255,255,0.7); margin-bottom: 12px; }
     .ff-poolbar-head { display:flex; justify-content:space-between; font-size:0.8125rem; font-weight:700; color:var(--text-primary); margin-bottom:8px; font-variant-numeric: tabular-nums; }
@@ -570,6 +572,40 @@
     .tx-sort-row { display:flex; align-items:center; gap:8px; }
     .search-bar-wrap { margin: 0 0 10px; }
     .search-input { box-shadow: inset 0 1.5px 3px rgba(37,34,30,0.08), 0 1px 0 rgba(255,255,255,0.65); }
+    #category-chips, #merchant-chips { flex-wrap: nowrap; overflow-x: auto; overflow-y: hidden; padding-bottom: 4px; scrollbar-width: none; }
+    #category-chips::-webkit-scrollbar, #merchant-chips::-webkit-scrollbar { display: none; }
+    #category-chips .chip, #merchant-chips .chip { flex-shrink: 0; }
+    .picker-section { padding: 10px 12px; }
+    .picker-search { height: 34px; font-size: 0.8125rem; }
+    .sync-circle { position:relative; display:inline-flex; align-items:center; justify-content:center; gap:6px; height:44px; min-width:44px; padding:0 10px; border-radius:999px; background:var(--glass-high-bg); -webkit-backdrop-filter:var(--glass-high-blur); backdrop-filter:var(--glass-high-blur); border:1px solid var(--glass-high-border); box-shadow:var(--shadow-float); color:var(--text-secondary); cursor:pointer; transition:all .3s var(--ease-tactile); }
+    .sync-circle-icon { width:17px; height:17px; stroke:currentColor; stroke-width:2; fill:none; stroke-linecap:round; stroke-linejoin:round; flex-shrink:0; }
+    .sync-circle-dot { position:absolute; top:6px; right:7px; width:8px; height:8px; border-radius:50%; background:#B9AE9C; box-shadow:0 0 0 2px rgba(250,247,242,.9); }
+    .sync-circle-dot.pending { background:#D98A2B; }
+    .sync-circle-dot.ok { background:#4A7A52; }
+    .sync-circle-text { display:none; font-size:0.75rem; font-weight:700; white-space:nowrap; }
+    .sync-circle.is-syncing { padding:0 14px; color:var(--accent-deep); }
+    .sync-circle.is-syncing .sync-circle-text { display:inline; }
+    .sync-circle.is-syncing .sync-circle-icon { animation: syncSpin .9s linear infinite; }
+    .sync-circle.is-ok { background:#4A7A52; color:#FFFDF9; border-color:#4A7A52; padding:0 14px; }
+    .sync-circle.is-ok .sync-circle-text { display:inline; }
+    .sync-circle.is-ok .sync-circle-dot { display:none; }
+    @keyframes syncSpin { to { transform: rotate(360deg); } }
+    .tx-tool-btn { width:40px; height:40px; border-radius:13px; border:1px solid rgba(255,255,255,0.6); background:rgba(250,247,242,0.6); color:var(--text-secondary); display:inline-flex; align-items:center; justify-content:center; cursor:pointer; box-shadow:0 3px 9px rgba(58,42,22,0.06); }
+    .tx-tool-btn svg { width:18px; height:18px; stroke:currentColor; stroke-width:2; fill:none; stroke-linecap:round; }
+    .settings-group-title { font-size:0.8125rem; font-weight:700; color:var(--text-secondary); margin:18px 2px 8px; }
+    .settings-group-card { padding:6px 16px; margin-bottom:14px; }
+    .settings-row { display:flex; justify-content:space-between; align-items:center; gap:10px; padding:12px 0; border-top:1px solid rgba(154,126,83,0.14); }
+    .settings-row:first-child, .member-segment + .settings-row { border-top:none; }
+    .settings-row-nav { cursor:pointer; }
+    .member-segment { display:grid; grid-template-columns:1fr 1fr 1fr; background:rgba(226,217,200,0.45); border-radius:14px; padding:3px; margin:10px 0 4px; }
+    .member-segment button { border:none; background:transparent; height:38px; border-radius:11px; font-size:0.875rem; font-weight:700; color:var(--text-secondary); cursor:pointer; }
+    .member-segment button.is-active { background:rgba(250,247,242,0.9); color:var(--accent-deep); box-shadow:0 2px 8px rgba(58,42,22,0.10); }
+    .manage-row { display:flex; align-items:center; gap:8px; padding:10px 0; border-top:1px solid rgba(154,126,83,0.14); }
+    .manage-row:first-child { border-top:none; }
+    .manage-name { flex:1; min-width:0; font-weight:600; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+    .manage-count { font-size:0.75rem; color:var(--text-muted); font-variant-numeric:tabular-nums; }
+    .manage-btn { border:1px solid rgba(154,126,83,0.3); background:rgba(250,247,242,0.6); border-radius:9px; padding:5px 9px; font-size:0.75rem; font-weight:700; color:var(--text-secondary); cursor:pointer; }
+    .manage-btn.danger { color:var(--expense-tone); border-color:rgba(214,69,69,0.3); }
 
     .cat-icon-box svg,
     .svg-icon {
@@ -1531,11 +1567,11 @@
     }
 
     .type-segment[data-type="expense"] .type-seg-btn[data-val="expense"] {
-      color: var(--expense-tone);
+      color: #FFFDF9;
     }
 
     .type-segment[data-type="income"] .type-seg-btn[data-val="income"] {
-      color: var(--income-tone);
+      color: #FFFDF9;
     }
 
     /* 貨幣選擇列 */
@@ -1832,10 +1868,12 @@
       margin-top: 6px;
       position: sticky;
       bottom: calc(-1 * (var(--safe-bottom) + 16px));
-      background: rgba(244, 239, 230, 0.92);
+      margin-left: -18px;
+      margin-right: -18px;
+      background: rgba(244, 239, 230, 0.94);
       -webkit-backdrop-filter: blur(18px) saturate(160%);
       backdrop-filter: blur(18px) saturate(160%);
-      padding: 10px 0 calc(var(--safe-bottom) + 8px);
+      padding: 10px 18px calc(var(--safe-bottom) + 8px);
       border-top: 1px solid rgba(255, 255, 255, 0.7);
       z-index: 5;
     }
@@ -2163,10 +2201,11 @@
     </div>
 
     <div style="display:flex;align-items:center;gap:6px;">
-      <span id="topbar-sync-badge" class="sync-status-pill hidden" style="padding:4px 8px;font-size:0.7rem;" title="雲端同步狀態">
-        <span class="sync-dot" id="topbar-sync-dot"></span>
-        <span id="topbar-sync-text">同步中</span>
-      </span>
+      <button type="button" id="btn-topbar-sync" class="sync-circle" title="雲端同步">
+        <svg class="sync-circle-icon" viewBox="0 0 24 24"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
+        <span class="sync-circle-dot" id="topbar-sync-dot"></span>
+        <span class="sync-circle-text" id="topbar-sync-text">同步中</span>
+      </button>
       <button type="button" class="space-switcher-btn" id="btn-space-switcher" title="點擊切換帳本空間（家庭 → Gutson → Sandy）">
         <span class="space-dot"></span>
         <span id="active-space-label">家庭</span>
@@ -2178,7 +2217,7 @@
   <!-- VIEW 1: HOME -->
   <main id="view-home" class="view-section active">
     <div id="monthly-stage">
-      <section class="soft-card interactive balance-card" id="card-balance" role="button" tabindex="0" aria-expanded="false">
+      <section class="soft-card balance-card" id="card-balance">
         <div class="balance-header">
           <div class="balance-title-wrap" id="balance-title-label">
             <span class="hero-month-badge">12月</span>
@@ -2211,42 +2250,6 @@
         <div class="ff-expand-hint" id="ff-expand-hint">撳開睇兩袋詳情</div>
       </div>
 
-        <div class="balance-bottom-action">
-          <span class="expand-pill">
-            <span>收支與幣別</span>
-            <svg class="chevron-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2">
-              <path d="M5 7.5L10 12.5L15 7.5" stroke-linecap="round" stroke-linejoin="round" />
-            </svg>
-          </span>
-        </div>
-
-        <div class="hero-drawer" id="hero-drawer">
-          <div class="hero-drawer-inner">
-            <div class="drawer-divider"></div>
-
-            <!-- 1. 收支圖表（水平比例條） -->
-            <div class="flow-section">
-              <div class="flow-header-row">
-                <span class="flow-title">收支圖表</span>
-                <span class="flow-compact-summary" id="flow-compact-summary">£0 / £0</span>
-              </div>
-              <div class="ratio-track">
-                <div class="ratio-seg-in" id="ratio-seg-in" style="width: 50%;"></div>
-                <div class="ratio-seg-out" id="ratio-seg-out" style="width: 50%;"></div>
-              </div>
-              <div class="ratio-foot">
-                <span id="ratio-in-pct">收入 0%</span>
-                <span id="ratio-out-pct">支出 0%</span>
-              </div>
-            </div>
-
-            <!-- 2. 各貨幣淨收支（僅顯示當月有動帳之幣別） -->
-            <div class="currency-spend-header">
-              <span id="currency-drawer-title">各貨幣淨收支</span>
-            </div>
-            <div class="currency-spend-row" id="currency-spend-row"></div>
-          </div>
-        </div>
       </section>
 
       <!-- 跨月搜尋模式提示（搜尋時自動收合上方當月結餘卡片） -->
@@ -2256,7 +2259,7 @@
       </div>
 
       <!-- 跨月關鍵字搜尋列 -->
-      <div class="search-bar-wrap">
+      <div class="search-bar-wrap hidden" id="search-bar-wrap">
         <input type="search" id="input-global-search" class="search-input" placeholder="搜尋商戶、類別、備註..." aria-label="跨月搜尋" />
         <button type="button" id="btn-clear-search" class="search-clear-btn hidden" aria-label="清除搜尋">✕</button>
       </div>
@@ -2270,12 +2273,18 @@
         <span id="active-filter-total" class="label-xs num-tabular" style="font-weight:700;color:var(--text-secondary);"></span>
       </div>
       <div class="tx-sort-row" role="tablist" aria-label="明細排序">
-        <button type="button" class="tx-sort-btn" data-tx-sort="date">日期</button>
-        <button type="button" class="tx-sort-btn" data-tx-sort="amtDesc">金額大→細</button>
-        <button type="button" class="tx-sort-btn" data-tx-sort="amtAsc">金額細→大</button>
+        <button type="button" class="tx-sort-btn" data-tx-sort="date">日期 ↓</button>
+        <button type="button" class="tx-sort-btn" data-tx-sort="amtDesc">金額 ⇅</button>
+        <span style="flex:1;"></span>
+        <button type="button" class="tx-tool-btn" id="btn-toggle-search" aria-label="搜尋">
+          <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.8-3.8"/></svg>
+        </button>
+        <button type="button" class="tx-tool-btn" id="btn-toggle-catfilter" aria-label="類別篩選">
+          <svg viewBox="0 0 24 24"><path d="M4 6h16M7 12h10M10 18h4"/></svg>
+        </button>
       </div>
 
-      <div class="cat-tags-scroll" id="home-cat-tags" aria-label="類別篩選"></div>
+      <div class="cat-tags-scroll hidden" id="home-cat-tags" aria-label="類別篩選"></div>
 
       <section class="soft-card tx-list-card" id="tx-list-container"></section>
       <div class="swipe-hint">點擊編輯 · 左右滑動換月</div>
@@ -2305,6 +2314,55 @@
       </button>
     </div>
 
+    <div class="settings-group-title">顯示帳本</div>
+    <section class="soft-card settings-group-card">
+      <div class="member-segment" id="settings-member-segment">
+        <button type="button" data-space-switch="family">家庭</button>
+        <button type="button" data-space-switch="gutson">Gutson</button>
+        <button type="button" data-space-switch="sandy">Sandy</button>
+      </div>
+      <div class="settings-row">
+        <div><div class="title-md">本機角色</div><div class="label-xs">呢部機預設邊個入數</div></div>
+        <select id="select-local-role" class="filter-trigger" style="padding:5px 12px;">
+          <option value="gutson">Gutson</option>
+          <option value="sandy">Sandy</option>
+          <option value="all">全部</option>
+        </select>
+      </div>
+    </section>
+
+    <div class="settings-group-title">帳本與預算</div>
+    <section class="soft-card settings-group-card">
+      <div class="settings-row settings-row-nav" id="btn-open-fund-settings" role="button" tabindex="0">
+        <div><div class="title-md">家庭基金與跨月滾存</div><div class="label-xs" id="settings-fund-summary">家庭支出袋 · 水電煤稅袋</div></div>
+        <svg class="svg-icon" style="width:16px;height:16px;color:var(--text-muted);" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg>
+      </div>
+      <div class="settings-row">
+        <div><div class="title-md">預設幣別</div></div>
+        <select id="select-default-currency" class="filter-trigger" style="padding:5px 12px;"></select>
+      </div>
+    </section>
+    <section class="soft-card" style="margin-bottom:14px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+        <div class="title-md">換算匯率（GBP）</div>
+        <button type="button" class="badge-dot" id="btn-save-rates" style="border:none;background:var(--accent-dark);color:#FFF;padding:6px 12px;cursor:pointer;">更新</button>
+      </div>
+      <div class="grid-2" id="fx-rates-form"></div>
+    </section>
+
+    <div class="settings-group-title">分類與項目</div>
+    <section class="soft-card settings-group-card">
+      <div class="settings-row settings-row-nav" id="btn-open-manage-page" role="button" tabindex="0">
+        <div><div class="title-md">分類與商戶管理</div><div class="label-xs" id="manage-summary">子類別、商戶新增 / 更名 / 合併 / 刪除</div></div>
+        <svg class="svg-icon" style="width:16px;height:16px;color:var(--text-muted);" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg>
+      </div>
+      <div class="settings-row settings-row-nav" id="btn-open-recurring-page" role="button" tabindex="0">
+        <div><div class="title-md">週期項目管理</div><div class="label-xs" id="recurring-rules-summary">檢視與管理所有重複規則</div></div>
+        <span style="display:inline-flex;align-items:center;gap:6px;"><span class="badge-dot" id="recurring-rules-count" style="font-weight:700;">0 條</span><svg class="svg-icon" style="width:16px;height:16px;color:var(--text-muted);" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg></span>
+      </div>
+    </section>
+
+    <div class="settings-group-title">資料與同步</div>
     <section class="soft-card" style="margin-bottom:14px;">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;gap:8px;">
         <div class="title-md">雲端同步</div>
@@ -2326,53 +2384,11 @@
         <button type="button" class="badge-dot" id="btn-save-sync-url" style="border:none;background:var(--accent-dark);color:#FFF;padding:0 14px;cursor:pointer;white-space:nowrap;">儲存</button>
       </div>
     </section>
-
-    <section class="soft-card" style="margin-bottom:14px;">
-      <div style="display:flex;justify-content:space-between;align-items:center;">
-        <div>
-          <div class="title-md">版本</div>
-          <div class="label-xs" id="app-version-label" style="margin-top:2px;">—</div>
-        </div>
-        <button type="button" class="badge-dot" id="btn-test-haptic" style="border:none;cursor:pointer;padding:8px 14px;">試震動</button>
+    <section class="soft-card settings-group-card">
+      <div class="settings-row">
+        <div><div class="title-md">收據與附圖</div><div class="label-xs" id="receipt-summary">—</div></div>
       </div>
     </section>
-
-    <section class="soft-card" style="margin-bottom:14px;">
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
-        <div class="title-md">本機角色</div>
-        <select id="select-local-role" class="filter-trigger" style="padding:5px 12px;">
-          <option value="gutson">Gutson</option>
-          <option value="sandy">Sandy</option>
-          <option value="all">全部</option>
-        </select>
-      </div>
-      <div style="display:flex;justify-content:space-between;align-items:center;">
-        <div class="title-md">預設幣別</div>
-        <select id="select-default-currency" class="filter-trigger" style="padding:5px 12px;"></select>
-      </div>
-    </section>
-
-    <section class="soft-card interactive" id="btn-open-recurring-page" role="button" tabindex="0" style="margin-bottom:14px;cursor:pointer;">
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;">
-        <div>
-          <div class="title-md">週期性重複帳項</div>
-          <div class="label-xs" id="recurring-rules-summary" style="margin-top:2px;">檢視與管理所有重複規則</div>
-        </div>
-        <div style="display:inline-flex;align-items:center;gap:6px;">
-          <span class="badge-dot" id="recurring-rules-count" style="font-weight:700;">0 條</span>
-          <svg class="svg-icon" style="width:16px;height:16px;color:var(--text-muted);" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg>
-        </div>
-      </div>
-    </section>
-
-    <section class="soft-card" style="margin-bottom:14px;">
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
-        <div class="title-md">換算匯率（GBP）</div>
-        <button type="button" class="badge-dot" id="btn-save-rates" style="border:none;background:var(--accent-dark);color:#FFF;padding:6px 12px;cursor:pointer;">更新</button>
-      </div>
-      <div class="grid-2" id="fx-rates-form"></div>
-    </section>
-
     <section class="soft-card" style="margin-bottom:14px;">
       <div class="title-md" id="csv-import-title" style="margin-bottom:10px;">CSV 匯入</div>
       <div style="display:flex;gap:10px;flex-wrap:wrap;">
@@ -2386,7 +2402,6 @@
         </button>
       </div>
     </section>
-
     <section class="soft-card" style="margin-bottom:14px;">
       <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:10px;gap:8px;">
         <div class="title-md">備份與還原</div>
@@ -2418,14 +2433,7 @@
       </div>
     </section>
 
-    <section class="soft-card" style="margin-bottom:14px;">
-      <div style="display:flex;justify-content:space-between;align-items:center;">
-        <div class="title-md">版本狀態</div>
-        <span class="badge-dot" id="app-version-badge" style="font-weight:700;">Gutsmoney v1.8.0</span>
-      </div>
-      <p class="label-xs" id="storage-persist-status" style="margin-top:6px;">IndexedDB 離線就緒</p>
-    </section>
-
+    <div class="settings-group-title">危險區</div>
     <section class="soft-card" style="border:1px solid rgba(214,69,69,0.18);">
       <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;">
         <div>
@@ -2437,9 +2445,15 @@
         </button>
       </div>
     </section>
-  </main>
 
-  <!-- VIEW 4: RECURRING RULES SUB-PAGE -->
+    <div style="text-align:center;margin:26px 0 10px;">
+      <div style="letter-spacing:0.18em;font-size:0.75rem;color:var(--text-muted);font-weight:700;">GUTSMONEY</div>
+      <div class="label-xs" id="app-version-label" style="margin-top:4px;">—</div>
+      <div class="label-xs" id="storage-persist-status">IndexedDB 離線就緒</div>
+      <button type="button" class="badge-dot" id="btn-test-haptic" style="border:none;cursor:pointer;padding:8px 14px;margin-top:10px;">試震動</button>
+      <span class="badge-dot hidden" id="app-version-badge">—</span>
+    </div>
+
   <main id="view-recurring" class="view-section">
     <div class="section-head" style="margin-top:4px;margin-bottom:14px;">
       <div style="display:inline-flex;align-items:center;gap:10px;">
@@ -2453,6 +2467,20 @@
     </div>
 
     <div id="recurring-subpage-content"></div>
+  </main>
+
+  <!-- VIEW: 分類與商戶管理 -->
+  <main id="view-manage" class="view-section">
+    <div class="section-head" style="margin-top:4px;margin-bottom:14px;">
+      <div style="display:inline-flex;align-items:center;gap:10px;">
+        <button type="button" class="icon-btn" id="btn-back-to-settings-2" style="height:36px;padding:0 12px;">
+          <svg class="svg-icon" style="width:15px;height:15px;" viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg>
+          <span>設定</span>
+        </button>
+        <span class="title-lg">分類與商戶管理</span>
+      </div>
+    </div>
+    <div id="manage-content"></div>
   </main>
 </div>
 
@@ -2745,6 +2773,7 @@
           <input type="number" step="0.01" id="input-ff-alloc-utility" class="input-clean num-tabular" style="text-align:right;font-weight:700;" />
         </div>
       </div>
+      <div id="ff-sheet-pots" style="margin-bottom:12px;"></div>
       <div id="ff-sheet-live-preview" class="label-xs num-tabular" style="margin-bottom:10px;color:var(--text-secondary);"></div>
       <div style="display:flex;gap:8px;justify-content:flex-end;">
         <button type="button" class="icon-btn" id="btn-ff-reset-month" style="height:36px;padding:0 12px;">重設為預設 (840 / 360)</button>
@@ -2807,7 +2836,7 @@
 
 <script>
 document.addEventListener('DOMContentLoaded', async () => {
-  const APP_VERSION = 'Gutsmoney v1.8.2';
+  const APP_VERSION = 'Gutsmoney v1.8.3';
   const DEFAULT_SYNC_URL = ''; // sync URL is per-device (Settings > 雲端同步); never hardcode it in a hosted file
 
   /* ================= LOCAL TIMEZONE HELPERS (Avoid UTC day shift) ================= */
@@ -4237,7 +4266,6 @@ document.addEventListener('DOMContentLoaded', async () => {
     const dot = document.getElementById('sync-dot');
     const txt = document.getElementById('sync-status-text');
     const lastEl = document.getElementById('sync-last-time');
-    const topBadge = document.getElementById('topbar-sync-badge');
     const topDot = document.getElementById('topbar-sync-dot');
     const topTxt = document.getElementById('topbar-sync-text');
 
@@ -4255,14 +4283,18 @@ document.addEventListener('DOMContentLoaded', async () => {
         ? `上次同步：${new Date(state.lastSyncAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' })}`
         : '尚未同步';
     }
-    if (topBadge && topDot && topTxt) {
-      if (!state.syncUrl || statusMode === 'ok') {
-        topBadge.classList.add('hidden');
-      } else {
-        topBadge.classList.remove('hidden');
-        topDot.className = 'sync-dot' + (statusMode ? ` ${statusMode}` : '');
-        topTxt.textContent = statusMode === 'syncing' ? '同步中' : `待傳 ${state.syncOutbox.length}`;
+    const syncBtn = document.getElementById('btn-topbar-sync');
+    if (syncBtn && topDot && topTxt) {
+      syncBtn.classList.toggle('is-syncing', statusMode === 'syncing');
+      topDot.className = 'sync-circle-dot' + (!state.syncUrl ? '' : statusMode === 'pending' ? ' pending' : statusMode === 'ok' ? ' ok' : '');
+      if (statusMode === 'syncing') topTxt.textContent = '同步中';
+      if (statusMode === 'ok' && window.__syncWasSyncing) {
+        syncBtn.classList.add('is-ok');
+        topTxt.textContent = '同步成功';
+        clearTimeout(window.__syncOkTimer);
+        window.__syncOkTimer = setTimeout(() => syncBtn.classList.remove('is-ok'), 1300);
       }
+      window.__syncWasSyncing = statusMode === 'syncing';
     }
   }
 
@@ -4727,7 +4759,7 @@ document.addEventListener('DOMContentLoaded', async () => {
           ${renderEnvRow('家庭支出袋', selectedRow.spentHH, selectedRow.availHH, selectedRow.endHH, 'household')}
           ${renderEnvRow('水電煤稅袋', selectedRow.spentUT, selectedRow.availUT, selectedRow.endUT, 'utilityTax')}
         </div>`;
-      envBox.classList.remove('hidden');
+      envBox.classList.add('hidden');
     }
     const ffHint = document.getElementById('ff-expand-hint');
     if (ffHint) ffHint.textContent = '撳袋篩選明細 · 撳「調整 / 歷史」改分配';
@@ -4763,6 +4795,18 @@ document.addEventListener('DOMContentLoaded', async () => {
     document.getElementById('input-ff-open-utility').value = cfg.openingUtilityTax.toFixed(2);
 
     updateFamilyFundLivePreview(targetYM);
+    const potsEl = document.getElementById('ff-sheet-pots');
+    if (potsEl) {
+      const { selectedRow: sr } = computeFamilyFundLedger(targetYM);
+      const pctUsed = (spent, avail) => avail > 0 ? Math.round((spent / avail) * 100) : (spent > 0 ? 100 : 0);
+      const potCard = (label, spent, avail, end) => `
+        <div class="ff-subcard" style="cursor:default;">
+          <div class="ff-subcard-head"><span class="ff-env-name">${label}</span></div>
+          <div class="ff-subcard-amt ${end < -0.004 ? 'is-over' : ''}">${fmtSignedGBP(end)}</div>
+          <div class="ff-subcard-sub">${end < -0.004 ? `超支 ${fmtPlainGBP(-end)}` : `已用 ${pctUsed(spent, avail)}%`}</div>
+        </div>`;
+      potsEl.innerHTML = `<div class="ff-subcards">${potCard('家庭支出', sr.spentHH, sr.availHH, sr.endHH)}${potCard('水電煤稅', sr.spentUT, sr.availUT, sr.endUT)}</div>`;
+    }
 
     const { rows } = computeFamilyFundLedger(targetYM);
     const tbody = document.getElementById('ff-history-tbody');
@@ -4956,50 +5000,6 @@ document.addEventListener('DOMContentLoaded', async () => {
     if (familyBreakdownEl) {
       familyBreakdownEl.classList.add('hidden');
       familyBreakdownEl.innerHTML = '';
-    }
-
-    document.getElementById('flow-compact-summary').innerHTML =
-      `<span class="inc-val">${ICON_IN}${inStr}</span> <span>/</span> <span class="exp-val">${ICON_OUT}${outStr}</span>`;
-
-    const totalFlow = monthInGBP + monthOutGBP;
-    const inPct = totalFlow > 0 ? Math.round((monthInGBP / totalFlow) * 100) : 0;
-    const outPct = totalFlow > 0 ? (100 - inPct) : 0;
-
-    const segIn = document.getElementById('ratio-seg-in');
-    const segOut = document.getElementById('ratio-seg-out');
-    if (totalFlow > 0) {
-      let wIn = inPct;
-      let wOut = outPct;
-      if (monthInGBP > 0 && wIn < 4) { wIn = 4; wOut = 96; }
-      else if (monthOutGBP > 0 && wOut < 4) { wOut = 4; wIn = 96; }
-      segIn.style.width = `${wIn}%`;
-      segOut.style.width = `${wOut}%`;
-    } else {
-      segIn.style.width = '0%';
-      segOut.style.width = '0%';
-    }
-    document.getElementById('ratio-in-pct').textContent = `收入 ${inPct}%`;
-    document.getElementById('ratio-out-pct').textContent = `支出 ${outPct}%`;
-
-    const activeCurrencies = Object.keys(state.currencies)
-      .filter(c => monthHasFlowByCur[c])
-      .sort((a, b) => Math.abs(monthNetByCur[b]) - Math.abs(monthNetByCur[a]));
-
-    if (activeCurrencies.length > 0) {
-      document.getElementById('currency-spend-row').innerHTML = activeCurrencies.map(cur => {
-        const sym = state.currencies[cur]?.symbol || cur;
-        const netVal = monthNetByCur[cur];
-        const sign = netVal > 0 ? '+' : (netVal < 0 ? '−' : '');
-        return `
-          <div class="currency-spend-col">
-            <div class="cs-code">${escapeHTML(cur)}</div>
-            <div class="cs-amount" style="color:var(--text-primary);">${sign}${formatCompactMoney(sym, netVal, cur)}</div>
-          </div>
-        `;
-      }).join('');
-    } else {
-      document.getElementById('currency-spend-row').innerHTML =
-        `<div class="label-xs" style="width:100%;text-align:center;padding:4px 0;">當月尚無貨幣收支</div>`;
     }
 
     // 同步分段控制狀態 + 依人物篩選生成類別 Tags
@@ -5206,22 +5206,23 @@ document.addEventListener('DOMContentLoaded', async () => {
 
   /* ================= VISUAL SVG CHARTS & INSIGHTS ================= */
   function buildDonutSVG(segments, totalStr) {
-    const r = 46;
+    const r = 48;
     const c = 2 * Math.PI * r;
+    const GAP = segments.length > 1 ? 2.2 : 0;
     let offset = 0;
     const circles = segments.map(seg => {
-      const dash = (seg.pct / 100) * c;
-      const circle = `<circle cx="60" cy="60" r="${r}" fill="transparent" stroke="${seg.color}" stroke-width="14" stroke-dasharray="${dash} ${c}" stroke-dashoffset="${-offset}" transform="rotate(-90 60 60)" />`;
-      offset += dash;
+      const full = (seg.pct / 100) * c;
+      const dash = Math.max(0.5, full - GAP);
+      const circle = `<circle cx="65" cy="65" r="${r}" fill="transparent" stroke="${seg.color}" stroke-width="11" stroke-linecap="round" stroke-dasharray="${dash.toFixed(1)} ${c.toFixed(1)}" stroke-dashoffset="${(-offset).toFixed(1)}" transform="rotate(-90 65 65)" />`;
+      offset += full;
       return circle;
     }).join('');
-
     return `
-      <svg width="120" height="120" viewBox="0 0 120 120" style="flex-shrink:0;">
-        <circle cx="60" cy="60" r="${r}" fill="transparent" stroke="var(--bg-subtle)" stroke-width="14" />
+      <svg width="130" height="130" viewBox="0 0 130 130" style="flex-shrink:0;">
+        <circle cx="65" cy="65" r="${r}" fill="transparent" stroke="rgba(154,126,83,0.16)" stroke-width="11" />
         ${circles}
-        <text x="60" y="57" text-anchor="middle" font-size="10" fill="var(--text-muted)">總支出</text>
-        <text x="60" y="72" text-anchor="middle" font-size="13" font-weight="700" fill="var(--text-primary)">${totalStr}</text>
+        <text x="65" y="61" text-anchor="middle" font-size="10.5" fill="var(--text-muted)">本月支出</text>
+        <text x="65" y="79" text-anchor="middle" font-size="14.5" font-weight="800" fill="var(--text-primary)">${totalStr}</text>
       </svg>
     `;
   }
@@ -5287,7 +5288,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   }
 
   function buildTrendBarsSvg(months, selIdx, fmt) {
-    const maxVal = Math.max(100, ...months.flatMap(m => [m.inc || 0, m.exp || 0]));
+    const maxVal = Math.max(100, ...months.map(m => m.exp || 0));
     const scale = 120 / maxVal;
     const baselineY = 168;
     const gridVals = [maxVal, maxVal / 2, 0];
@@ -5308,8 +5309,9 @@ document.addEventListener('DOMContentLoaded', async () => {
       const expY = (baselineY - expH).toFixed(1);
       const isSel = i === selIdx;
       const bgRect = isSel ? `<rect x="${(cx - gw/2 + 1).toFixed(1)}" y="36.0" width="${(gw-2).toFixed(1)}" height="140.0" rx="6" fill="rgba(143,106,46,0.10)"/>` : '';
-      const incBar = incH > 0 ? `<rect x="${incX}" y="${incY}" width="${bw.toFixed(1)}" height="${incH.toFixed(1)}" rx="2.5" fill="#2F6F4E"/>` : '';
-      const expBar = expH > 0 ? `<rect x="${expX}" y="${expY}" width="${bw.toFixed(1)}" height="${expH.toFixed(1)}" rx="2.5" fill="#9C4A3C"/>` : '';
+      const singleW = Math.min(16, gw - 6);
+      const incBar = '';
+      const expBar = expH > 0 ? `<rect x="${(cx - singleW/2).toFixed(1)}" y="${expY}" width="${singleW.toFixed(1)}" height="${expH.toFixed(1)}" rx="4" fill="${isSel ? '#8F6A2E' : '#B08A4A'}"/>` : `<rect x="${(cx - singleW/2).toFixed(1)}" y="${(baselineY-3).toFixed(1)}" width="${singleW.toFixed(1)}" height="3" rx="1.5" fill="rgba(154,126,83,0.3)"/>`;
       const labelWeight = isSel ? 'bold' : 'normal';
       const labelColor = isSel ? '#25221E' : '#696258';
       const monthLabel = `<text x="${cx.toFixed(1)}" y="184.0" text-anchor="middle" font-size="9" font-weight="${labelWeight}" fill="${labelColor}">${m.label}</text>`;
@@ -5345,96 +5347,69 @@ document.addEventListener('DOMContentLoaded', async () => {
   ];
 
   function renderUtilitySpendCard() {
-    // 水電煤稅支出：付款口徑（utilityTax），近 12 個月堆疊柱，文字從簡、柱要大
-    const endYM = getSelectedMonthKey();
-    const [ey, em] = endYM.split('-').map(Number);
-    const months = [];
-    for (let i = 11; i >= 0; i--) {
-      const d = new Date(ey, em - 1 - i, 1);
-      months.push(`${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`);
-    }
-    const byMonth = new Map(months.map(ym => [ym, { total: 0, parts: {} }]));
+    // 電費 / 煤氣同比（付款口徑 utilityTax）：今年 vs 去年雙柱，合計/電費/煤費切換
+    const mode = ui.utilMode || 'total';
+    const selYM = getSelectedMonthKey();
+    const curYear = Number(selYM.slice(0, 4));
+    const prevYear = curYear - 1;
+    const buckets = { elec: {}, gas: {} };
     const seenIds = new Set();
     state.transactions.forEach(t => {
       if (!t || t.deleted || seenIds.has(t.id)) return;
       seenIds.add(t.id);
       if (classifyFamilyFundExpense(t) !== 'utilityTax') return;
+      const b = utilitySpendBucket(t);
+      if (b !== 'elec' && b !== 'gas') return;
       const ym = safeDateStr(t.date, false).slice(0, 7);
-      const slot = byMonth.get(ym);
-      if (!slot) return;
       const rate = Number(t.rateToGBP) > 0 ? Number(t.rateToGBP) : (state.currencies[t.currency]?.rateToGBP || 1);
       const val = (Number(t.amount) || 0) * rate;
-      const b = utilitySpendBucket(t);
-      slot.parts[b] = (slot.parts[b] || 0) + val;
-      slot.total += val;
+      buckets[b][ym] = (buckets[b][ym] || 0) + val;
     });
-
-    const totals = months.map(ym => byMonth.get(ym).total);
-    const maxTotal = Math.max(10, ...totals);
-    const activeMonths = totals.filter(v => v > 0.004).length;
-    const avgTotal = activeMonths ? totals.reduce((a, b) => a + b, 0) / activeMonths : 0;
-    const yearTotal = totals.reduce((a, b) => a + b, 0);
-    const BAR_H = 140;
-
-    const selIdx = (ui.yoySelectedMonth !== null && ui.yoySelectedMonth >= 0 && ui.yoySelectedMonth < 12)
-      ? ui.yoySelectedMonth : null;
-
-    const barsHtml = months.map((ym, idx) => {
-      const slot = byMonth.get(ym);
-      const isSel = selIdx === idx;
-      const segs = UTIL_SPEND_META.filter(m => (slot.parts[m.key] || 0) > 0.004).map(m => {
-        const h = Math.max(3, Math.round((slot.parts[m.key] / maxTotal) * BAR_H));
-        return `<div style="height:${h}px;background:${m.color};border-radius:3px;" title="${m.label} £${slot.parts[m.key].toFixed(2)}"></div>`;
-      }).join('');
-      const mNum = parseInt(ym.slice(5, 7), 10);
+    const valFor = (year, m) => {
+      const ym = `${year}-${String(m).padStart(2, '0')}`;
+      if (mode === 'elec') return buckets.elec[ym] || 0;
+      if (mode === 'gas') return buckets.gas[ym] || 0;
+      return (buckets.elec[ym] || 0) + (buckets.gas[ym] || 0);
+    };
+    let maxV = 10;
+    for (let m = 1; m <= 12; m++) maxV = Math.max(maxV, valFor(curYear, m), valFor(prevYear, m));
+    const BAR_H = 120;
+    const barsHtml = Array.from({ length: 12 }, (_, i) => i + 1).map(m => {
+      const cur = valFor(curYear, m), prev = valFor(prevYear, m);
+      const hCur = cur > 0.004 ? Math.max(4, Math.round((cur / maxV) * BAR_H)) : 0;
+      const hPrev = prev > 0.004 ? Math.max(4, Math.round((prev / maxV) * BAR_H)) : 0;
+      const sel = ui.yoySelectedMonth === m - 1;
       return `
-        <div data-yoy-month="${idx}" style="flex:1;display:flex;flex-direction:column;align-items:center;cursor:pointer;${isSel ? 'background:var(--bg-subtle);border-radius:8px;' : ''}">
-          <div style="font-size:0.5625rem;color:${isSel ? 'var(--text-primary)' : 'var(--text-muted)'};font-weight:${isSel ? '800' : '600'};height:14px;">${slot.total > 0.004 ? '£' + Math.round(slot.total) : ''}</div>
-          <div style="display:flex;flex-direction:column-reverse;height:${BAR_H}px;width:100%;padding:0 2px;gap:1px;justify-content:flex-start;">
-            ${segs || '<div style="height:2px;border-bottom:1px dashed rgba(31,33,36,0.18);"></div>'}
+        <div data-yoy-month="${m - 1}" style="flex:1;display:flex;flex-direction:column;align-items:center;cursor:pointer;${sel ? 'background:rgba(143,106,46,0.08);border-radius:8px;' : ''}">
+          <div style="display:flex;align-items:flex-end;gap:2px;height:${BAR_H}px;">
+            <div style="width:9px;height:${hPrev}px;background:#B9AE9C;border-radius:3px 3px 0 0;" title="${prevYear} £${prev.toFixed(2)}"></div>
+            <div style="width:9px;height:${hCur}px;background:#8F6A2E;border-radius:3px 3px 0 0;" title="${curYear} £${cur.toFixed(2)}"></div>
           </div>
-          <div style="font-size:0.6875rem;color:${isSel ? 'var(--text-primary)' : 'var(--text-muted)'};font-weight:${isSel ? '800' : '500'};margin-top:4px;">${mNum}月</div>
-        </div>
-      `;
+          <div style="font-size:0.6875rem;color:${sel ? 'var(--text-primary)' : 'var(--text-muted)'};font-weight:${sel ? '800' : '500'};margin-top:4px;">${m}月</div>
+        </div>`;
     }).join('');
-
-    let monthDetailHtml = '';
-    if (selIdx !== null) {
-      const ym = months[selIdx];
-      const slot = byMonth.get(ym);
-      const partsStr = UTIL_SPEND_META.filter(m => (slot.parts[m.key] || 0) > 0.004)
-        .map(m => `${m.label} <strong>£${slot.parts[m.key].toFixed(2)}</strong>`).join(' · ') || '無支出';
-      const prevTotal = selIdx > 0 ? totals[selIdx - 1] : null;
-      let diffStr = '';
-      if (prevTotal !== null && prevTotal > 0.004) {
-        const d = slot.total - prevTotal;
-        const sgn = d > 0.004 ? '+' : (d < -0.004 ? '-' : '');
-        diffStr = ` · 比上月 ${sgn}£${Math.abs(d).toFixed(2)}`;
-      }
-      monthDetailHtml = `
-        <div class="trend-tooltip" style="margin-top:8px;">
-          <span style="font-weight:700;color:var(--text-primary);">${ym} £${slot.total.toFixed(2)}</span>
-          <span style="color:var(--text-secondary);">${partsStr}${diffStr}</span>
-        </div>
-      `;
+    let detailHtml = '';
+    if (ui.yoySelectedMonth !== null && ui.yoySelectedMonth !== undefined) {
+      const m = ui.yoySelectedMonth + 1;
+      const cur = valFor(curYear, m), prev = valFor(prevYear, m);
+      const d = cur - prev;
+      const sgn = d > 0.004 ? '+' : (d < -0.004 ? '-' : '');
+      detailHtml = `<div class="trend-tooltip" style="margin-top:8px;"><span style="font-weight:700;color:var(--text-primary);">${m}月</span><span>${curYear} £${cur.toFixed(2)} · ${prevYear} £${prev.toFixed(2)}${prev > 0.004 ? ` · 同比 ${sgn}£${Math.abs(d).toFixed(2)}` : ''}</span></div>`;
     }
-
-    const legendHtml = UTIL_SPEND_META.filter(m => months.some(ym => (byMonth.get(ym).parts[m.key] || 0) > 0.004))
-      .map(m => `<span style="white-space:nowrap;"><span class="legend-dot" style="background:${m.color};"></span>${m.label}</span>`).join('');
-
+    const modeBtn = (k, label) => `<button type="button" data-util-mode="${k}" style="border:none;cursor:pointer;padding:6px 14px;border-radius:999px;font-size:0.8125rem;font-weight:700;background:${mode === k ? 'var(--accent)' : 'transparent'};color:${mode === k ? '#FFFDF9' : 'var(--text-secondary)'};">${label}</button>`;
     return `
       <section class="soft-card chart-card">
         <div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px;">
-          <span class="title-md">水電煤稅支出</span>
-          <span class="label-xs">12個月 £${Math.round(yearTotal)} · 月均 £${Math.round(avgTotal)}</span>
+          <span class="title-md">電費 / 煤費</span>
+          <span class="label-xs"><span class="legend-dot" style="background:#B9AE9C;"></span>${prevYear} <span class="legend-dot" style="background:#8F6A2E;"></span>${curYear}</span>
         </div>
-        <div style="display:flex;align-items:flex-end;gap:3px;border-bottom:1px solid var(--border-hairline);padding-top:6px;">
+        <div style="display:inline-flex;background:rgba(226,217,200,0.5);border-radius:999px;padding:3px;margin-top:10px;">
+          ${modeBtn('total', '合計')}${modeBtn('elec', '電費')}${modeBtn('gas', '煤費')}
+        </div>
+        <div style="display:flex;align-items:flex-end;gap:2px;border-bottom:1px solid var(--border-hairline);padding-top:10px;">
           ${barsHtml}
         </div>
-        <div style="display:flex;gap:10px;flex-wrap:wrap;font-size:0.6875rem;color:var(--text-secondary);margin-top:8px;">
-          ${legendHtml}
-        </div>
-        ${monthDetailHtml}
+        ${detailHtml}
       </section>
     `;
   }
@@ -5495,11 +5470,8 @@ document.addEventListener('DOMContentLoaded', async () => {
     const trendSectionHtml = `
       <section class="soft-card chart-card">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
-          <span class="title-md">近12個月收支</span>
-          <div style="display:flex;gap:10px;font-size:0.75rem;color:var(--text-secondary);">
-            <span><span class="legend-dot" style="background:#2F6F4E;"></span>收入</span>
-            <span><span class="legend-dot" style="background:#9C4A3C;"></span>支出</span>
-          </div>
+          <span class="title-md">每月支出</span>
+          <span class="label-xs">近12個月 · 撳柱睇收支</span>
         </div>
         <div class="trend-chart-wrap">
           ${buildTrendBarsSvg(trendMonths, selIdx, formatTrendAmount)}
@@ -5554,7 +5526,7 @@ document.addEventListener('DOMContentLoaded', async () => {
           ${expSegments.map(s => `
             <div class="legend-row">
               <span><span class="legend-dot" style="background:${s.color};"></span>${escapeHTML(s.name)}</span>
-              <span class="num-tabular" style="font-weight:700;">${Math.round(s.pct)}%</span>
+              <span class="num-tabular"><strong>£${s.val.toFixed(2)}</strong> <span style="color:var(--text-muted);">${Math.round(s.pct)}%</span></span>
             </div>
           `).join('')}
         </div>
@@ -5924,6 +5896,25 @@ document.addEventListener('DOMContentLoaded', async () => {
       }
     }
 
+    document.querySelectorAll('#settings-member-segment [data-space-switch]').forEach(b => {
+      b.classList.toggle('is-active', b.dataset.spaceSwitch === state.activeSpace);
+    });
+    const fundSumEl = document.getElementById('settings-fund-summary');
+    if (fundSumEl) {
+      const alloc = getMonthAllocation(getSelectedMonthKey() < FAMILY_FUND_START_YM ? FAMILY_FUND_START_YM : getSelectedMonthKey());
+      fundSumEl.textContent = `家庭支出袋 £${Math.round(alloc.household)} · 水電煤稅袋 £${Math.round(alloc.utilityTax)} · 跨月滾存`;
+    }
+    const manageSumEl = document.getElementById('manage-summary');
+    if (manageSumEl) {
+      const subSet = new Set();
+      state.transactions.forEach(t => { if (!t.deleted && t.subCategory && t.subCategory.trim()) subSet.add(t.category + '|' + t.subCategory.trim()); });
+      manageSumEl.textContent = `${state.categories.length} 個分類 · ${subSet.size} 個子類別 · ${state.merchants.length} 個商戶`;
+    }
+    const receiptSumEl = document.getElementById('receipt-summary');
+    if (receiptSumEl) {
+      const n = state.transactions.filter(t => !t.deleted && (t.hasAttachment || t.receiptUrl || t.receiptThumb)).length;
+      receiptSumEl.textContent = `${n} 張附圖`;
+    }
     const roleSel = document.getElementById('select-local-role');
     if (roleSel) roleSel.value = state.localRole || 'gutson';
     const defSel = document.getElementById('select-default-currency');
@@ -6713,18 +6704,23 @@ document.addEventListener('DOMContentLoaded', async () => {
     balanceCardEl.setAttribute('aria-expanded', String(ui.heroExpanded));
     renderHome();
   }
-  balanceCardEl.addEventListener('click', toggleBalanceCard);
-  balanceCardEl.addEventListener('keydown', (e) => {
-    if (e.key === 'Enter' || e.key === ' ') {
-      e.preventDefault();
-      toggleBalanceCard(e);
-    }
-  });
+  /* v1.8.3: 收支與幣別抽屜已刪除，主卡不再展開 */
 
+  document.getElementById('btn-toggle-search').addEventListener('click', () => {
+    const wrap = document.getElementById('search-bar-wrap');
+    const willShow = wrap.classList.contains('hidden');
+    wrap.classList.toggle('hidden', !willShow);
+    if (willShow) document.getElementById('input-global-search').focus();
+    else if (ui.searchQuery) { ui.searchQuery = ''; document.getElementById('input-global-search').value = ''; renderAll(); }
+  });
+  document.getElementById('btn-toggle-catfilter').addEventListener('click', () => {
+    document.getElementById('home-cat-tags').classList.toggle('hidden');
+  });
   document.getElementById('btn-exit-search-mode').addEventListener('click', () => {
     ui.searchQuery = '';
     searchInput.value = '';
     clearSearchBtn.classList.add('hidden');
+    document.getElementById('search-bar-wrap').classList.add('hidden');
     renderAll();
   });
 
@@ -6748,11 +6744,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   if (ffCardEl) {
     ffCardEl.addEventListener('click', (e) => {
       e.stopPropagation();
-      const poolEl = e.target.closest('[data-pool]');
-      if (poolEl) { const k = poolEl.dataset.pool; ui.poolFilter = (ui.poolFilter === k) ? 'ALL' : k; renderAll(); return; }
-      if (e.target.closest('.expand-pill')) { openFamilyFundSheet(); return; }
-      ui.ffExpanded = !ui.ffExpanded;
-      renderFamilyFundCard(state.activeSpace === 'family');
+      openFamilyFundSheet();
     });
     ffCardEl.addEventListener('keydown', (e) => {
       if (e.key === 'Enter' || e.key === ' ') {
@@ -6782,6 +6774,11 @@ document.addEventListener('DOMContentLoaded', async () => {
       return;
     }
     const sortBtn = e.target.closest('[data-tx-sort]');
+    if (sortBtn && sortBtn.dataset.txSort === 'amtDesc' && ui.txSort === 'amtDesc') {
+      ui.txSort = 'amtAsc';
+      renderAll();
+      return;
+    }
     if (sortBtn) {
       ui.txSort = sortBtn.dataset.txSort;
       renderHome();
@@ -6950,6 +6947,10 @@ document.addEventListener('DOMContentLoaded', async () => {
     }
   });
 
+  document.getElementById('stats-content').addEventListener('click', (e) => {
+    const mb = e.target.closest('[data-util-mode]');
+    if (mb) { ui.utilMode = mb.dataset.utilMode; renderStats(); }
+  });
   document.getElementById('tx-list-container').addEventListener('click', (e) => {
     const jumpCard = e.target.closest('[data-jump-space]');
     if (jumpCard) {
@@ -7641,6 +7642,152 @@ document.addEventListener('DOMContentLoaded', async () => {
     }
   });
 
+  document.querySelectorAll('#settings-member-segment [data-space-switch]').forEach(b => {
+    b.addEventListener('click', () => {
+      const sp = b.dataset.spaceSwitch;
+      if (SPACES.includes(sp)) { state.activeSpace = sp; ui.selectedFilter = 'ALL'; renderAll(); showToast(`已切換至【${SPACE_LABELS[sp]}】`); }
+    });
+  });
+  document.getElementById('btn-open-fund-settings').addEventListener('click', () => openFamilyFundSheet());
+  document.getElementById('btn-open-manage-page').addEventListener('click', () => {
+    document.querySelectorAll('.view-section').forEach(v => v.classList.remove('active'));
+    document.getElementById('view-manage').classList.add('active');
+    renderManagePage();
+    window.scrollTo(0, 0);
+  });
+  document.getElementById('btn-back-to-settings-2').addEventListener('click', () => {
+    document.querySelectorAll('.view-section').forEach(v => v.classList.remove('active'));
+    document.getElementById('view-data').classList.add('active');
+    renderSettings();
+  });
+
+  async function bulkUpdateTxs(predicate, mutate) {
+    let n = 0;
+    for (const tx of state.transactions) {
+      if (tx.deleted || !predicate(tx)) continue;
+      mutate(tx);
+      tx.updatedAt = Date.now();
+      await idbPut('transactions', tx);
+      await queueCloudChange(tx);
+      n++;
+    }
+    return n;
+  }
+
+  function renderManagePage() {
+    const wrap = document.getElementById('manage-content');
+    if (!wrap) return;
+    const spaceTxs = state.transactions.filter(t => !t.deleted && normalizeSpaceKey(t.space, 'family') === state.activeSpace);
+    // subcategories grouped by category
+    const subGroups = {};
+    spaceTxs.forEach(t => {
+      const sub = (t.subCategory || '').trim();
+      if (!sub) return;
+      if (!subGroups[t.category]) subGroups[t.category] = {};
+      subGroups[t.category][sub] = (subGroups[t.category][sub] || 0) + 1;
+    });
+    const subHtml = Object.entries(subGroups).map(([catId, subs]) => {
+      const cat = getCategoryObj(catId);
+      const rows = Object.entries(subs).sort((a, b) => b[1] - a[1]).map(([name, count]) => `
+        <div class="manage-row">
+          <span class="manage-name">${escapeHTML(name)}</span>
+          <span class="manage-count">${count} 筆</span>
+          <button type="button" class="manage-btn" data-manage-action="sub-rename" data-cat="${escapeHTML(catId)}" data-name="${escapeHTML(name)}">更名</button>
+          <button type="button" class="manage-btn" data-manage-action="sub-merge" data-cat="${escapeHTML(catId)}" data-name="${escapeHTML(name)}">合併</button>
+          <button type="button" class="manage-btn danger" data-manage-action="sub-delete" data-cat="${escapeHTML(catId)}" data-name="${escapeHTML(name)}">刪除</button>
+        </div>`).join('');
+      return `<section class="soft-card settings-group-card"><div class="title-md" style="padding-top:10px;">${escapeHTML(cat.name)} · 子類別</div>${rows}
+        <div class="manage-row"><input type="text" class="input-clean" style="flex:1;height:36px;" placeholder="新增子類別名稱" data-sub-add-input="${escapeHTML(catId)}" maxlength="24" /><button type="button" class="manage-btn" data-manage-action="sub-add" data-cat="${escapeHTML(catId)}">新增</button></div>
+      </section>`;
+    }).join('') || '<section class="soft-card"><div class="label-sm" style="text-align:center;padding:12px 0;">未有子類別</div></section>';
+    // merchants
+    const merchCounts = {};
+    spaceTxs.forEach(t => { const m = (t.merchant || '').trim(); if (m) merchCounts[m] = (merchCounts[m] || 0) + 1; });
+    const merchNames = [...new Set([...state.merchants.map(m => m.name), ...Object.keys(merchCounts)])].sort((a, b) => (merchCounts[b] || 0) - (merchCounts[a] || 0));
+    const merchRows = merchNames.map(name => `
+      <div class="manage-row">
+        <span class="manage-name">${escapeHTML(name)}</span>
+        <span class="manage-count">${merchCounts[name] || 0} 筆</span>
+        <button type="button" class="manage-btn" data-manage-action="merch-rename" data-name="${escapeHTML(name)}">更名</button>
+        <button type="button" class="manage-btn" data-manage-action="merch-merge" data-name="${escapeHTML(name)}">合併</button>
+        <button type="button" class="manage-btn danger" data-manage-action="merch-delete" data-name="${escapeHTML(name)}">刪除</button>
+      </div>`).join('');
+    wrap.innerHTML = `
+      <div class="settings-group-title">子類別（${SPACE_LABELS[state.activeSpace]}）</div>
+      ${subHtml}
+      <div class="settings-group-title">商戶（${SPACE_LABELS[state.activeSpace]}）</div>
+      <section class="soft-card settings-group-card">${merchRows || '<div class="label-sm" style="text-align:center;padding:12px 0;">未有商戶</div>'}
+        <div class="manage-row"><input type="text" class="input-clean" style="flex:1;height:36px;" placeholder="新增商戶名稱" id="manage-merch-add-input" maxlength="30" /><button type="button" class="manage-btn" data-manage-action="merch-add">新增</button></div>
+      </section>
+      <p class="label-xs" style="margin-top:10px;">更名 / 合併會同步更新本帳本所有相關明細並上傳雲端；刪除子類別會清除明細嘅子類別欄，刪除商戶會清除明細嘅商戶欄（唔刪明細本身）。</p>`;
+  }
+
+  document.getElementById('manage-content').addEventListener('click', async (e) => {
+    const btn = e.target.closest('[data-manage-action]');
+    if (!btn) return;
+    const action = btn.dataset.manageAction;
+    const name = btn.dataset.name || '';
+    const catId = btn.dataset.cat || '';
+    const inSpace = (tx) => normalizeSpaceKey(tx.space, 'family') === state.activeSpace;
+    if (action === 'sub-add') {
+      const input = document.querySelector(`[data-sub-add-input="${catId}"]`);
+      const newName = (input?.value || '').trim();
+      if (!newName) { showToast('請輸入子類別名稱'); return; }
+      // register by creating a marker: subcategories are data-derived, so add via a zero-impact draft default
+      showToast('子類別會喺你下次入數選用時建立；直接喺入數畫面打新名即可');
+      return;
+    }
+    if (action === 'merch-add') {
+      const input = document.getElementById('manage-merch-add-input');
+      const newName = (input?.value || '').trim();
+      if (!newName) { showToast('請輸入商戶名稱'); return; }
+      if (!state.merchants.some(m => m.name.toLowerCase() === newName.toLowerCase())) {
+        state.merchants.unshift({ name: newName, category: '', currency: state.defaultCurrency || 'GBP' });
+        await saveMetaToIDB();
+      }
+      renderManagePage(); showToast('已新增商戶');
+      return;
+    }
+    if (action === 'sub-rename' || action === 'sub-merge') {
+      const target = window.prompt(action === 'sub-rename' ? `將子類別「${name}」改名為：` : `將子類別「${name}」合併入邊個子類別？（輸入目標名）`, action === 'sub-rename' ? name : '');
+      if (!target || !target.trim() || target.trim() === name) return;
+      const n = await bulkUpdateTxs(tx => inSpace(tx) && tx.category === catId && (tx.subCategory || '').trim() === name, tx => { tx.subCategory = target.trim(); });
+      renderManagePage(); renderAll(); showToast(`已更新 ${n} 筆明細`);
+      return;
+    }
+    if (action === 'sub-delete') {
+      openConfirm(`刪除子類別「${name}」？`, '相關明細嘅子類別欄會清空，明細本身保留。', async () => {
+        const n = await bulkUpdateTxs(tx => inSpace(tx) && tx.category === catId && (tx.subCategory || '').trim() === name, tx => { tx.subCategory = ''; });
+        renderManagePage(); renderAll(); showToast(`已清除 ${n} 筆嘅子類別`);
+      });
+      return;
+    }
+    if (action === 'merch-rename' || action === 'merch-merge') {
+      const target = window.prompt(action === 'merch-rename' ? `將商戶「${name}」改名為：` : `將商戶「${name}」合併入邊個商戶？（輸入目標名）`, action === 'merch-rename' ? name : '');
+      if (!target || !target.trim() || target.trim().toLowerCase() === name.toLowerCase()) return;
+      const targetName = target.trim();
+      const n = await bulkUpdateTxs(tx => inSpace(tx) && (tx.merchant || '').trim().toLowerCase() === name.toLowerCase(), tx => { tx.merchant = targetName; });
+      state.merchants = state.merchants.filter(m => m.name.toLowerCase() !== name.toLowerCase());
+      if (!state.merchants.some(m => m.name.toLowerCase() === targetName.toLowerCase())) state.merchants.unshift({ name: targetName, category: '', currency: state.defaultCurrency || 'GBP' });
+      await saveMetaToIDB();
+      renderManagePage(); renderAll(); showToast(`已更新 ${n} 筆明細`);
+      return;
+    }
+    if (action === 'merch-delete') {
+      openConfirm(`刪除商戶「${name}」？`, '相關明細嘅商戶欄會清空，明細本身保留。', async () => {
+        const n = await bulkUpdateTxs(tx => inSpace(tx) && (tx.merchant || '').trim().toLowerCase() === name.toLowerCase(), tx => { tx.merchant = ''; });
+        state.merchants = state.merchants.filter(m => m.name.toLowerCase() !== name.toLowerCase());
+        await saveMetaToIDB();
+        renderManagePage(); renderAll(); showToast(`已清除 ${n} 筆嘅商戶`);
+      });
+      return;
+    }
+  });
+
+  document.getElementById('btn-topbar-sync').addEventListener('click', () => {
+    if (!state.syncUrl) { showToast('未綁定同步網址，去設定頁貼入 Apps Script 網址'); return; }
+    syncWithGoogleSheet(false);
+  });
   document.getElementById('btn-manual-sync').addEventListener('click', () => {
     if (!state.syncUrl) {
       showToast('請先在上方貼入 Google Apps Script 網址並儲存');
