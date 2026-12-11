@@ -2285,7 +2285,8 @@
     .tx-item:nth-child(7) { animation-delay: 180ms; } .tx-item:nth-child(8) { animation-delay: 210ms; }
     .tx-item:nth-child(9) { animation-delay: 240ms; } .tx-item:nth-child(10) { animation-delay: 270ms; }
     .tx-item:nth-child(11) { animation-delay: 300ms; } .tx-item:nth-child(12) { animation-delay: 330ms; }
-    @keyframes chipPop { 0% { transform: scale(0.92); } 55% { transform: scale(1.06); } 100% { transform: scale(1); } }
+    @keyframes chipPop { 0% { transform: scale(0.96); } 55% { transform: scale(1.03); } 100% { transform: scale(1); } }
+    .picker-onerow, #cat-chips, #subcat-chips, #merchant-chips { padding-top: 5px; padding-bottom: 5px; margin-top: -5px; margin-bottom: -5px; }
     .chip.selected { animation: chipPop 0.28s var(--ease-spring); }
     @keyframes barGrow { from { transform: scaleY(0); } to { transform: scaleY(1); } }
     [data-yoy-month] div[style*="width:13px"], .trend-bar-fill { transform-origin: bottom; animation: barGrow 0.55s var(--ease-spring) both; }
@@ -2730,7 +2731,7 @@
         <button type="button" class="type-seg-btn" data-val="expense">支出</button>
         <button type="button" class="type-seg-btn" data-val="income">收入</button>
       </div>
-      <button type="button" class="currency-pill" id="btn-currency-cycle" title="撳切換幣別">GBP £</button>
+      <button type="button" class="currency-pill" id="btn-currency-cycle" title="撳切換幣別">GBP</button>
       <div class="amount-display-wrap">
         <div class="amount-display" id="amount-display-box"><span id="currency-sym">£</span><span id="calc-display">0</span></div>
         <div class="amount-preview-hint hidden" id="calc-preview-hint">= £0.00</div>
@@ -3036,7 +3037,7 @@
 
 <script>
 document.addEventListener('DOMContentLoaded', async () => {
-  const APP_VERSION = 'Gutsmoney v1.8.33';
+  const APP_VERSION = 'Gutsmoney v1.8.34';
   const DEFAULT_SYNC_URL = ''; // sync URL is per-device (Settings > 雲端同步); never hardcode it in a hosted file
 
   /* ================= LOCAL TIMEZONE HELPERS (Avoid UTC day shift) ================= */
@@ -5555,10 +5556,10 @@ document.addEventListener('DOMContentLoaded', async () => {
     const to = Number(toVal) || 0;
     el.dataset.countVal = String(to);
     if (Math.abs(to - from) < 0.005 || (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches)) { el.textContent = fmt(to); return; }
-    const t0 = performance.now(); const DUR = 600;
+    const t0 = performance.now(); const DUR = 550;
     const step = (t) => {
       const k = Math.min(1, (t - t0) / DUR);
-      const e = 1 - Math.pow(1 - k, 3);
+      const e = k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2;
       el.textContent = fmt(from + (to - from) * e);
       if (k < 1) requestAnimationFrame(step);
     };
@@ -6569,7 +6570,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     amtBox.style.color = draft.type === 'income' ? 'var(--income-tone)' : 'var(--expense-tone)';
 
     const curPill = document.getElementById('btn-currency-cycle');
-    if (curPill) curPill.textContent = `${draft.currency} ${state.currencies[draft.currency]?.symbol || ''}`;
+    if (curPill) curPill.textContent = draft.currency;
     document.getElementById('currency-bar').innerHTML = Object.entries(state.currencies).map(([code, meta]) => `
       <button type="button" class="currency-chip ${draft.currency === code ? 'is-selected' : ''}" data-cur-code="${code}">
         ${meta.label}
@@ -6698,7 +6699,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   }
 
   function updateCalcDisplay() {
-    const sym = state.currencies[draft.currency]?.symbol || '£';
+    const sym = ({ GBP: '£', USD: '$', HKD: '$', EUR: '€', JPY: '¥', CNY: '¥', TWD: '$', AUD: '$', CAD: '$' })[draft.currency] || state.currencies[draft.currency]?.symbol || '£';
     document.getElementById('currency-sym').textContent = sym;
     document.getElementById('calc-display').textContent = draft.expr;
     const hintEl = document.getElementById('calc-preview-hint');
