@@ -592,6 +592,9 @@
     @keyframes syncSpin { to { transform: rotate(360deg); } }
     .tx-tool-btn { width:40px; height:40px; border-radius:13px; border:1px solid rgba(255,255,255,0.6); background:rgba(250,247,242,0.6); color:var(--text-secondary); display:inline-flex; align-items:center; justify-content:center; cursor:pointer; box-shadow:0 3px 9px rgba(58,42,22,0.06); }
     .tx-tool-btn svg { width:18px; height:18px; stroke:currentColor; stroke-width:2; fill:none; stroke-linecap:round; }
+    .chip-badge-outline { background: rgba(250,247,242,0.55) !important; border: 1px solid rgba(154,126,83,0.25); color: var(--text-secondary); }
+    .chip-badge-outline svg { stroke: var(--text-secondary); }
+    .cat-icon-box svg { stroke-width: 1.8; }
     .settings-group-title { font-size:0.8125rem; font-weight:700; color:var(--text-secondary); margin:18px 2px 8px; }
     .settings-group-card { padding:6px 16px; margin-bottom:14px; }
     .settings-row { display:flex; justify-content:space-between; align-items:center; gap:10px; padding:12px 0; border-top:1px solid rgba(154,126,83,0.14); }
@@ -2836,7 +2839,7 @@
 
 <script>
 document.addEventListener('DOMContentLoaded', async () => {
-  const APP_VERSION = 'Gutsmoney v1.8.3';
+  const APP_VERSION = 'Gutsmoney v1.8.4';
   const DEFAULT_SYNC_URL = ''; // sync URL is per-device (Settings > 雲端同步); never hardcode it in a hosted file
 
   /* ================= LOCAL TIMEZONE HELPERS (Avoid UTC day shift) ================= */
@@ -4154,6 +4157,48 @@ document.addEventListener('DOMContentLoaded', async () => {
   }
 
   const BADGE_PALETTE = { food:'#A65D47', utility:'#3F7356', car:'#5B6B82', transport:'#6B7A6E', leisure:'#8A6B7E', personal:'#9C5F74', fee:'#5E6E8A', uncategorized:'#7A756B', salary:'#2F6F4E', other_in:'#4A7A52', family_contrib:'#8F6A2E' };
+  const ICONS_A = {"restaurant": "<path d=\"M8 3v10M12 3v10M16 3v6a2 2 0 0 1-2 2h-4a2 2 0 0 1-2-2V3M12 13v8\"/>", "cafe": "<path d=\"M6 10h10a2 2 0 0 1 2 2v2a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5v-2a2 2 0 0 1 2-2zM18 11h2a2 2 0 0 1 2 2v1a3 3 0 0 1-3 3h-1M6 4h12\"/>", "supermarket": "<path d=\"M4 7h16l-2 10H6L4 7zM3 4h3l2 3M9 11v4M15 11v4\"/>", "parking": "<path d=\"M5 3h7a4 4 0 0 1 4 4v0a4 4 0 0 1-4 4H5V3zM5 11v10M9 7h3\"/>", "fuel": "<path d=\"M4 6a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v14H4V6zM16 9h2a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2h-2M8 10h4M8 14h4\"/>", "transit": "<path d=\"M5 6a3 3 0 0 1 3-3h8a3 3 0 0 1 3 3v9a3 3 0 0 1-3 3H8a3 3 0 0 1-3-3V6zM5 13h14M8 19l-2 2M16 19l2 2M7 8h2M15 8h2\"/>", "taxi": "<path d=\"M5 11l2-5h10l2 5M3 14h18v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4zM7 17a1 1 0 1 0 0-2 1 1 0 0 0 0 2zM17 17a1 1 0 1 0 0-2 1 1 0 0 0 0 2zM9 7h6\"/>", "utilities": "<path d=\"M12 3v4M5.63 7.63l2.83 2.83M3 14h4M6.5 20.5l3.5-6.5h-4l5-9\"/>", "home": "<path d=\"M3 10l9-7 9 7v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V10zM9 21v-6h6v6\"/>", "shopping": "<path d=\"M4 9h16l-1.5 11h-13L4 9zM9 9V7a3 3 0 0 1 6 0v2\"/>", "clothing": "<path d=\"M6 4l3 2a4 4 0 0 0 6 0l3-2 3 5-4 3v9a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2v-9L3 9l3-5z\"/>", "health": "<path d=\"M12 3v18M3 12h18\"/>", "pharmacy": "<path d=\"M4 7a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7zM12 9v6M9 12h6\"/>", "entertainment": "<path d=\"M4 5h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2zM10 9l5 3-5 3V9z\"/>", "travel": "<path d=\"M2 16l20-8-8 8-3 5-2-3-5-2z\"/>", "education": "<path d=\"M12 3l10 5-10 5L2 8l10-5zM4 11.5V17c0 2 4 3 8 3s8-1 8-3v-5.5\"/>", "salary": "<path d=\"M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6\"/>", "transfer": "M7 7h10M13 3l4 4-4 4M17 17H7M11 21l-4-4 4-4\"", "gift": "<path d=\"M3 8h18v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8zM3 8h18V6a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v2zM12 4v17M12 4c-2-2-5-2-5 0s3 4 5 4c2 0 5-2 5-4s-3-2-5 0z\"/>", "subscription": "<path d=\"M4 6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6zM8 10h8M8 14h5\"/>", "car-repair": "<path d=\"M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.9 6.9a2.12 2.12 0 0 1-3-3l6.9-6.9a6 6 0 0 1 7.94-7.94l-3.77 3.77z\"/>", "insurance": "<path d=\"M12 3l9 4v7c0 5-4 8-9 9-5-1-9-4-9-9V7l9-4zM10 12l2 2 4-4\"/>", "pet": "<path d=\"M5 10a3 3 0 1 0 6 0 3 3 0 0 0-6 0zM13 10a3 3 0 1 0 6 0 3 3 0 0 0-6 0zM4 16a3 3 0 1 0 6 0 3 3 0 0 0-6 0zM14 16a3 3 0 1 0 6 0 3 3 0 0 0-6 0zM10 19a3 3 0 0 0 4 0\"/>", "other": "<path d=\"M5 12h14M12 5v14\"/>"};
+  const CAT_ICON_KEY = { food:'restaurant', utility:'utilities', transport:'transit', car:'fuel', leisure:'shopping', salary:'salary', other_in:'other', family_contrib:'home', fee:'other', personal:'other', uncategorized:'other' };
+  const KEYWORD_ICON_RULES = [
+    [/超市|超巿|韓超|supermarket|tesco|sainsbury|asda|morrisons|lidl|aldi|waitrose|iceland|co-?op/i, 'supermarket'],
+    [/泊車|停車|parking|car\s*park/i, 'parking'],
+    [/油站|加油|petrol|diesel|shell|bp\b|esso/i, 'fuel'],
+    [/咖啡|coffee|cafe|starbucks|costa/i, 'cafe'],
+    [/餐廳|晚餐|午餐|早餐|restaurant|dinner|lunch|外賣|takeaway|麥當勞|mcdonald/i, 'restaurant'],
+    [/藥房|pharmacy|boots/i, 'pharmacy'],
+    [/醫院|診所|醫生|牙醫|hospital|clinic|dentist|gp\b/i, 'health'],
+    [/的士|taxi|uber|bolt/i, 'taxi'],
+    [/巴士|地鐵|火車|bus|train|tube|metro|tram/i, 'transit'],
+    [/機票|酒店|flight|hotel|airbnb|旅行/i, 'travel'],
+    [/netflix|spotify|訂閱|subscription|prime|disney/i, 'subscription'],
+    [/保險|insurance/i, 'insurance'],
+    [/維修|mot|service|車房|garage|tyres|輪胎/i, 'car-repair'],
+    [/寵物|pet|vet/i, 'pet'],
+    [/禮物|gift|生日/i, 'gift'],
+    [/學校|課程|學費|school|course|tuition/i, 'education'],
+    [/電費|煤氣|水費|electric|gas\b|water|octopus|寬頻|broadband|\bbt\b/i, 'utilities'],
+    [/衫|衣|clothing|uniqlo|zara|h&m/i, 'clothing'],
+    [/電影|戲院|cinema|game|遊戲|娛樂/i, 'entertainment'],
+    [/薪金|salary|payroll|工資/i, 'salary'],
+    [/轉賬|transfer|fps/i, 'transfer'],
+    [/家居|家具|home|ikea/i, 'home'],
+    [/購物|shopping|amazon|ebay/i, 'shopping']
+  ];
+  function iconSvgA(key) {
+    return `<svg viewBox="0 0 24 24">${ICONS_A[key] || ICONS_A.other}</svg>`;
+  }
+  function catIconKey(cat) {
+    if (!cat) return 'other';
+    if (CAT_ICON_KEY[cat.id]) return CAT_ICON_KEY[cat.id];
+    const name = String(cat.name || '');
+    for (const [re, key] of KEYWORD_ICON_RULES) if (re.test(name)) return key;
+    return 'other';
+  }
+  function txIconSvg(tx) {
+    const hay = `${tx.merchant || ''} ${tx.subCategory || ''} ${tx.note || ''}`;
+    for (const [re, key] of KEYWORD_ICON_RULES) if (re.test(hay)) return iconSvgA(key);
+    return iconSvgA(catIconKey(getCategoryObj(tx.category)));
+  }
   function badgeColor(cat) {
     if (!cat) return '#8F6A2E';
     if (BADGE_PALETTE[cat.id]) return BADGE_PALETTE[cat.id];
@@ -5060,8 +5105,8 @@ document.addEventListener('DOMContentLoaded', async () => {
         return `
           <div class="tx-item" data-summary-cat="${escapeHTML(row.id)}">
             <div class="tx-left">
-              <div class="cat-icon-box" style="--badge-bg:${badgeColor(cat)}">
-                <svg viewBox="0 0 24 24">${cat.icon}</svg>
+              <div class="cat-icon-box">
+                ${iconSvgA(catIconKey(cat))}
               </div>
               <div class="tx-meta">
                 <div class="tx-title">${escapeHTML(cat.name)}</div>
@@ -5156,8 +5201,8 @@ document.addEventListener('DOMContentLoaded', async () => {
       return `
         <div class="tx-item" data-tx-id="${escapeHTML(tx.id)}"${tx.isVirtual ? ' style="opacity:0.65;border:1px dashed var(--border-hairline);border-radius:12px;margin:4px 0;"' : ''}>
           <div class="tx-left">
-            <div class="cat-icon-box" style="--badge-bg:${badgeColor(cat)}">
-              <svg viewBox="0 0 24 24">${cat.icon}</svg>
+            <div class="cat-icon-box">
+              ${txIconSvg(tx)}
             </div>
             <div class="tx-meta">
               <div class="tx-title">${escapeHTML(titleText)}</div>
@@ -6182,7 +6227,7 @@ document.addEventListener('DOMContentLoaded', async () => {
       }
       return `
         <button type="button" class="chip ${draft.category === c.id ? 'selected' : ''}" data-cat-id="${escapeHTML(c.id)}">
-          <span class="chip-badge" style="--badge-bg:${badgeColor(c)}"><svg viewBox="0 0 24 24">${c.icon}</svg></span>
+          <span class="chip-badge chip-badge-outline">${iconSvgA(catIconKey(c))}</span>
           <span>${escapeHTML(c.name)}</span>
         </button>
       `;
