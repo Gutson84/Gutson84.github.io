@@ -2417,7 +2417,7 @@
 
 <script>
 document.addEventListener('DOMContentLoaded', async () => {
-  const APP_VERSION = 'Gutsmoney v1.8.43';
+  const APP_VERSION = 'Gutsmoney v1.8.44';
   const DEFAULT_SYNC_URL = ''; // sync URL is per-device (Settings > 雲端同步); never hardcode it in a hosted file
 
   /* ================= LOCAL TIMEZONE HELPERS (Avoid UTC day shift) ================= */
@@ -8524,8 +8524,10 @@ document.addEventListener('DOMContentLoaded', async () => {
           parsed.recurringRules.forEach(r => {
             if (!r || !r.id) return;
             const local = ruleMap.get(r.id);
-            if (!local || (Number(r.updatedAt) || 0) > (Number(local.updatedAt) || 0)) {
-              ruleMap.set(r.id, r);
+            const packWins = !local || (Number(r.updatedAt) || 0) > (Number(local.updatedAt) || 0) || (local.deleted && !r.deleted);
+            if (packWins) {
+              // user-initiated merge: stamp now so a later sync pull cannot undo the revive
+              ruleMap.set(r.id, { ...r, updatedAt: Math.max(Number(r.updatedAt) || 0, Date.now()) });
             }
           });
           state.recurringRules = [...ruleMap.values()];
