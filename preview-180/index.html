@@ -2285,8 +2285,7 @@
     .tx-item:nth-child(7) { animation-delay: 180ms; } .tx-item:nth-child(8) { animation-delay: 210ms; }
     .tx-item:nth-child(9) { animation-delay: 240ms; } .tx-item:nth-child(10) { animation-delay: 270ms; }
     .tx-item:nth-child(11) { animation-delay: 300ms; } .tx-item:nth-child(12) { animation-delay: 330ms; }
-    @keyframes chipPop { 0% { transform: scale(0.96); } 55% { transform: scale(1.03); } 100% { transform: scale(1); } }
-    .picker-onerow, #cat-chips, #subcat-chips, #merchant-chips { padding-top: 5px; padding-bottom: 5px; margin-top: -5px; margin-bottom: -5px; }
+    @keyframes chipPop { 0% { box-shadow: 0 0 0 0 rgba(var(--accent-rgb),0.35); } 100% { box-shadow: 0 0 0 6px rgba(var(--accent-rgb),0); } }
     .chip.selected { animation: chipPop 0.28s var(--ease-spring); }
     @keyframes barGrow { from { transform: scaleY(0); } to { transform: scaleY(1); } }
     [data-yoy-month] div[style*="width:13px"], .trend-bar-fill { transform-origin: bottom; animation: barGrow 0.55s var(--ease-spring) both; }
@@ -3037,7 +3036,7 @@
 
 <script>
 document.addEventListener('DOMContentLoaded', async () => {
-  const APP_VERSION = 'Gutsmoney v1.8.34';
+  const APP_VERSION = 'Gutsmoney v1.8.35';
   const DEFAULT_SYNC_URL = ''; // sync URL is per-device (Settings > 雲端同步); never hardcode it in a hosted file
 
   /* ================= LOCAL TIMEZONE HELPERS (Avoid UTC day shift) ================= */
@@ -5557,11 +5556,15 @@ document.addEventListener('DOMContentLoaded', async () => {
     el.dataset.countVal = String(to);
     if (Math.abs(to - from) < 0.005 || (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches)) { el.textContent = fmt(to); return; }
     const t0 = performance.now(); const DUR = 550;
+    el.style.willChange = 'transform, opacity';
     const step = (t) => {
       const k = Math.min(1, (t - t0) / DUR);
       const e = k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2;
       el.textContent = fmt(from + (to - from) * e);
+      el.style.transform = `translateY(${(1 - e) * 5}px)`;
+      el.style.opacity = String(0.55 + 0.45 * e);
       if (k < 1) requestAnimationFrame(step);
+      else { el.style.transform = ''; el.style.opacity = ''; el.style.willChange = ''; }
     };
     requestAnimationFrame(step);
   }
