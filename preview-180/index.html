@@ -9,8 +9,8 @@
   <meta name="apple-mobile-web-app-title" content="Gutsmoney" />
   <title>Gutsmoney v1.8.0</title>
   <link rel="manifest" href="./manifest.json" />
-  <link rel="icon" type="image/png" sizes="192x192" href="../icon-192.png" />
-  <link rel="apple-touch-icon" sizes="180x180" href="../apple-touch-icon.png" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png" />
   <style>
     :root {
       --bg-canvas: #EFE9DD;
@@ -2220,6 +2220,9 @@
     .extras-row { display: flex; gap: 7px; align-items: center; margin-bottom: 8px; }
     .undo-toast { position: fixed; left: 16px; right: 16px; bottom: calc(96px + env(safe-area-inset-bottom)); background: #25221E; color: #FFFDF9; border-radius: 14px; padding: 12px 14px; display: flex; justify-content: space-between; align-items: center; font-size: 0.875rem; z-index: 200; box-shadow: 0 12px 28px rgba(58,42,22,0.25); }
     .undo-toast button { background: none; border: none; color: #E8C97A; font-weight: 800; font-size: 0.875rem; cursor: pointer; }
+
+    body[data-space="property"] { --bg-canvas: #DDE3E8; --accent: #3E5C76; --accent-deep: #2F475E; --accent-soft: rgba(62, 92, 118, 0.13); --washi-img: url("data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAYEBAUEBAYFBQUGBgYHCQ4JCQgICRINDQoOFRIWFhUSFBQXGiEcFxgfGRQUHScdHyIjJSUlFhwpLCgkKyEkJST/2wBDAQYGBgkICREJCREkGBQYJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCT/wAARCAKAAoADASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwD6K5oxR0pa0MxMUYo96BQAA0tJ+FLQAUUUnWgBaKQ0UALRRRQAUUUUAFFFFABiiijvQAUUUUAFFFFABRRRQAtJxRRmgAooozQAuKKTNFAB9aKKSgAo6UUtACUUYooAKWikoAWiiigAooooAKSiloASiijFAB1opaSgBaPpSUtAC0YpKM0AFFGaKADilpM0UAFFFFABRRRQAUUUUAFGKO9FAAaKKKACiiigAooooAKKSgUALRSdKWgApCaWk/CgAxRig0e9ABijmlpOtAC0lLRQAlH8qKKACijiigBaKKKADPaiikNAC0Gko70AGaBS0UALSYopeKAExRS0nagBTSdaOtFABj3ooooAM0UUUAFFFJ0oAWiiigAoopKAFopKWgAooooAT0oNLRTASijFFIA/GjNHeloATNH40tJ3oAKKKMUAAo9aWigAooooAKKKSgBaKSloAKKKKACik60tABRmiigAox70UUAHSlFJR0oAKMUdqWgBMUtHFJQAhozS0UAAopO9FAC0Z7UgpaACiiigBKKKOKAD+VFFFABS0UUAFFJS0AJRmjmigBaKSlpgFJ0oopAGaPwpcUlABRxRS0AFHSijNABRRiigAooooAPzozR+dFABRRRQAUUUUAAoNFJQAtIKKKAFooozQAUlLSdO1AC0UUUAJRR3ooAOKWikzQAtFFJQAtFJS0AFJxRmloASiijvQAtFFFACUtJ17UtABRRmigBDS0lFACig0lLQAUUUUAFFFFABmj86KPzoAKKKKACiijFAB1oozRQAnFFLSUAH4UZopcUAJ1paSigBaKKSmAZooo5pALRRSUAH5UUY70UAFGaKKADmjNFGaAD60ClpKAF+uaKKKACiiigAoxmiigBaSkz60tABRRRQAUfhRRQAUZ9qPxoFABQaKKAE60tFJQAtJ0paKAEzRmlpMUAFLSUlAC0UUZoAAKKSloAKKOlHNABmgUUZoADRmjNFABQaOaOtABQRRSUALRRmigBaSkpaADNGaMUtACdaWiigApOlFLQACiiigAz7UUGj8aAD8KKKKACiiigApaSkz6UALjFFFFABRRRQAUfTNFFACGj6UUtACZo5ozRQAZooopgFH5UUY70gCiiigAo60lLQAn1paKMUAGKPajoKKAAUopP50CgBaKKKACijvRQAUUUlAC0fjRRQAUlLRQAUnNGKXFABSUtFACckelHQUvWigBKKKSgB1JRRQAUdaKM0ABooooASlzRmigApaTAo5FABRS5pKACiilzQAUlHJowKADNJS0ZoAKBRRQAdKDRmigApaSigAopKWgA6ijkD1paOlACUtFFACc0tGKTFABS0UUAH40UUUAFFJS0AFFFHegAooooADSGg0fzoAPajFFHUUAFJ9KXFFAB0oopKAFooooASlpabQAvvSUtJTAXFHSiikAUYoxRQAtJS0mfagAozRRQAUUUtMBKMUfjRzSAWkoo/OgA4paKSgBaKSloAOlJQKKACjNLSZoAKO1FFAADR1paSgAooooAMUdKWkxmgAooooAM+1FJS8UAJSiigUABpKU0UAFGfajikoAWiiigA60YoxiloASiiigA6UE0UtACdqKKKADNFGaWgBKXrSUGgBaKKSgBaTiiloASlpPzooAMUUc0fjQAUUtJTAM0UUUgClpM+1LQAmKKKMUAHWjFFFACUvvSUtABSUU6gBKKKSgApaSimAYpeBRQDSAKXFJ+FFABRRS0AJRRRmgAzR/KiigApaSigBaKSjFAC0n4UtFACUc0tJQAUA0daKACjNFHWgAoooFABS0lFABRRRQAGjNFBGaACijFJTAXrRijpRSAKMUYoNABiigUYoAMUdKKOtABRSUuKADNAoAxQaACiiigBaSiigAooNFABmijpRQAE0UUdKADmiiloAT8KWiigAopMUUALSUUUAH8qM0GigAo4ozRQAUUtJQAuKSij8KADg0mKUmigApKKKYC0UlLSASilopgApaSjNIBaSjNFABRSZ96XtQACikJpRTAB9KOlFFIAzRSUUwFopKARQAopaSikAdaXtSUUAFFFFAB+VFLSfjQAUUAUtACUYpaTNMAooAo6UgCijNFABSUtFAAaTFKaPrQAUUdqKAD86DSUtABR+dFJQAtFFHagBMUoo+lFACUtFFABRRRmgAoo60EUAGKKM0tMBKKWkIpAFH5UfjS0AJRRRQAvak6UUUALSGiigAopCRRTAWjNJRSAXrQfpRRQAUGg0gNAC0UdqTPvQAtLSUZoAWkNGaKAEopaKYAaSiikAUZoopgLRRRQAUUUlIBe9FJRTAXNJS4opAFFFHegBMUtGKPxoAMUCj8qKACj8qKKADiijmigAoxRRQAtFJmgGmAtJ3o/CgUgCiiigApaSigAo/CiigBCcCijGaWmAUZo60UgCiikpgLRSUtIAzRRR0oASgHIpaTGKAF/CiiigBaSiigAooooAO9LSGj8KAFopCaM0wDFFFFIAo4oo5oAPyooooADRiij8qACkxS/jRigAoo70UAJS5ooxQAUd6SimAtFJS0gCiiimAmaKKKAClFJRSAWkoopgFFLmkoAKXtRRSASiiimAtGaKKQB1paSigA6UtIelFAATR1oNFABiilpPagA/OiiloASjNLSUAFFGaBQAUlKaKAEopcUYoAOtLSUZoAKOKCaBQAfhRiiigAooopgHWkpaMUgEpaSloAKSlpKACl6UYooAKKKKYBij8KKKQBxRQaAaAFpOlGaKAEopcUYoASlooFABRQaM0AGaKKWgBKPzpaSgAoxR7UtACdKAaKBQAtJ1ooHSgBaTpRRQAZooooASiiimAvakpaKQCUUUuaYCUtJRQAUUtJQAUUUUAFHWilpAJS0UlABS0lFMBaCKSikAtFJRQAtFFFABRR1o6UAGKKOKWgBMe9HNFFABRRRQAUCkpaACg0tFACUdqKMUAGaKMUUAFJjFLiigAoopKAFozSUUAFFFFMAooooAXNFJRSAWikpaAExmlooxTAKM0UYpAHaijFFAAKKWigBDRRSUALRRRQAc0Y96KKACjFLScUAFFHWjpQAUUUUAFFJRQAoFBpKKAFpKKKYC0lFLSATpRS0lABRRRQAUUUtABSUUUwCiiigAooozQAUUUUAGPWjFFFABS0lKKQBRSUtABRRRTAKKKPpSASlpKKAFzRSUtABRRRQAUUUZoAKKKTPNADqSjNJQAoo/Cj60lABRS0UwCiikoAKMUYooAKKWkoAKKKWgBMUUUYoAWikpaAEopaKAD8KDSUv0pAFLTaXNABRSZ5paACijNFABRRRTAKM0UlIBaSiigBaKPrRQAUUUUAFFFJTAWkpTSUAGKMelFFABRRRQAUUZooAKKKKAClpKKACijrQDQAUUlFIBaKKKYC0UlFABRRRQAtJRz6UYoAKKWkoAWkopaACkpaOKQCUtJRTAKKKWkAUlFFMAoooFIA7UHpRRTAB70tFJQAtHajNJSAWikopgFHWlpKAClpKKAFpKWkoAKWkpaQBSUUUwDpRRS0AFFJRQAvaikpc0gCkPtRS0wEHSjtRRQAUUGikAUtJRTAKKWkoAWkoooAKWjiikAlLRSUAFFFLTASlpMUc+lIAooopgLRSUUAFFFFABRSUUgFooJo6UwCiiigAoIzRijFABmkpaKACkxRS4oAKKKKACigijFABS0lHakAtJRzRTAKKKKACilopAJRS0UwEooooAKKKKACiiigApaSigAozRRQAUtJS0AJQaKKACiiigAooozQAUUZooAKKKKAAUUUUALSUtJQAZooooAWkoooAKKKKACiiigAooooAKKWigBKKWigBKKKKAClpKOaAFpKO1FABRRigCgAooooATFLRikoAKXNFFAABiijFGKACiiigAooooAKKM0UAGaKSl6CgAooooAKKKKAFzSUUUAFFFHegAozmiigApaSigApetJRQAv40UUUAJRRRQAUUUUAHSiiigBcUlLSUAFFFFABRRRQAUUUGgAopM0ZoAWkpaKAEpaKKACikzRmgBaKBRQAUUUUAFFFFABS4pKWgBKOtFFABRRRQAUUUUALR+NFFAB0pKKKAFpKKKADOKKKKACijvRQAUuaSigAooooAKKKKACjNHUUlAC0UUZoAKKKKACig0lABRRRSAWg0UUwCigUdKACikpaACiij8KADNFJz9KWgAoopaAEoNFFABRRRQAUUUUALSUZooAKKKKAClopKACiiigAooooAKKKKACiiigAooooAKKKM0AFFGaKACiiigAooooAKKKKACiiigAooooAWkopaAEooooAKWkozQAUUUUAFFFFAAKKKKQBRS0lMAozRSc/WgBaKPwooAKKKSgBaKOtBoABRRRQAlFFFIBaKSlFMBOtLmkooAWkpaT60AHelpKKQBS/Wkpc0wDj1pKKWgA5ooooAKKO9FABRQaKACiijt1oAKKSlAoAKKKOaACijIooAOaM0UUAFFFFABRSZxS5oAKKKO1IAooIoNMBKXNFFABRSUv4UgDtSUtH40AJS9qPxopgFFH4UlIBc0lLRTAKKBQBQAUUdqKACijNJnNAC0UUUAGaOaKKACiijIoAKKOaKACigikoAWijt1ooAKKKBSAKKKO9MAo5oooASl49aKSgBfpSUuaSgBaTvRRSAKWk+lLQAZpOlFFMAooooAKKKSgBaUUneloAKPxpKO9AC80c0lLQAUUlLQAlLRRQAUUfhRQAUUUZ9qACgij86Me9ACUvNH40Y4pAIPWlo/Oj8aYBRRRwaADNFGaSgAo6UUUAFGaMUUgFzRSGlpgFFFFIAxScUuaTNABSmkpfxpgApKX8aSgA4pcUmaXNIAooooAKM0UgpgGaKKMUgDrRRRTAWjNJS5oAKKOBRQAUh9aX8aPzoAOaSlxxR+NIAAoox70fnTAKKM+1FABRRR+FABSUtFIAoopKYC80c0UlAC/jRSd6KAFNJS0negAopKWgAooooAKKOlJQAtFFJQAtFJRmgBc0UUUAFGKM0Z9KAClpKKACijNHWgBaSl/CikAlLRijpTAKPwoooABRRmgmgAoopKADvRmilpAHWk4pfypKYBSjpRwKSgBTSUUUAFHSiigBc0lFJQApooooAKM0UY96ADNFGPeigAoFFFABS5ptLQAdaKKKAClFJRQAp6UlFLwaAE4pelJS/lQAmaO9LSUgFopKWmAUGgGjNAB+FFFFABSUvWjFACUtFH4UAJRR0ozQAtJRRQAYooz60ZoAKM0UUAFFJmigBaKSloAKKSl60AFFJS0AFJRRQAUUtJQAUtJS80AFFFH4UAFFFFABR0oooAKOtFLxQAfjQaMUfjQAn1paSigBeBRmkooAKKKX/ADxQAlFFHFABRRRQAUUUUAFFFFABRRSUALRRRQAlLRSc0ALSflS5ooAT8qWijNABSUc0tABRRRQAUUlLQAUUUUAFFFFABRRRQAUUcUUAFFL/AJ5pKAFzRxSUUALSfSiikAUv40fjRigBOlFLxSUwDrRRRQAUUUUAFFH4UUABpKXmkoAKKDS0AJS0lFAC0UUlABS0UUAJRS0lAC0lFFABS80lLQAUfjRRQAUUUUAFFFHWgApeKSjpQAuaPwo/Cg0AJRR9aWgBKKXg0YoASl/zxSUUAFHFFFABRRRQAUUUUAFFFFABSUtFABRRRQAUnNFLQAYoopPyoAWjFJ+VLQAnNLRSUALRRRQAlLRRQAUUUUAFFFFABRRRQAcUUUUAL/nmkoooAKKXFHFACUUtJ9KQC/hRmkpfwoAOKSjrRTAKKOlFABRRRQAfjRRRQAc0lKaSgANLSUUAFFFLQAUlLRQAdaSlooAKSlooASjFLRQAUUYooAMUY9KKM0AFFFLQAmKOlFFAC/jRRSUgFzR1pKWmAUUUfjQAYoIoFFABSUtFACUtJ3oxSAX8qSl6UnFMBeDSUUo6UAJRSmkoAKKKOtABSU7FJQAUUGigAoz7UUYoAM+1FGKKACiigUAJS0UuKAEoo6UUAFFFKKAEpeBQelJQAUv5UnFL1oAKSjFHekAUtFFMAAoxRQaACij8aKADpRmikoAWj8aSloATrRiiigAopaSgAx60YozRQAUUUYoATFFLRQAlLRRQAlL0oooAKKKKACkpaKADvS0lKKAEo70tH4UAJS0c0c0AJS0UUAFFJS0AH40UUUAFGPeiigA/OjPtRQTQAfhRnikpeaQB+dH4Ug9KWmAUcCiigAxSUuKKAEooo60AGaKKMUgA0tGKKYBRRRSAMUmKXNJxQAUv4UlKaYB+FJSikoAMUuKTilzSAKKKKACkFLRimAlGaMUUgCijpRTAKXFFGKADg0UUUAH4UfnRSH0oAXPFH4Uc0lIBc+1H50A0UwDHvRRRQAUfjRRQAUUUlIBaSlopgFJS80c0AJ3opfwooAKTvSmkoASloooAKKKKACijpS4oAKT60tJQAUUd6WkAlLikpfrTASlo49KSgBaKOaKADvRRRQAGiiigAo7dKKKAEpQaKKACjmiigAwKKKKACijmjFABRRRQAmM0uKKKACjtRRSACaDRRTAKKSlxQAlL+NFFIAo/CjtSUAL+FFJS9qYB+NJS0UgCijFJTAUUA0UUAHaiiigAxSYxS0UAFFFFABRRijmgAowKKKADmiiigAJpKWigA7dKKKKACgUUUgCjvRRTAKKKOaACkopePSgAxSUv0pKACilpO9IA+lLSUtACUUuKTrTAU0lLRQAlFFFIBaKKDTABR1oooASloooAKPxoooATn60tGKKAClpKKACiig0AFFFFABRRRQAYopaSgAooooAWkopaAEooooAKKKKACiiigAooooAKKKKACjFFFABiiiigAooooAKKKKACiiigAooooAKKKKAClopKACiiigAoxRS0AJRRRQAUUUUAFFAopALSUUUwCk5+lLRigA/GiiigApKWigA6UGiigAooFFACUUUUgClFFFMAooooAMUUUUAJS9RRiigAooooAKKKKACilxSUAFHeiigAoooxigAoopaAEoopelABRR+FFACUUUUAFFFFABRR1ooAWkpc0lABRRRQAUUUUAFBoooATFGKWigAoopKAFopKWgBMUYpaKAAUUUUAFFFFABRRRQAUtJS5oASiijpQAUUUUAFFFFAC0UUfhQAlFL1pKACilpKACijGaKADvRRRQAUUUuKAEooooAKKKKADoKSloxQAUYoooAKKKKACiiigAzRmignFABRRikoAKXNFJmgBaKKKAAmjNFFABR2opaQCc0UtJTAKKKKAFopKKQC0UlFMAooooAKKKKACiiigAoopaAEoooxQAUtJS0AJRRQaACiiigAoxRRQAYooooAKKKKACigUUALSUtJQAUUYooAKKWkoAKKKKACiiigAooooAWikooAWikooAKKKKACjmiloATtRS0lABmgGiigAooooAM0lGaWgAopKXFABmjNAOaKACiiigA6UAUUUAJRS0UgCiiimAUUtFACUUUUAHPrRmlpKAFpKKKAClopKAFo4opKQBRRS0wEpaSikAUUtJTAKBRRSAKKO1B6UwFpKB70tABikpaO1IBKKWimAUlFHSgAoopaACkpaSgApaSlpAJRS0lMApaTrRQAUUtFACUuKO1FIBKWikPtTAKKB0o7UABooopAFFFLTAKSiigAopaSgBeKKSlpAFJRS0AJS0lFMAzRz60UtIBKKKKYBRS0UAJRRRQAlFLRSACKOtFFMAopaSgAooooAKMUUUAFFFFABRRn1ozQAUopKWkAlLRRQAUUUUwCj6UUUgEoopaAEpaMUUAFFFFABRiiigApMc0tFABikp1JQAfWkpRR+NABRSUUwFpKWigBM0UUZoAWkoooAKWkooAKM0ZooAKWiigAopKKACl+lH40GkAlLiiloAbjmloooAMUUUUAFFFFMApKWjFIBKKWkoAX60UUUAFFFFABSUtFMANJS0lABRRmjPpQAUUUUAGKKKKACiiigAoopaACkoooAKKKKAClpKOlIBaSiloASiilpgJRS0E0gEopaKACiiigA6UdaKKADilpM0UAFFGfajmgAooooASlooFAC0UlBoAKM0UdqADNFGKKADNFFJnNAC0lLRQAlFLRigBKKKKYBRRRQAUUuKKQCUtFFABRmkzilpgFGaKMUgDNFHaigBaKQUUAFJSmigAooooAKKOaM+1AC0nFFGaADpR1oooAKKKKAEopaKAEopQaDQAlFLSUwClopKQC0lHWigAooooAKWkooAKKWkpgLikoooAWikpe1IBKKKKYC0UUYpAFFHSloAQ9KKOtLQAhooIo6UALSe9GaKAClpPzooAWkooxQAYoFFFAAaKKSgBc0ZpKKAFoxR0paAEIoFFHFABRR+NGaACiiimAUZo6UlIApaSloAKSlpKAFzRSUvWgAooopgFFGaPxpABoAo4ooAMUUtJ1oAM0ZpKKAFoFJS0ABoxRRQAUtJiigBaSij86AD3paSjNABQKOtAFABQOlLSdKACilpOtABRRiigBKKKKYC0UdqSkAUuKSimAUUUtACUUppKQBRRRimAtFFFABSUtFIBKKXvRTAM0UYpKQC0d6KKADNH4UmaWgA/KijNAoAKKKPyoAOaKOKKACiijNABigClopgJ+NApaTvSAKKKKACiiloASiij8aAEzilpCMiimAvSiijFIApKWimAlLRRSAKOtGKKACkzmigDAoAWij8aKACilpKACiiigANH40d6WgBCKMUtFMBKKM0UgCjmijigAoo/KigAo/Kg0ZoAPwozRSZoAXvRRRQAUZpKXFACUUtHemAlLRRSAKKKKYCUUYooAKKKUUgCikopgLRigUtIBMUUtJQAmPal7UUUAIRSigUUwCigfWjrSASilxRTASgAUtFABRQKWkAlFHSl7UAJRRRQAtJ+FH5UUAANLSUUALSYoozTAAaOtFFIAxRRRQAUUUlACmj60GkzQAvaiiigBKWj86DQAUlLR+dABR2oooAPpRSZpRQAUUlLQAUYoooAOlBNFFABilpM0UwFpCaKKQB+FLSUflQAUUUUAFFL2pOtABRS0hoAQgUUtFMBKKWjFIAoo6UH60ABpAKWg0AHakx7UtFABRiiloATFFLSGgAopKKYC0lLRSASiilpgFAFJml4NIA/GiilzQAlLSUUAFGKKKACijFH8qACiiloASjNLRQAUUUn40ALSUUc0AHSiigCgAo6UUYoAKBRRQAUUUtACUUUUAFBOKDRigAzSUtFMA60UdKM0gDNBoozQACjNGaKACjpRmjrQAlLmiigABzQaMUCgAooooAKKWkoADRRRQAdaKMUUAFHWgiigApaTmigBaKT8aWgBM0UtFACUUtJQAGij+VGKADFFFHFAC0lFFABR+NLmkoACKKOBSZoAKKWkpgFLRRSAWm0UtABSUvtSUwFoozR1pAGaKKM0ALSY96WkoAKKKMUAFLSUUwD8KOaKM0gCj86WkoAWko4paAEpaKKAEFFL1pKAFpMUUYoAKKKO1AC0lAFHSgAooooAWkzijNHWgAooooASl4ox70UAFApKUUABooNJQAvFJS0Y96ACiiigAzmlpOlGaACiiigApaTrQRQAUUdqKADFLSYooAKDRS9KACkpaKAEpaKTigA/OiiloATmj8KM0UALSUUUwCijFFIAx70tJS0AJRmjNFABRR0ozQAlLSUvtQAlOpKSgBaKKKAEpaKOlABRmk+tLQAdRRRmj3oAP50CgUooAKKKKADvRRRQAUlLRQAUUUfhQAUUUlABmlzRSc0ALRRSUAL0opOQPWjqKACkpaKACilpKACjFFHSgAooNFABiikpcUAGRRyaKWgAxSUUUAFLikooAORRkUtJQAUYoxSUALRRQKADFFHWg0AFFFLQA2loooAWjrSdBRyR6UALRSUtABmkzRzS0AFFJS0AFFH4UUAJS0UUAFHeiigAooooAQ0fzpTSGgAo6Cj3ozQAZoopPpQAtJS9aKACiiigAz2oo/KigAoooxQAUYo5oxQAtJR9aBQAtFH1zRQAUUUUAFFFGcUAJj1paWkoAKKKKACiij8aAD8KBRRj3oAKKKDQAUlHSloAKKKTrQAtJmjFGKACkpaWgBKMUUUAJS0A0UAHWjmiigAoxRigUAGKKDRigA5o6UUGgApKWgmgAxRRRQAlLS0lABmlpMUYoAWik6UtACUtFJ1oAWigUUABo/CjHvRQAUUfjRQAUUUUAFJj0paWgBKKM5ooAKKKKACiij6ZoASlpDR9KADFFGKOaACijFFMAoz2oo/KkAUtFFACc0UUYoAKWiimAlFLSdaQC5pKMUfjQAUtJRxQAtGKKOtABmiiigAooooAPzoo/OjFABRRRQAUUUUAFJSig0AJRS0goAWjFFFABSde9LSUALRRRQAneiiigBaTFHFLQAUlLRQAlLRRQAmKWik4oAKO9FFAC0UUUAJ070tJS0AGKKKKAEooNLQAlLQKDQAUUUUAFFFFABR+dGKPzoAKKKKACjNFFABiijpRQAUlHFFABS5pPxoxQAUUdKWgApKWimAlHNGKKQC0lLRQAUUUlABRRR/KgA4ooooAWiiigApDS470UAJR3paDQAUUmKBQAtLxRSZoAWk7UZooAOlFKaTpQAUUZ9qKACijFFABSdaWigAooooAKSlooASloooAKKKKACik9KDTAM0UUUgDvS0n4UYoAWk70Yo/CgAozRRQAtFIKPWgBaKKKACkpaKAEpaKKACiiigBOlLRRQAUUUYoAKKKM+1ABR1o60ooATtS0lGaAF4pKM0tACUUhoxQAd6KUUUAIKWijHegAooooASjiiigAoo/lRQAtFJS0AJ1paTmjNAB7UCjNGaAD8aWkApaACk6UtFACGilooAKKKKACiiigAooooAKO9GaKACiiigAooooAKKKKACjFLScUAFGKKKADFFLmigBKSl+tFACUtJR1oAM0UUUALSUUtABRRRQAUUUUAJS0UlABRmiigBaSjpRQAUtFH0oAKMUtGaAExRRRQAYoo4paAEooooAKKKKACiiigA70UUZoAKKDRQAUUUUAFFFFACUClooATrS0UUAFJ+NLSEUABo9qM0ZoAWk6UZo5oA//9k="); }
+    .top-bar .space-switcher-btn.space-property { background: linear-gradient(180deg, #52748F, #3E5C76); box-shadow: 0 6px 16px rgba(62,92,118,0.32), inset 0 1px 0 rgba(255,255,255,0.35), inset 0 -1px 0 rgba(24,38,50,0.18); color: #FFFDF9; }
 </style>
 </head>
 <body>
@@ -2364,6 +2367,7 @@
         <button type="button" data-space-switch="family">家庭</button>
         <button type="button" data-space-switch="gutson">Gutson</button>
         <button type="button" data-space-switch="sandy">Sandy</button>
+        <button type="button" data-space-switch="property">物業</button>
       </div>
       <div class="settings-row">
         <div><div class="title-md">本機角色</div><div class="label-xs">呢部機預設邊個入數</div></div>
@@ -2871,7 +2875,7 @@
 
 <script>
 document.addEventListener('DOMContentLoaded', async () => {
-  const APP_VERSION = 'Gutsmoney v1.8.7';
+  const APP_VERSION = 'Gutsmoney v1.8.8';
   const DEFAULT_SYNC_URL = ''; // sync URL is per-device (Settings > 雲端同步); never hardcode it in a hosted file
 
   /* ================= LOCAL TIMEZONE HELPERS (Avoid UTC day shift) ================= */
@@ -3220,8 +3224,8 @@ document.addEventListener('DOMContentLoaded', async () => {
   }
 
   /* ================= STATE INITIALIZATION & MIGRATION ================= */
-  const SPACES = ['family', 'gutson', 'sandy'];
-  const SPACE_LABELS = { family: '家庭', gutson: 'Gutson', sandy: 'Sandy' };
+  const SPACES = ['family', 'gutson', 'sandy', 'property'];
+  const SPACE_LABELS = { family: '家庭', gutson: 'Gutson', sandy: 'Sandy', property: '物業' };
   const now = new Date();
   let selectedYear = now.getFullYear();
   let selectedMonth = now.getMonth() + 1;
@@ -3662,6 +3666,60 @@ document.addEventListener('DOMContentLoaded', async () => {
     return out;
   }
 
+
+  // Sheet 真實結轉鏈（2026）：每月分配同月尾結餘跟「💸 UK消費 2026」試算表；2027-01 起用 2026-12 結餘做期初
+  const SHEET_CHAIN_2026 = {
+    openingHH: -24.66, openingUT: 114.78,
+    months: {
+      '2026-01': { allocHH: 840, allocUT: 360, closeHH: 227.58, closeUT: 113.98 },
+      '2026-02': { allocHH: 690, allocUT: 510, closeHH: 403.74, closeUT: 18.67 },
+      '2026-03': { allocHH: 690, allocUT: 510, closeHH: 351.34, closeUT: -11.90 },
+      '2026-04': { allocHH: 750, allocUT: 450, closeHH: 580.85, closeUT: -43.67 },
+      '2026-05': { allocHH: 1071, allocUT: 600, closeHH: 1006.93, closeUT: 241.59 },
+      '2026-06': { allocHH: 660, allocUT: 540, closeHH: 1009.23, closeUT: 474.18 },
+      '2026-07': { allocHH: 840, allocUT: 360, closeHH: 728.22, closeUT: 405.07 },
+      '2026-08': { allocHH: 900, allocUT: 300, closeHH: 905.79, closeUT: 388.35 },
+      '2026-09': { allocHH: 1080, allocUT: 120, closeHH: 172.33, closeUT: 187.53 },
+      '2026-10': { allocHH: 930, allocUT: 270, closeHH: 493.34, closeUT: 133.61 },
+      '2026-11': { allocHH: 510, allocUT: 690, closeHH: 82.07, closeUT: 37.70 },
+      '2026-12': { allocHH: 930, allocUT: 270, closeHH: 844.97, closeUT: -25.26 }
+    }
+  };
+
+  function applySheetChain(rows, chain) {
+    const r2 = x => Math.round(x * 100) / 100;
+    let lastCloseHH = chain.openingHH;
+    let lastCloseUT = chain.openingUT;
+    const lastChainYM = Object.keys(chain.months).sort().pop();
+    for (const row of rows) {
+      const cm = chain.months[row.ym];
+      if (cm) {
+        row.sheetChain = true;
+        row.carryInHH = r2(lastCloseHH);
+        row.carryInUT = r2(lastCloseUT);
+        row.allocHH = r2(cm.allocHH);
+        row.allocUT = r2(cm.allocUT);
+        row.endHH = r2(cm.closeHH);
+        row.endUT = r2(cm.closeUT);
+        row.spentHH = r2(row.carryInHH + row.allocHH - row.endHH);
+        row.spentUT = r2(row.carryInUT + row.allocUT - row.endUT);
+      } else if (row.ym > lastChainYM) {
+        row.carryInHH = r2(lastCloseHH);
+        row.carryInUT = r2(lastCloseUT);
+        row.endHH = r2(row.carryInHH + row.allocHH - row.spentHH);
+        row.endUT = r2(row.carryInUT + row.allocUT - row.spentUT);
+      }
+      row.availHH = r2(row.carryInHH + row.allocHH);
+      row.availUT = r2(row.carryInUT + row.allocUT);
+      row.availTotal = r2(row.availHH + row.availUT);
+      row.carryInTotal = r2(row.carryInHH + row.carryInUT);
+      row.totalContrib = r2(row.allocHH + row.allocUT);
+      lastCloseHH = row.endHH;
+      lastCloseUT = row.endUT;
+    }
+    return rows;
+  }
+
   function computeFamilyFundLedger(targetYM) {
     const cfg = sanitizeFamilyFundConfig(state.familyFund);
     const curRealYM = getLocalTodayISO().slice(0, 7);
@@ -3732,6 +3790,7 @@ document.addEventListener('DOMContentLoaded', async () => {
       carryUT = endUT;
     }
 
+    applySheetChain(rows, SHEET_CHAIN_2026);
     const selectedRow = rows.find(r => r.ym === targetYM) || {
       ym: targetYM,
       totalContrib: getMonthAllocation(targetYM).total,
@@ -4259,7 +4318,8 @@ document.addEventListener('DOMContentLoaded', async () => {
   const SPACE_BADGE_META = {
     family: { label: '共同', bg: '#E9ECEF', color: '#1F2124' },
     gutson: { label: 'Gutson', bg: '#E6EEF6', color: '#1E4E79' },
-    sandy:  { label: 'Sandy',  bg: '#F5E8EF', color: '#7A3B5E' }
+    sandy:  { label: 'Sandy',  bg: '#F5E8EF', color: '#7A3B5E' },
+    property: { label: '物業', bg: '#E2E9F0', color: '#2F475E' }
   };
 
   let virtualProjectedTxs = [];
@@ -4322,7 +4382,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   async function cycleActiveSpace() {
     const role = state.localRole || 'gutson';
     if (role === 'gutson' || role === 'sandy') {
-      state.activeSpace = state.activeSpace === 'family' ? role : 'family';
+      state.activeSpace = state.activeSpace === 'family' ? role : (state.activeSpace === role ? 'property' : 'family');
     } else {
       const idx = SPACES.indexOf(state.activeSpace);
       state.activeSpace = SPACES[(idx + 1) % SPACES.length];
@@ -4629,9 +4689,10 @@ document.addEventListener('DOMContentLoaded', async () => {
     const topLabel = document.getElementById('active-space-label');
     if (topBtn && topLabel) {
       topLabel.textContent = label;
-      topBtn.classList.remove('space-gutson', 'space-sandy');
+      topBtn.classList.remove('space-gutson', 'space-sandy', 'space-property');
       if (state.activeSpace === 'gutson') topBtn.classList.add('space-gutson');
       if (state.activeSpace === 'sandy') topBtn.classList.add('space-sandy');
+      if (state.activeSpace === 'property') topBtn.classList.add('space-property');
     }
 
   }
