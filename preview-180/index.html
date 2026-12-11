@@ -2322,8 +2322,8 @@
     .chart-card, .soft-card { min-width: 0; }
 
     /* v1.8.18 dock icon enlargement */
-    .nav-tab .svg-icon, .nav-tab .dock-solid { width: 32px; height: 32px; }
-    .nav-tab { height: auto; min-height: 54px; }
+    .nav-tab .svg-icon, .nav-tab .dock-solid { width: 36px; height: 36px; }
+    .nav-tab { height: auto; min-height: 58px; }
     #nav-home .dock-solid { width: 34px; height: 34px; }
     .nav-tab span { font-size: 11px; }
     .nav-tab { gap: 3px; padding: 7px 4px 6px; }
@@ -2492,7 +2492,7 @@
 
     <div class="settings-group-title">顯示帳本</div>
     <section class="soft-card settings-group-card">
-      <div class="label-sm" style="margin:2px 2px 8px;">家庭檢視顯示成員（家庭＋物業固定顯示；入數空間用頂部掣切換）</div>
+      <div class="label-sm" style="margin:2px 2px 8px;">頂部切換帳本顯示邊啲成員（家庭＋物業固定；家庭頁只睇家庭記錄）</div>
       <div class="member-toggle-row">
         <span class="member-fixed-chip">家庭</span>
         <span class="member-fixed-chip">物業</span>
@@ -2668,19 +2668,16 @@
 
 <!-- Floating Bottom Dock -->
 <nav class="bottom-dock"><span class="dock-pill" id="dock-pill"></span>
-  <button type="button" class="nav-tab active" data-view="home" id="nav-home">
+  <button type="button" class="nav-tab active" data-view="home" id="nav-home" aria-label="總覽">
     <svg class="svg-icon dock-solid" viewBox="0 0 24 24"><path fill-rule="evenodd" transform="translate(-3.6 -4.26) scale(1.3)" d="M3 9c2.4 1.6 4 2.4 5.2 2.9A5.2 4.2 0 0 1 15.8 11.9C17 11.4 18.6 10.6 21 9l-1.3 7.6a3 3 0 0 1-3 2.4H7.3a3 3 0 0 1-3-2.4L3 9zM7.6 12.6Q12 15.4 16.4 12.6L16.4 13.5Q12 16.3 7.6 13.5z"/></svg>
-    <span>總覽</span>
   </button>
 
-  <button type="button" class="nav-tab" data-view="stats" id="nav-stats">
+  <button type="button" class="nav-tab" data-view="stats" id="nav-stats" aria-label="圖表">
     <svg class="svg-icon dock-solid" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M4 20V12h3.5v8H4zM10.2 20V5h3.5v15h-3.5zM16.5 20v-6H20v6h-3.5z"/></svg>
-    <span>圖表</span>
   </button>
 
-  <button type="button" class="nav-tab" data-view="data" id="nav-data">
+  <button type="button" class="nav-tab" data-view="data" id="nav-data" aria-label="設定">
     <svg class="svg-icon dock-solid" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M21.0 10.2L21.0 13.8L18.3 14.6L19.6 17.1L17.1 19.6L14.6 18.3L13.8 21.0L10.2 21.0L9.4 18.3L6.9 19.6L4.4 17.1L5.7 14.6L3.0 13.8L3.0 10.2L5.7 9.4L4.4 6.9L6.9 4.4L9.4 5.7L10.2 3.0L13.8 3.0L14.6 5.7L17.1 4.4L19.6 6.9L18.3 9.4zM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6z"/></svg>
-    <span>設定</span>
   </button>
 </nav>
 
@@ -3012,7 +3009,7 @@
 
 <script>
 document.addEventListener('DOMContentLoaded', async () => {
-  const APP_VERSION = 'Gutsmoney v1.8.27';
+  const APP_VERSION = 'Gutsmoney v1.8.28';
   const DEFAULT_SYNC_URL = ''; // sync URL is per-device (Settings > 雲端同步); never hardcode it in a hosted file
 
   /* ================= LOCAL TIMEZONE HELPERS (Avoid UTC day shift) ================= */
@@ -4490,13 +4487,16 @@ document.addEventListener('DOMContentLoaded', async () => {
     try { const m = JSON.parse(localStorage.getItem('gutsmoney_view_members') || '{}'); return { gutson: m.gutson !== false, sandy: m.sandy !== false }; }
     catch (e) { return { gutson: true, sandy: true }; }
   }
-  function viewScopeSpaces() {
-    if (state.activeSpace !== 'family') return [state.activeSpace];
+  function switcherSpaces() {
     const m = viewMembers();
-    const spaces = ['family', 'property'];
-    if (m.gutson) spaces.push('gutson');
-    if (m.sandy) spaces.push('sandy');
-    return spaces;
+    const list = ['family'];
+    if (m.gutson) list.push('gutson');
+    if (m.sandy) list.push('sandy');
+    list.push('property');
+    return list;
+  }
+  function viewScopeSpaces() {
+    return [state.activeSpace];
   }
   function getVisibleTxs(spaceKey = state.activeSpace) {
     // 家庭檢視按範圍合併（家庭＋其中一個空間／全部／淨家庭）；其他空間只睇自己
@@ -4556,13 +4556,9 @@ document.addEventListener('DOMContentLoaded', async () => {
   }
 
   async function cycleActiveSpace() {
-    const role = state.localRole || 'gutson';
-    if (role === 'gutson' || role === 'sandy') {
-      state.activeSpace = state.activeSpace === 'family' ? role : (state.activeSpace === role ? 'property' : 'family');
-    } else {
-      const idx = SPACES.indexOf(state.activeSpace);
-      state.activeSpace = SPACES[(idx + 1) % SPACES.length];
-    }
+    const list = switcherSpaces();
+    const idx = list.indexOf(state.activeSpace);
+    state.activeSpace = list[(idx + 1) % list.length] || 'family';
     ui.selectedFilter = 'ALL';
     ui.homeMemberFilter = 'ALL';
     ui.catTagsExpanded = false;
@@ -5935,7 +5931,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     // 標題列右側總收入
     let incSum = 0;
     const seenIncIds = new Set();
-    const incSpaces = isFamily ? viewScopeSpaces() : [state.activeSpace];
+    const incSpaces = [state.activeSpace];
     incSpaces.forEach(sp => {
       getMonthTransactions(sp).filter(t => t.type === 'income' && !t.excludedFromTotals).forEach(t => {
         if (seenIncIds.has(t.id)) return;
@@ -5954,7 +5950,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     // 3. 家庭成員對比
     const gSum = computeSpaceMonthSummary('gutson');
     const sSum = computeSpaceMonthSummary('sandy');
-    const scopeSpacesNow = viewScopeSpaces();
+    const scopeSpacesNow = switcherSpaces();
     const memberRows = [
       { key: 'gutson', name: 'Gutson', badge: 'G', badgeBg: 'rgba(63,107,82,0.12)', badgeColor: '#3F6B52', outColor: '#3F6B52', data: gSum },
       { key: 'sandy', name: 'Sandy', badge: 'S', badgeBg: 'rgba(156,74,60,0.11)', badgeColor: '#9C4A3C', outColor: '#9C4A3C', data: sSum }
@@ -8213,10 +8209,10 @@ document.addEventListener('DOMContentLoaded', async () => {
       const m = viewMembers();
       m[b.dataset.memberToggle] = !m[b.dataset.memberToggle];
       localStorage.setItem('gutsmoney_view_members', JSON.stringify(m));
-      state.activeSpace = 'family';
+      if (!switcherSpaces().includes(state.activeSpace)) state.activeSpace = 'family';
       ui.selectedFilter = 'ALL';
       renderAll();
-      showToast('已更新家庭檢視成員');
+      showToast('已更新切換帳本顯示');
     });
   });
   document.getElementById('btn-open-fund-settings').addEventListener('click', () => openFamilyFundSheet());
