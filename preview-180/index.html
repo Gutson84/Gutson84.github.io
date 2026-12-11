@@ -2345,6 +2345,12 @@
     .amount-stage .currency-pill { height: 40px; box-sizing: border-box; }
     .amount-display-wrap { display: flex; flex-direction: row; align-items: center; justify-content: flex-end; height: 40px; }
     .amount-display-wrap .amount-display, .amount-display { line-height: 1; }
+
+    /* v1.8.25: member toggles */
+    .member-toggle-row { display: flex; gap: 8px; flex-wrap: wrap; }
+    .member-fixed-chip { display: inline-flex; align-items: center; height: 38px; padding: 0 14px; border-radius: 11px; background: var(--accent-soft); color: var(--accent-deep); font-weight: 700; font-size: 0.875rem; border: 1px solid rgba(var(--accent-rgb),0.25); }
+    .member-toggle { height: 38px; padding: 0 14px; border-radius: 11px; border: 1px solid rgba(var(--accent-rgb),0.25); background: rgba(250,247,242,0.55); color: var(--text-secondary); font-weight: 700; font-size: 0.875rem; cursor: pointer; }
+    .member-toggle.is-active { background: var(--accent); color: #FFFDF9; border-color: transparent; }
 </style>
 </head>
 <body>
@@ -2485,13 +2491,12 @@
 
     <div class="settings-group-title">顯示帳本</div>
     <section class="soft-card settings-group-card">
-      <div class="label-sm" style="margin:2px 2px 8px;">家庭檢視合併範圍（入數空間用頂部掣切換）</div>
-      <div class="member-segment scope-segment" id="settings-scope-segment">
-        <button type="button" data-view-scope="all">全部</button>
-        <button type="button" data-view-scope="gutson">＋Gutson</button>
-        <button type="button" data-view-scope="sandy">＋Sandy</button>
-        <button type="button" data-view-scope="property">＋物業</button>
-        <button type="button" data-view-scope="family">淨家庭</button>
+      <div class="label-sm" style="margin:2px 2px 8px;">家庭檢視顯示成員（家庭＋物業固定顯示；入數空間用頂部掣切換）</div>
+      <div class="member-toggle-row">
+        <span class="member-fixed-chip">家庭</span>
+        <span class="member-fixed-chip">物業</span>
+        <button type="button" class="member-toggle" data-member-toggle="gutson">Gutson</button>
+        <button type="button" class="member-toggle" data-member-toggle="sandy">Sandy</button>
       </div>
       <select id="select-local-role" class="hidden" aria-hidden="true">
         <option value="gutson">Gutson</option>
@@ -3006,7 +3011,7 @@
 
 <script>
 document.addEventListener('DOMContentLoaded', async () => {
-  const APP_VERSION = 'Gutsmoney v1.8.24';
+  const APP_VERSION = 'Gutsmoney v1.8.25';
   const DEFAULT_SYNC_URL = ''; // sync URL is per-device (Settings > 雲端同步); never hardcode it in a hosted file
 
   /* ================= LOCAL TIMEZONE HELPERS (Avoid UTC day shift) ================= */
@@ -4480,12 +4485,17 @@ document.addEventListener('DOMContentLoaded', async () => {
   let isMaterializing = false;
 
   /** Unified reader: family view merges family+gutson+sandy by id (no double count). */
+  function viewMembers() {
+    try { const m = JSON.parse(localStorage.getItem('gutsmoney_view_members') || '{}'); return { gutson: m.gutson !== false, sandy: m.sandy !== false }; }
+    catch (e) { return { gutson: true, sandy: true }; }
+  }
   function viewScopeSpaces() {
     if (state.activeSpace !== 'family') return [state.activeSpace];
-    const scope = localStorage.getItem('gutsmoney_view_scope') || 'all';
-    if (scope === 'family') return ['family'];
-    if (scope === 'gutson' || scope === 'sandy' || scope === 'property') return ['family', scope];
-    return ['family', 'gutson', 'sandy'];
+    const m = viewMembers();
+    const spaces = ['family', 'property'];
+    if (m.gutson) spaces.push('gutson');
+    if (m.sandy) spaces.push('sandy');
+    return spaces;
   }
   function getVisibleTxs(spaceKey = state.activeSpace) {
     // 家庭檢視按範圍合併（家庭＋其中一個空間／全部／淨家庭）；其他空間只睇自己
@@ -6247,8 +6257,9 @@ document.addEventListener('DOMContentLoaded', async () => {
       }
     }
 
-    document.querySelectorAll('#settings-scope-segment [data-view-scope]').forEach(b => {
-      b.classList.toggle('is-active', b.dataset.viewScope === (localStorage.getItem('gutsmoney_view_scope') || 'all'));
+    const vm = viewMembers();
+    document.querySelectorAll('[data-member-toggle]').forEach(b => {
+      b.classList.toggle('is-active', !!vm[b.dataset.memberToggle]);
     });
     const fundSumEl = document.getElementById('settings-fund-summary');
     if (fundSumEl) {
@@ -8195,13 +8206,15 @@ document.addEventListener('DOMContentLoaded', async () => {
     }
   });
 
-  document.querySelectorAll('#settings-scope-segment [data-view-scope]').forEach(b => {
+  document.querySelectorAll('[data-member-toggle]').forEach(b => {
     b.addEventListener('click', () => {
-      localStorage.setItem('gutsmoney_view_scope', b.dataset.viewScope);
+      const m = viewMembers();
+      m[b.dataset.memberToggle] = !m[b.dataset.memberToggle];
+      localStorage.setItem('gutsmoney_view_members', JSON.stringify(m));
       state.activeSpace = 'family';
       ui.selectedFilter = 'ALL';
       renderAll();
-      showToast('已更新家庭檢視範圍');
+      showToast('已更新家庭檢視成員');
     });
   });
   document.getElementById('btn-open-fund-settings').addEventListener('click', () => openFamilyFundSheet());
