@@ -2323,6 +2323,7 @@
 
     /* v1.8.18 dock icon enlargement */
     .nav-tab .svg-icon, .nav-tab .dock-solid { width: 30px; height: 30px; }
+    #nav-home .dock-solid { width: 34px; height: 34px; }
     .nav-tab span { font-size: 11px; }
     .nav-tab { gap: 3px; padding: 7px 4px 6px; }
 
@@ -2342,7 +2343,7 @@
     .amount-stage { align-items: center; }
     .amount-stage .type-segment-mini { height: 40px; box-sizing: border-box; align-items: center; }
     .amount-stage .currency-pill { height: 40px; box-sizing: border-box; }
-    .amount-display-wrap { display: flex; align-items: center; justify-content: flex-end; height: 40px; }
+    .amount-display-wrap { display: flex; flex-direction: row; align-items: center; justify-content: flex-end; height: 40px; }
     .amount-display-wrap .amount-display, .amount-display { line-height: 1; }
 </style>
 </head>
@@ -3005,7 +3006,7 @@
 
 <script>
 document.addEventListener('DOMContentLoaded', async () => {
-  const APP_VERSION = 'Gutsmoney v1.8.23';
+  const APP_VERSION = 'Gutsmoney v1.8.24';
   const DEFAULT_SYNC_URL = ''; // sync URL is per-device (Settings > 雲端同步); never hardcode it in a hosted file
 
   /* ================= LOCAL TIMEZONE HELPERS (Avoid UTC day shift) ================= */
@@ -4000,6 +4001,10 @@ document.addEventListener('DOMContentLoaded', async () => {
         const loaded = [];
         // Do NOT content-dedupe on boot — that permanently deletes legitimate same-day purchases
         for (let i = 0; i < rawTxs.length; i++) {
+          if (rawTxs[i] && rawTxs[i].deleted) {
+            loaded.push({ id: rawTxs[i].id, space: rawTxs[i].space, deleted: true, updatedAt: rawTxs[i].updatedAt || 0, date: rawTxs[i].date || '', type: rawTxs[i].type || 'expense', amount: rawTxs[i].amount || 0, category: rawTxs[i].category || 'uncategorized' });
+            continue;
+          }
           const hadSpace = SPACES.includes(rawTxs[i]?.space);
           const clean = sanitizeTransactionRecord(rawTxs[i], i, 'gutson');
           if (!clean) continue;
@@ -4486,9 +4491,9 @@ document.addEventListener('DOMContentLoaded', async () => {
     // 家庭檢視按範圍合併（家庭＋其中一個空間／全部／淨家庭）；其他空間只睇自己
     if (spaceKey === 'family') {
       const spaces = viewScopeSpaces();
-      return state.transactions.filter(tx => spaces.includes(normalizeSpaceKey(tx.space, 'gutson')));
+      return state.transactions.filter(tx => !tx.deleted && spaces.includes(normalizeSpaceKey(tx.space, 'gutson')));
     }
-    return state.transactions.filter(tx => normalizeSpaceKey(tx.space, 'gutson') === spaceKey);
+    return state.transactions.filter(tx => !tx.deleted && normalizeSpaceKey(tx.space, 'gutson') === spaceKey);
   }
 
   function getSpaceTransactions(spaceKey = state.activeSpace) {
@@ -5506,6 +5511,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     pill.style.transform = `translateX(${active.offsetLeft}px)`;
   }
   window.addEventListener('resize', moveDockPill);
+  function moveDockPillSoon() { requestAnimationFrame(() => requestAnimationFrame(moveDockPill)); }
   function countUp(el, toVal, fmt) {
     if (!el) return;
     const from = parseFloat(el.dataset.countVal || '0');
@@ -5529,7 +5535,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     const navKey = view === 'recurring' ? 'data' : view;
     const navBtn = document.getElementById(`nav-${navKey}`);
     if (navBtn) navBtn.classList.add('active');
-    moveDockPill();
+    moveDockPillSoon();
     const topBar = document.getElementById('global-top-bar');
     if (topBar) topBar.classList.toggle('hidden', view === 'data' || view === 'recurring' || view === 'manage');
     if (view === 'stats') renderStats();
@@ -7563,15 +7569,17 @@ document.addEventListener('DOMContentLoaded', async () => {
         _rowEl.classList.add('removing');
         await new Promise(r => setTimeout(r, 260));
       }
-      await idbDelete('transactions', txObj.id);
       await idbDelete('attachments', txObj.id);
       await opfsDeleteHD(txObj.id);
       if (attachmentUrlCache.has(txObj.id)) {
         URL.revokeObjectURL(attachmentUrlCache.get(txObj.id));
         attachmentUrlCache.delete(txObj.id);
       }
-      state.transactions = state.transactions.filter(t => t.id !== txObj.id);
-      await queueCloudChange({ ...txObj, deleted: true, updatedAt: Date.now() });
+      // Keep a tombstone locally so a sync pull inside the 60s hold cannot resurrect the record
+      const tombstone = { ...txObj, deleted: true, updatedAt: Date.now() };
+      await idbPut('transactions', tombstone);
+      state.transactions = state.transactions.map(t => t.id === txObj.id ? tombstone : t);
+      await queueCloudChange(tombstone);
     };
 
     if (targetTx.recurringRuleId) {
