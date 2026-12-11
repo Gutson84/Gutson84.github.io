@@ -2417,7 +2417,7 @@
 
 <script>
 document.addEventListener('DOMContentLoaded', async () => {
-  const APP_VERSION = 'Gutsmoney v1.8.41';
+  const APP_VERSION = 'Gutsmoney v1.8.42';
   const DEFAULT_SYNC_URL = ''; // sync URL is per-device (Settings > 雲端同步); never hardcode it in a hosted file
 
   /* ================= LOCAL TIMEZONE HELPERS (Avoid UTC day shift) ================= */
@@ -3984,6 +3984,26 @@ document.addEventListener('DOMContentLoaded', async () => {
     if (state.syncUrl) {
       syncWithGoogleSheet(true);
     }
+  }
+
+  /* v1.8.42: bulk queue for imports — one outbox write + one sync trigger */
+  async function queueCloudChangesBulk(records) {
+    if (!records || !records.length) return;
+    outboxWriteChain = outboxWriteChain.then(async () => {
+      let hasHeld = false;
+      for (const recordObj of records) {
+        if (!recordObj || !recordObj.id) continue;
+        const payload = { ...recordObj, updatedAt: Number(recordObj.updatedAt) || Date.now() };
+        if (payload.deleted) { payload._holdUntil = Date.now() + 60000; hasHeld = true; }
+        const idx = state.syncOutbox.findIndex(item => item.id === payload.id);
+        if (idx !== -1) state.syncOutbox[idx] = payload;
+        else state.syncOutbox.push(payload);
+      }
+      if (hasHeld) setTimeout(() => { if (state.syncUrl) syncWithGoogleSheet(true); }, 60500);
+      await saveMetaToIDB();
+    }).catch(() => {});
+    await outboxWriteChain;
+    if (state.syncUrl) syncWithGoogleSheet(true);
   }
 
   let syncPending = false;
@@ -5922,7 +5942,11 @@ document.addEventListener('DOMContentLoaded', async () => {
     catManageBtn.textContent = ui.catManageMode ? '完成' : '管理';
     catManageBtn.classList.toggle('is-active', ui.catManageMode);
 
-    const sortedCatsAll = getSortedCategories(draft.type);
+    const CAT_SPACE_AFFINITY = { rent_in: ['property'] };
+    const sortedCatsAll = getSortedCategories(draft.type).filter(c => {
+      const aff = CAT_SPACE_AFFINITY[c.id];
+      return !aff || aff.includes(state.activeSpace) || c.id === draft.category;
+    });
     const catQuery = (ui.catSearchQuery || '').trim().toLowerCase();
     const sortedCats = catQuery
       ? sortedCatsAll.filter(c => c.name.toLowerCase().includes(catQuery))
@@ -8409,13 +8433,19 @@ document.addEventListener('DOMContentLoaded', async () => {
         }
 
         const oldInSpace = getSpaceTransactions(targetSp);
+        const packIds = new Set((parsed.transactions || []).map(t => t && t.id).filter(Boolean));
+        const tombstoned = [];
         for (const oldTx of oldInSpace) {
-          await idbDelete('transactions', oldTx.id);
           await idbDelete('attachments', oldTx.id);
           await opfsDeleteHD(oldTx.id);
           if (attachmentUrlCache.has(oldTx.id)) {
             URL.revokeObjectURL(attachmentUrlCache.get(oldTx.id));
             attachmentUrlCache.delete(oldTx.id);
+          }
+          if (!packIds.has(oldTx.id)) {
+            const tomb = { ...oldTx, deleted: true, updatedAt: Date.now() };
+            await idbPut('transactions', tomb);
+            tombstoned.push(tomb);
           }
         }
         const keptOtherSpaces = state.transactions.filter(t => normalizeSpaceKey(t.space, 'gutson') !== targetSp);
@@ -8437,9 +8467,10 @@ document.addEventListener('DOMContentLoaded', async () => {
           restored.push(clean);
         }
 
-        state.transactions = [...keptOtherSpaces, ...restored];
+        state.transactions = [...keptOtherSpaces, ...restored, ...tombstoned];
         // v1.5.0: no autoHeal after import — historical tx.type is never rewritten
         await saveMetaToIDB();
+        await queueCloudChangesBulk([...restored, ...tombstoned]);
         renderAll();
         switchView('home');
         showToast(`已獨立還原【${spLabel}】空間共 ${restored.length} 筆資料`);
@@ -8497,6 +8528,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         const localMap = new Map(state.transactions.map(t => [t.id, t]));
         let addedCount = 0;
         let updatedCount = 0;
+        const queuedMerge = [];
 
         for (let i = 0; i < parsed.transactions.length; i++) {
           const rawTx = parsed.transactions[i];
@@ -8514,11 +8546,13 @@ document.addEventListener('DOMContentLoaded', async () => {
             }
             await idbPut('transactions', clean);
             localMap.set(clean.id, clean);
+            queuedMerge.push(clean);
             addedCount++;
           } else if ((Number(clean.updatedAt) || 0) > (Number(existing.updatedAt) || 0)) {
             clean.hasAttachment = existing.hasAttachment;
             await idbPut('transactions', clean);
             localMap.set(clean.id, clean);
+            queuedMerge.push(clean);
             updatedCount++;
           }
         }
@@ -8526,6 +8560,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         state.transactions = [...localMap.values()];
         // v1.5.0: no autoHeal after import — historical tx.type is never rewritten
         await saveMetaToIDB();
+        await queueCloudChangesBulk(queuedMerge);
         renderAll();
         showToast(`合併完成：新增 ${addedCount} 筆、更新 ${updatedCount} 筆`);
       } catch {
