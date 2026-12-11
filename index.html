@@ -3036,7 +3036,7 @@
 
 <script>
 document.addEventListener('DOMContentLoaded', async () => {
-  const APP_VERSION = 'Gutsmoney v1.8.38';
+  const APP_VERSION = 'Gutsmoney v1.8.39';
   const DEFAULT_SYNC_URL = ''; // sync URL is per-device (Settings > 雲端同步); never hardcode it in a hosted file
 
   /* ================= LOCAL TIMEZONE HELPERS (Avoid UTC day shift) ================= */
@@ -6785,7 +6785,11 @@ document.addEventListener('DOMContentLoaded', async () => {
 
     let recurringScope = 'single';
     if (existingTx && existingTx.recurringRuleId) {
-      recurringScope = await promptRecurringScope('修改重複帳項', '套用至僅此筆或往後所有？');
+      const turningOff = draft.recurringFreq === 'none';
+      recurringScope = await promptRecurringScope(
+        turningOff ? '停止重複？' : '修改重複帳項',
+        turningOff ? '僅此筆脫離重複（其他月份照舊），定往後全部停止（往後已生成嘅會刪除）？' : '套用至僅此筆或往後所有？'
+      );
       if (recurringScope === 'cancel') return;
     }
 
@@ -6813,6 +6817,25 @@ document.addEventListener('DOMContentLoaded', async () => {
         active: true,
         updatedAt: Date.now()
       });
+    } else if (existingTx && ruleId && draft.recurringFreq === 'none') {
+      const ruleObj = state.recurringRules.find(r => r.id === ruleId);
+      if (recurringScope === 'future') {
+        if (ruleObj) { ruleObj.active = false; ruleObj.updatedAt = Date.now(); }
+        const futureList = state.transactions.filter(t => t.recurringRuleId === ruleId && t.id !== existingTx.id && t.date >= txDate && !t.deleted);
+        for (const ftx of futureList) {
+          const tomb = { ...ftx, deleted: true, updatedAt: Date.now() };
+          await idbPut('transactions', tomb);
+          state.transactions = state.transactions.map(t => t.id === ftx.id ? tomb : t);
+          await queueCloudChange(tomb);
+        }
+      } else if (ruleObj) {
+        if (!Array.isArray(ruleObj.excludedDates)) ruleObj.excludedDates = [];
+        if (!Array.isArray(ruleObj.skippedDates)) ruleObj.skippedDates = [];
+        if (!ruleObj.excludedDates.includes(existingTx.date)) ruleObj.excludedDates.push(existingTx.date);
+        if (!ruleObj.skippedDates.includes(existingTx.date)) ruleObj.skippedDates.push(existingTx.date);
+        ruleObj.updatedAt = Date.now();
+      }
+      ruleId = '';
     } else if (existingTx && ruleId && recurringScope === 'future') {
       const ruleObj = state.recurringRules.find(r => r.id === ruleId);
       if (ruleObj) {
