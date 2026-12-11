@@ -2417,7 +2417,7 @@
 
 <script>
 document.addEventListener('DOMContentLoaded', async () => {
-  const APP_VERSION = 'Gutsmoney v1.8.42';
+  const APP_VERSION = 'Gutsmoney v1.8.43';
   const DEFAULT_SYNC_URL = ''; // sync URL is per-device (Settings > 雲端同步); never hardcode it in a hosted file
 
   /* ================= LOCAL TIMEZONE HELPERS (Avoid UTC day shift) ================= */
@@ -8417,11 +8417,16 @@ document.addEventListener('DOMContentLoaded', async () => {
           });
         }
 
-        // Soft-remove current space rules; import only rules belonging to targetSp (or re-id unscoped)
-        state.recurringRules = (state.recurringRules || []).map(r => {
-          if (normalizeSpaceKey(r.space, 'family') !== targetSp) return r;
-          return { ...r, deleted: true, active: false, updatedAt: Date.now() };
-        });
+        // Soft-remove current space rules ONLY when the pack carries rules for this space;
+        // a records-only pack must not kill existing rules (v1.8.43)
+        const packHasRulesForSpace = Array.isArray(parsed.recurringRules) && parsed.recurringRules.some(r => r && r.id && (!r.space || normalizeSpaceKey(r.space, targetSp) === targetSp));
+        if (packHasRulesForSpace) {
+          state.recurringRules = (state.recurringRules || []).map(r => {
+            if (normalizeSpaceKey(r.space, 'family') !== targetSp) return r;
+            if (String(r.id || '').startsWith('ff_rule_')) return r;
+            return { ...r, deleted: true, active: false, updatedAt: Date.now() };
+          });
+        }
         if (Array.isArray(parsed.recurringRules)) {
           parsed.recurringRules.forEach((r, idx) => {
             if (!r || !r.id) return;
