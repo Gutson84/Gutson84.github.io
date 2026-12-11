@@ -1981,6 +1981,8 @@
           <span id="btn-export-csv-label">匯出 CSV</span>
         </button>
       </div>
+      <div class="title-md" style="margin:14px 0 10px;">同步歷史快照</div>
+      <div id="snapshot-list" class="label-sm" style="color:var(--text-muted);">同步、匯入或還原之前會自動留一份快照（最多 5 份），出事可以還原返去嗰個時間點。</div>
       <div class="title-md" style="margin:14px 0 10px;">還原與匯入</div>
       <div class="settings-action-grid">
         <label class="icon-btn">
@@ -2417,7 +2419,7 @@
 
 <script>
 document.addEventListener('DOMContentLoaded', async () => {
-  const APP_VERSION = 'Gutsmoney v1.8.48';
+  const APP_VERSION = 'Gutsmoney v1.8.49';
   const DEFAULT_SYNC_URL = ''; // sync URL is per-device (Settings > 雲端同步); never hardcode it in a hosted file
 
   /* ================= LOCAL TIMEZONE HELPERS (Avoid UTC day shift) ================= */
@@ -3935,6 +3937,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     await materializeRecurringTransactions(getSelectedMonthKey());
     renderAll();
     showToast(`切換至 ${SPACE_LABELS[state.activeSpace]}`);
+    if (state.syncUrl) syncWithGoogleSheet(true);
   }
 
   /* ================= TWO-WAY GOOGLE SHEET AUTO SYNC ENGINE ================= */
@@ -4054,6 +4057,54 @@ document.addEventListener('DOMContentLoaded', async () => {
     }
   }
 
+  /* ===== Local snapshot history (protection C) ===== */
+  const SNAPSHOT_MAX = 5;
+  async function saveSnapshot(label) {
+    try {
+      const snap = {
+        key: 'snapshot_' + Date.now(),
+        ts: Date.now(),
+        label: label || '手動',
+        transactions: JSON.parse(JSON.stringify(state.transactions)),
+        recurringRules: JSON.parse(JSON.stringify(state.recurringRules || []))
+      };
+      await idbPut('meta', snap);
+      const all = (await idbGetAll('meta')).filter(r => r && typeof r.key === 'string' && r.key.startsWith('snapshot_')).sort((a, b) => b.ts - a.ts);
+      for (const old of all.slice(SNAPSHOT_MAX)) await idbDelete('meta', old.key);
+    } catch (e) { /* snapshot failure must never block the operation */ }
+  }
+  async function listSnapshots() {
+    const all = (await idbGetAll('meta')).filter(r => r && typeof r.key === 'string' && r.key.startsWith('snapshot_')).sort((a, b) => b.ts - a.ts);
+    return all.map(r => ({ key: r.key, ts: r.ts, label: r.label, count: (r.transactions || []).filter(t => !t.deleted).length }));
+  }
+  async function restoreSnapshot(key) {
+    const snap = await idbGet('meta', key);
+    if (!snap) { showToast('找不到該快照'); return; }
+    await saveSnapshot('還原快照前');
+    const now = Date.now();
+    const snapMap = new Map((snap.transactions || []).map(t => [t.id, t]));
+    const restored = [];
+    const tombstoned = [];
+    for (const t of snap.transactions || []) {
+      const rec = { ...t, updatedAt: now };
+      await idbPut('transactions', rec);
+      restored.push(rec);
+    }
+    for (const t of state.transactions) {
+      if (!snapMap.has(t.id) && !t.deleted) {
+        const tomb = { ...t, deleted: true, updatedAt: now };
+        await idbPut('transactions', tomb);
+        tombstoned.push(tomb);
+      }
+    }
+    state.transactions = [...restored, ...tombstoned, ...state.transactions.filter(t => t.deleted && !snapMap.has(t.id))];
+    state.recurringRules = (snap.recurringRules || []).map(r => ({ ...r, updatedAt: now }));
+    await saveMetaToIDB();
+    await queueCloudChangesBulk([...restored, ...tombstoned]);
+    renderAll();
+    showToast('已還原快照，同步緊上雲');
+  }
+
   async function syncWithGoogleSheet(silent = true) {
     if (!state.syncUrl) return;
     if (isSyncInProgress) {
@@ -4071,7 +4122,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 
     try {
       // Lightweight main sync — never embed HD base64 in the primary batch
-      const pendingBatch = state.syncOutbox.filter(item => !item._holdUntil || item._holdUntil <= Date.now()).map(item => {
+      const pendingBatch = state.syncOutbox.filter(item => (!item._holdUntil || item._holdUntil <= Date.now()) && normalizeSpaceKey(item.space, 'family') === state.activeSpace).map(item => {
         const copy = { ...item };
         delete copy.hdImageBase64;
         delete copy._pendingHdDataUrl;
@@ -4108,10 +4159,18 @@ document.addEventListener('DOMContentLoaded', async () => {
       // Merge remote records into local IndexedDB by id & updatedAt
       const localMap = new Map(state.transactions.map(t => [t.id, t]));
       let changedLocal = false;
+      const remoteHasNewer = data.records.some(rem => {
+        if (!rem || !rem.id) return false;
+        if (normalizeSpaceKey(rem.space, 'family') !== state.activeSpace) return false;
+        const lt = localMap.get(String(rem.id));
+        return !lt || (Number(rem.updatedAt) || 0) > (Number(lt.updatedAt) || 0);
+      });
+      if (remoteHasNewer) await saveSnapshot('同步前');
 
       for (let i = 0; i < data.records.length; i++) {
         const rem = data.records[i];
         if (!rem || !rem.id) continue;
+        if (normalizeSpaceKey(rem.space, 'family') !== state.activeSpace) continue;
         const remId = String(rem.id);
         const remUpdated = Number(rem.updatedAt) || 0;
         const localTx = localMap.get(remId);
@@ -5607,6 +5666,18 @@ document.addEventListener('DOMContentLoaded', async () => {
     container.innerHTML = htmlOut;
   }
 
+  async function renderSnapshotList() {
+    const el = document.getElementById('snapshot-list');
+    if (!el) return;
+    const snaps = await listSnapshots().catch(() => []);
+    if (!snaps.length) { el.textContent = '未有快照。同步、匯入或還原之前會自動留一份（最多 5 份）。'; return; }
+    el.innerHTML = snaps.map(sn => {
+      const dt = new Date(sn.ts);
+      const when = `${dt.getMonth() + 1}月${dt.getDate()}日 ${String(dt.getHours()).padStart(2, '0')}:${String(dt.getMinutes()).padStart(2, '0')}`;
+      return `<div style="display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px solid var(--border-soft, rgba(120,110,90,0.15));"><span>${when} · ${escapeHTML(sn.label)} · ${sn.count} 筆</span><button type="button" class="tx-sort-btn" data-snapshot-restore="${escapeHTML(sn.key)}">還原</button></div>`;
+    }).join('');
+  }
+
   function renderSettings() {
     updateSpaceSwitcherAppearance();
     const spaceLabel = SPACE_LABELS[state.activeSpace] || '家庭';
@@ -5618,6 +5689,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     document.getElementById('backup-space-meta').textContent = `${spaceLabel} · ${spaceCount} 筆`;
     document.getElementById('clear-space-desc').textContent = `${spaceLabel} · ${spaceCount} 筆`;
 
+    renderSnapshotList();
     const syncInp = document.getElementById('input-sync-url');
     if (syncInp && document.activeElement !== syncInp) {
       syncInp.value = state.syncUrl || '';
@@ -5887,7 +5959,9 @@ document.addEventListener('DOMContentLoaded', async () => {
   function txDataSignature() {
     let mx = 0;
     for (const t of state.transactions) { if ((t.updatedAt || 0) > mx) mx = t.updatedAt || 0; }
-    return state.transactions.length + ':' + mx + ':' + state.merchants.length;
+    let mh = 0;
+    for (const m of state.merchants) { const str = (m.name || '') + '|' + (m.category || '') + '|' + (m.currency || ''); for (let i = 0; i < str.length; i++) mh = (mh * 31 + str.charCodeAt(i)) >>> 0; }
+    return state.transactions.length + ':' + mx + ':' + state.merchants.length + ':' + mh;
   }
   let _macCache = null, _macSig = '';
   let _subsCache = null, _subsSig = '';
@@ -6613,6 +6687,11 @@ document.addEventListener('DOMContentLoaded', async () => {
       const key = poolCell.dataset.pool;
       ui.poolFilter = (ui.poolFilter === key) ? 'ALL' : key;
       renderHome();
+      return;
+    }
+    const snapBtn = e.target.closest('[data-snapshot-restore]');
+    if (snapBtn) {
+      openConfirm('還原到呢個快照？', '會將全部帳目同週期規則還原到快照時間點，之後嘅改動會被覆蓋（還原前會再自動留一份快照）。', () => restoreSnapshot(snapBtn.dataset.snapshotRestore));
       return;
     }
     const typeBtn = e.target.closest('#btn-type-filter-cycle');
@@ -7856,8 +7935,9 @@ document.addEventListener('DOMContentLoaded', async () => {
       const n = countMerch();
       openConfirm(`更名商戶「${name}」→「${targetName}」？`, `會更新 ${n} 筆明細並同步上雲。`, async () => {
         const done = await bulkUpdateTxs(tx => inSpace(tx) && (tx.merchant || '').trim().toLowerCase() === name.toLowerCase(), tx => { tx.merchant = targetName; });
+        const oldMerch = state.merchants.find(m => m.name.toLowerCase() === name.toLowerCase());
         state.merchants = state.merchants.filter(m => m.name.toLowerCase() !== name.toLowerCase());
-        if (!state.merchants.some(m => m.name.toLowerCase() === targetName.toLowerCase())) state.merchants.unshift({ name: targetName, category: '', currency: state.defaultCurrency || 'GBP' });
+        if (!state.merchants.some(m => m.name.toLowerCase() === targetName.toLowerCase())) state.merchants.unshift({ name: targetName, category: oldMerch?.category || '', currency: oldMerch?.currency || state.defaultCurrency || 'GBP' });
         await saveMetaToIDB();
         renderManagePage(); renderAll(); showToast(`已更新 ${done} 筆明細`);
       });
@@ -7919,6 +7999,7 @@ document.addEventListener('DOMContentLoaded', async () => {
       `清空【${spLabel}】空間全部帳目？`,
       `此操作僅移除【${spLabel}】空間的收支記錄與附圖，不會影響其他空間。`,
       async () => {
+        await saveSnapshot('清空空間前');
         const toRemove = getSpaceTransactions(targetSp);
         const clearTombstones = [];
         for (const tx of toRemove) {
@@ -8428,6 +8509,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   });
 
   async function doSpaceRestore(parsed, targetSp, spLabel) {
+      await saveSnapshot('還原覆蓋前');
       try {
         // Restore familyFund config only if local does not already have configured familyFund
         if (parsed.familyFund && typeof parsed.familyFund === 'object') {
@@ -8541,6 +8623,7 @@ document.addEventListener('DOMContentLoaded', async () => {
           showToast('同步包格式不符');
           return;
         }
+        await saveSnapshot('增量合併前');
         const fallbackSpace = normalizeSpaceKey(parsed.space, state.activeSpace);
         if (parsed.familyFund && typeof parsed.familyFund === 'object') {
           const localFund = loadFamilyFundFromLocalStorage() || state.familyFund;
@@ -8564,6 +8647,12 @@ document.addEventListener('DOMContentLoaded', async () => {
           });
         }
 
+        if (Array.isArray(parsed.merchants)) {
+          const existingMerch = new Set(state.merchants.map(m => m.name.toLowerCase()));
+          parsed.merchants.forEach(m => {
+            if (m && m.name && !existingMerch.has(m.name.toLowerCase())) state.merchants.push(m);
+          });
+        }
         if (Array.isArray(parsed.recurringRules)) {
           const ruleMap = new Map((state.recurringRules || []).map(r => [r.id, r]));
           parsed.recurringRules.forEach(r => {
