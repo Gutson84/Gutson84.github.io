@@ -1,5 +1,5 @@
 // Gutsmoney service worker — bump CACHE version on every app update so users get the update banner.
-const CACHE = 'gutsmoney-v1.8.29-preview';
+const CACHE = 'gutsmoney-v1.8.30-preview';
 const ASSETS = ['./', './index.html', './manifest.json', '../icon-192.png', '../apple-touch-icon.png', '../icon-512.png'];
 
 self.addEventListener('install', (e) => {
