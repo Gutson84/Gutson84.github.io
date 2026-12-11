@@ -2185,7 +2185,25 @@
       from { transform: translateY(100%); }
       to { transform: translateY(0); }
     }
-  </style>
+  
+    /* ==== v1.8.6 final overrides (cascade-safe) ==== */
+    .sheet-panel { background: rgba(244,239,230,0.94); box-shadow: 0 -12px 36px rgba(37,34,30,0.16); }
+    .tx-item { padding: 15px 18px; background: linear-gradient(180deg, rgba(255,255,255,0.28), rgba(255,255,255,0) 45%), rgba(250,247,242,0.45); border: 1px solid rgba(154,126,83,0.20); border-bottom: 1px solid rgba(154,126,83,0.20); border-radius: 18px; box-shadow: 0 10px 24px rgba(58,42,22,0.08), inset 0 1px 0 rgba(255,255,255,0.55); }
+    .tx-item:last-child { border-bottom: 1px solid rgba(154,126,83,0.20); }
+    .chip { background: rgba(250,247,242,0.55); border: 1px solid rgba(255,255,255,0.5); }
+    .chip.selected { background: var(--accent-soft); box-shadow: none; color: var(--accent-deep); }
+    .amount-stage { padding: 10px 12px; gap: 10px; }
+    .picker-onerow .picker-search-inline { width: 86px; }
+    .ff-inner { background: transparent; border: none; box-shadow: none; padding: 4px 0 0; }
+    .ff-pool-card { box-shadow: 0 10px 24px rgba(58,42,22,0.12), inset 0 1px 0 rgba(255,255,255,0.65); }
+    .sync-circle { justify-content: center; }
+    .sync-circle-icon { display: block; margin: 0 auto; }
+    body.manage-open .bottom-dock { display: none; }
+    #view-data { padding-top: 0; }
+    #view-data .section-head { margin-top: 0; margin-bottom: 10px; }
+    .soft-card { background: rgba(250,247,242,0.72); }
+    .top-bar .space-switcher-btn .space-dot { display: none; }
+</style>
 </head>
 <body>
 
@@ -2809,10 +2827,10 @@
       </div>
     </details>
 
-    <!-- 逐月結轉歷史表（2027-01 起） -->
+    <!-- 逐月結轉歷史表（2026-01 起） -->
     <div class="ff-detail-section" style="margin-bottom:4px;">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
-        <span class="title-md" style="font-size:0.9375rem;">逐月結轉歷史表（2027-01 起）</span>
+        <span class="title-md" style="font-size:0.9375rem;">逐月結轉歷史表（2026-01 起）</span>
         <span class="label-xs">可用 = 結轉 + 分配</span>
       </div>
       <div style="overflow-x:auto;">
@@ -2843,7 +2861,7 @@
 
 <script>
 document.addEventListener('DOMContentLoaded', async () => {
-  const APP_VERSION = 'Gutsmoney v1.8.5';
+  const APP_VERSION = 'Gutsmoney v1.8.6';
   const DEFAULT_SYNC_URL = ''; // sync URL is per-device (Settings > 雲端同步); never hardcode it in a hosted file
 
   /* ================= LOCAL TIMEZONE HELPERS (Avoid UTC day shift) ================= */
@@ -3286,9 +3304,9 @@ document.addEventListener('DOMContentLoaded', async () => {
     };
   }
 
-  /* ================= FAMILY FUND ENGINE (2027-01+) ================= */
+  /* ================= FAMILY FUND ENGINE (2026-01+) ================= */
   const FAMILY_FUND_STORAGE_KEY = 'gutsmoney_family_fund_v1';
-  const FAMILY_FUND_START_YM = '2027-01';
+  const FAMILY_FUND_START_YM = '2026-01';
 
   function getDefaultFamilyFundConfig() {
     return {
@@ -4729,16 +4747,20 @@ document.addEventListener('DOMContentLoaded', async () => {
     }
   }
 
+  function fmtNumSmart(absNum) {
+    const isInt = Math.abs(absNum - Math.round(absNum)) < 0.004;
+    return absNum.toLocaleString('en-GB', { minimumFractionDigits: isInt ? 0 : 2, maximumFractionDigits: 2 });
+  }
   function fmtSignedGBP(val) {
     const num = Math.round((Number(val) || 0) * 100) / 100;
     const sign = num > 0.004 ? '+' : (num < -0.004 ? '-' : '');
-    return `${sign}£${Math.abs(num).toLocaleString('en-GB', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+    return `${sign}£${fmtNumSmart(Math.abs(num))}`;
   }
 
   function fmtPlainGBP(val) {
     const num = Math.round((Number(val) || 0) * 100) / 100;
     const sign = num < -0.004 ? '-' : '';
-    return `${sign}£${Math.abs(num).toLocaleString('en-GB', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+    return `${sign}£${fmtNumSmart(Math.abs(num))}`;
   }
 
   function renderFamilyFundCard(visible) {
@@ -4939,17 +4961,17 @@ document.addEventListener('DOMContentLoaded', async () => {
     const negArrowHtml = heroValueGBP < 0
       ? `<span style="display:inline-flex;align-items:center;margin-right:3px;"><svg class="svg-icon" style="width:24px;height:24px;stroke-width:2.4;" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><polyline points="19 12 12 19 5 12"/></svg></span>`
       : '';
-    heroEl.innerHTML = `${negArrowHtml}£${Math.abs(heroValueGBP).toLocaleString('en-GB', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+    heroEl.innerHTML = `${negArrowHtml}£${fmtNumSmart(Math.abs(heroValueGBP))}`;
     heroEl.style.color = heroValueGBP < 0 ? 'var(--expense-tone)' : 'var(--text-primary)';
 
-    // 副行：家庭 = 全家本月淨額（全 spaces）；個人 = 累計結餘
+    // 副行：家庭 = 本月收支淨額（全 spaces）；個人 = 累計結餘
     const netSublineEl = document.getElementById('hero-net-subline');
     if (netSublineEl) {
       if (isFamily) {
         const allNet = (sharedSum.inGBP - sharedSum.outGBP) + (gutsonSum.inGBP - gutsonSum.outGBP) + (sandySum.inGBP - sandySum.outGBP);
         const s = allNet > 0.004 ? '+' : (allNet < -0.004 ? '-' : '');
         const c = allNet > 0.004 ? 'var(--income-tone)' : (allNet < -0.004 ? 'var(--expense-tone)' : 'var(--text-muted)');
-        netSublineEl.innerHTML = `全家本月淨額 <strong style="color:${c};font-weight:700;">${s}£${Math.abs(allNet).toLocaleString('en-GB', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</strong>`;
+        netSublineEl.innerHTML = `本月收支淨額 <strong style="color:${c};font-weight:700;">${s}£${fmtNumSmart(Math.abs(allNet))}</strong>`;
       } else {
         let cum = 0;
         getSpaceTransactions(state.activeSpace).forEach(tx => {
@@ -4959,7 +4981,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         });
         const s = cum < -0.004 ? '-' : '';
         const c = cum < -0.004 ? 'var(--expense-tone)' : 'var(--text-secondary)';
-        netSublineEl.innerHTML = `累計結餘 <strong style="color:${c};font-weight:700;">${s}£${Math.abs(cum).toLocaleString('en-GB', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</strong>`;
+        netSublineEl.innerHTML = `累計結餘 <strong style="color:${c};font-weight:700;">${s}£${fmtNumSmart(Math.abs(cum))}</strong>`;
       }
     }
 
@@ -5115,7 +5137,7 @@ document.addEventListener('DOMContentLoaded', async () => {
             </div>
             <div class="tx-right">
               <div class="tx-amount ${isInc ? 'income' : ''}" style="${isInc ? '' : 'color:var(--text-primary);'}">
-                <span>${isInc ? '+' : '-'}£${row.totalGBP.toLocaleString('en-GB', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
+                <span>${isInc ? '+' : '-'}£${fmtNumSmart(row.totalGBP)}</span>
               </div>
             </div>
           </div>
@@ -5370,8 +5392,10 @@ document.addEventListener('DOMContentLoaded', async () => {
     const both = `${merch} ${sub}`;
     if (/council\s*tax/i.test(both)) return 'ctax';
     if (/\bbt\b|broadband/i.test(both)) return 'bt';
-    if (/electric|電費/i.test(both)) return 'elec';
-    if (/\bgas\b|煤氣/i.test(both)) return 'gas';
+    if (/electric|電費|電力|octopus/i.test(both) && !/煤/.test(sub)) return 'elec';
+    if (/\bgas\b|煤氣|煤費/i.test(both)) return 'gas';
+    if (/電/.test(sub)) return 'elec';
+    if (/煤/.test(sub)) return 'gas';
     if (/water|水費/i.test(both)) return 'water';
     const catObj = getCategoryObj(tx.category);
     if (tx.category === 'car' || (catObj && catObj.name === '汽車')) return 'car';
@@ -5628,7 +5652,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 
     const headerIncEl = document.getElementById('stats-header-income');
     if (headerIncEl) {
-      headerIncEl.textContent = `總收入 £${incSum.toLocaleString('en-GB', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+      headerIncEl.textContent = `總收入 £${fmtNumSmart(incSum)}`;
       headerIncEl.style.color = 'var(--text-primary)';
     }
 
@@ -7702,12 +7726,16 @@ document.addEventListener('DOMContentLoaded', async () => {
   document.getElementById('btn-open-manage-page').addEventListener('click', () => {
     document.querySelectorAll('.view-section').forEach(v => v.classList.remove('active'));
     document.getElementById('view-manage').classList.add('active');
-    renderManagePage();
+    document.body.classList.add('manage-open');
+    try { renderManagePage(); } catch (err) {
+      document.getElementById('manage-content').innerHTML = '<section class="soft-card"><div class="label-sm" style="text-align:center;padding:12px 0;">管理頁載入出錯，請返回設定再試</div></section>';
+    }
     window.scrollTo(0, 0);
   });
   document.getElementById('btn-back-to-settings-2').addEventListener('click', () => {
     document.querySelectorAll('.view-section').forEach(v => v.classList.remove('active'));
     document.getElementById('view-data').classList.add('active');
+    document.body.classList.remove('manage-open');
     renderSettings();
   });
 
