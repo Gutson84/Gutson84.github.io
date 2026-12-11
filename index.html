@@ -2417,7 +2417,7 @@
 
 <script>
 document.addEventListener('DOMContentLoaded', async () => {
-  const APP_VERSION = 'Gutsmoney v1.8.40';
+  const APP_VERSION = 'Gutsmoney v1.8.41';
   const DEFAULT_SYNC_URL = ''; // sync URL is per-device (Settings > 雲端同步); never hardcode it in a hosted file
 
   /* ================= LOCAL TIMEZONE HELPERS (Avoid UTC day shift) ================= */
@@ -5700,6 +5700,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     lastFocusedEl = document.activeElement;
     ui.catManageMode = false;
     ui.merchantManageMode = false;
+    ui._catTouched = !!tx;
     hideCatEditor();
     hideMerchantEditor();
 
@@ -5964,6 +5965,9 @@ document.addEventListener('DOMContentLoaded', async () => {
     }
     merchList.sort((a, b) => ((draft.subCategory && b.sub === draft.subCategory) - (draft.subCategory && a.sub === draft.subCategory)) || (b.n - a.n));
     merchList = merchList.slice(0, 12);
+    if (draft.merchant && !merchList.some(m => m.name.toLowerCase() === draft.merchant.toLowerCase())) {
+      merchList.unshift({ name: draft.merchant, cat: draft.category, sub: draft.subCategory || '', n: 0 });
+    }
     const merchChipsHtml = merchList.map(m => {
       const isSel = draft.merchant && draft.merchant.toLowerCase() === m.name.toLowerCase();
       return `
@@ -6651,8 +6655,8 @@ document.addEventListener('DOMContentLoaded', async () => {
     const merch = autoClass.get(v.toLowerCase());
     if (merch) {
       draft.merchant = merch.name;
-      if (merch.cat) draft.category = merch.cat;
-      draft.subCategory = merch.sub || draft.subCategory;
+      if (merch.cat && !ui._catTouched) draft.category = merch.cat;
+      if (merch.sub && merch.cat === draft.category) draft.subCategory = merch.sub;
       syncSheetUI();
       const catName = getCategoryObj(draft.category).name;
       hint.innerHTML = `<span>已匹配商戶「${escapeHTML(merch.name)}」· ${escapeHTML(catName)}${draft.subCategory ? ' > ' + escapeHTML(draft.subCategory) : ''}</span><button type="button" data-remark-action="unmatch">取消匹配</button>`;
@@ -7125,7 +7129,8 @@ document.addEventListener('DOMContentLoaded', async () => {
     if (sortedCats[0]) draft.category = sortedCats[0].id;
     hideCatEditor();
     hideMerchantEditor();
-    syncSheetUI();
+    ui._catTouched = false;
+      syncSheetUI();
   });
 
   // Currency Bar
@@ -7199,6 +7204,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     if (!btn) return;
     draft.category = btn.dataset.catId;
     draft.subCategory = '';
+    ui._catTouched = true;
     syncSheetUI();
   });
 
@@ -7297,17 +7303,19 @@ document.addEventListener('DOMContentLoaded', async () => {
       draft.merchant = pickedName;
       const found = state.merchants.find(m => m.name.toLowerCase() === pickedName.toLowerCase());
       if (found) {
-        const catObj = state.categories.find(c => c.id === found.category);
-        if (catObj) {
-          draft.type = catObj.type;
-          draft.category = found.category;
+        if (!ui._catTouched) {
+          const catObj = state.categories.find(c => c.id === found.category);
+          if (catObj) {
+            draft.type = catObj.type;
+            draft.category = found.category;
+          }
         }
         if (found.currency && state.currencies[found.currency]) {
           draft.currency = found.currency;
         }
       }
       const ac = merchantAutoClass().get(pickedName.toLowerCase());
-      if (ac && ac.sub && (!draft.subCategory || ac.cat === draft.category)) draft.subCategory = ac.sub;
+      if (ac && ac.sub && ac.cat === draft.category && !draft.subCategory) draft.subCategory = ac.sub;
     }
     syncSheetUI();
   });
