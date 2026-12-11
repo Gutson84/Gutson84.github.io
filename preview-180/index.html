@@ -2325,6 +2325,9 @@
     .nav-tab .svg-icon, .nav-tab .dock-solid { width: 26px; height: 26px; }
     .nav-tab span { font-size: 11px; }
     .nav-tab { gap: 3px; padding: 7px 4px 6px; }
+
+    .scope-segment { grid-template-columns: repeat(5, 1fr); }
+    .scope-segment button { font-size: 0.78rem; padding: 0 2px; white-space: nowrap; }
 </style>
 </head>
 <body>
@@ -2465,11 +2468,13 @@
 
     <div class="settings-group-title">顯示帳本</div>
     <section class="soft-card settings-group-card">
-      <div class="member-segment" id="settings-member-segment">
-        <button type="button" data-space-switch="family">家庭</button>
-        <button type="button" data-space-switch="gutson">Gutson</button>
-        <button type="button" data-space-switch="sandy">Sandy</button>
-        <button type="button" data-space-switch="property">物業</button>
+      <div class="label-sm" style="margin:2px 2px 8px;">家庭檢視合併範圍（入數空間用頂部掣切換）</div>
+      <div class="member-segment scope-segment" id="settings-scope-segment">
+        <button type="button" data-view-scope="all">全部</button>
+        <button type="button" data-view-scope="gutson">＋Gutson</button>
+        <button type="button" data-view-scope="sandy">＋Sandy</button>
+        <button type="button" data-view-scope="property">＋物業</button>
+        <button type="button" data-view-scope="family">淨家庭</button>
       </div>
       <select id="select-local-role" class="hidden" aria-hidden="true">
         <option value="gutson">Gutson</option>
@@ -2980,7 +2985,7 @@
 
 <script>
 document.addEventListener('DOMContentLoaded', async () => {
-  const APP_VERSION = 'Gutsmoney v1.8.18';
+  const APP_VERSION = 'Gutsmoney v1.8.19';
   const DEFAULT_SYNC_URL = ''; // sync URL is per-device (Settings > 雲端同步); never hardcode it in a hosted file
 
   /* ================= LOCAL TIMEZONE HELPERS (Avoid UTC day shift) ================= */
@@ -4450,8 +4455,19 @@ document.addEventListener('DOMContentLoaded', async () => {
   let isMaterializing = false;
 
   /** Unified reader: family view merges family+gutson+sandy by id (no double count). */
+  function viewScopeSpaces() {
+    if (state.activeSpace !== 'family') return [state.activeSpace];
+    const scope = localStorage.getItem('gutsmoney_view_scope') || 'all';
+    if (scope === 'family') return ['family'];
+    if (scope === 'gutson' || scope === 'sandy' || scope === 'property') return ['family', scope];
+    return ['family', 'gutson', 'sandy'];
+  }
   function getVisibleTxs(spaceKey = state.activeSpace) {
-    // 嚴格分開：每個 space 只睇自己嘅紀錄（家庭明細只看家庭）
+    // 家庭檢視按範圍合併（家庭＋其中一個空間／全部／淨家庭）；其他空間只睇自己
+    if (spaceKey === 'family') {
+      const spaces = viewScopeSpaces();
+      return state.transactions.filter(tx => spaces.includes(normalizeSpaceKey(tx.space, 'gutson')));
+    }
     return state.transactions.filter(tx => normalizeSpaceKey(tx.space, 'gutson') === spaceKey);
   }
 
@@ -5718,7 +5734,7 @@ document.addEventListener('DOMContentLoaded', async () => {
       if (!isFamily) return txGetter(state.activeSpace);
       const seen = new Set();
       const merged = [];
-      ['family', 'gutson', 'sandy'].forEach(sp => {
+      viewScopeSpaces().forEach(sp => {
         txGetter(sp).forEach(t => {
           if (!seen.has(t.id)) {
             seen.add(t.id);
@@ -5738,7 +5754,7 @@ document.addEventListener('DOMContentLoaded', async () => {
       const ym = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
       let inc = 0, exp = 0;
       const seen = new Set();
-      const targetSpaces = [state.activeSpace];
+      const targetSpaces = viewScopeSpaces();
       targetSpaces.forEach(sp => {
         getSpaceTransactions(sp).filter(t => (t.date || '').startsWith(ym)).forEach(t => {
           if (seen.has(t.id) || t.type === 'transfer' || t.excludedFromTotals) return;
@@ -6193,8 +6209,8 @@ document.addEventListener('DOMContentLoaded', async () => {
       }
     }
 
-    document.querySelectorAll('#settings-member-segment [data-space-switch]').forEach(b => {
-      b.classList.toggle('is-active', b.dataset.spaceSwitch === state.activeSpace);
+    document.querySelectorAll('#settings-scope-segment [data-view-scope]').forEach(b => {
+      b.classList.toggle('is-active', b.dataset.viewScope === (localStorage.getItem('gutsmoney_view_scope') || 'all'));
     });
     const fundSumEl = document.getElementById('settings-fund-summary');
     if (fundSumEl) {
@@ -8139,10 +8155,12 @@ document.addEventListener('DOMContentLoaded', async () => {
     }
   });
 
-  document.querySelectorAll('#settings-member-segment [data-space-switch]').forEach(b => {
+  document.querySelectorAll('#settings-scope-segment [data-view-scope]').forEach(b => {
     b.addEventListener('click', () => {
-      const sp = b.dataset.spaceSwitch;
-      if (SPACES.includes(sp)) { state.activeSpace = sp; ui.selectedFilter = 'ALL'; renderAll(); showToast(`已切換至【${SPACE_LABELS[sp]}】`); }
+      localStorage.setItem('gutsmoney_view_scope', b.dataset.viewScope);
+      ui.selectedFilter = 'ALL';
+      renderAll();
+      showToast('已更新家庭檢視範圍');
     });
   });
   document.getElementById('btn-open-fund-settings').addEventListener('click', () => openFamilyFundSheet());
