@@ -2203,6 +2203,23 @@
     #view-data .section-head { margin-top: 0; margin-bottom: 10px; }
     .soft-card { background: rgba(250,247,242,0.72); }
     .top-bar .space-switcher-btn .space-dot { display: none; }
+
+    /* ==== v1.8.7 entry panel ==== */
+    .type-segment-mini { width: 124px; flex-shrink: 0; height: 38px; }
+    .type-segment-mini .type-seg-btn { font-size: 0.8125rem; }
+    .subbar { background: rgba(250,247,242,0.5); border: 1px dashed rgba(154,126,83,0.4); border-radius: 14px; padding: 8px 10px; margin-bottom: 8px; }
+    .sub-empty-row { margin-bottom: 8px; }
+    .inline-pill-input { flex-shrink: 0; width: 118px; height: 36px; border-radius: 999px; border: 1px solid rgba(154,126,83,0.35); background: #FFFDF9; padding: 0 12px; font-size: 0.8125rem; color: var(--text-primary); outline: none; }
+    .remark-row { display: flex; gap: 6px; align-items: center; margin-bottom: 8px; }
+    .remark-input { flex: 1; min-width: 0; height: 42px; }
+    .icon-chip { width: 38px; height: 38px; border-radius: 12px; border: 1px solid rgba(154,126,83,0.3); background: rgba(250,247,242,0.7); font-size: 1rem; flex-shrink: 0; display: inline-flex; align-items: center; justify-content: center; color: var(--text-secondary); cursor: pointer; }
+    .icon-chip svg { width: 18px; height: 18px; stroke: currentColor; stroke-width: 2; fill: none; stroke-linecap: round; }
+    .icon-chip.is-active { background: var(--accent-soft); border-color: var(--accent); color: var(--accent-deep); }
+    .remark-hint { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; font-size: 0.78125rem; color: var(--accent-deep); margin: -2px 2px 8px; }
+    .remark-hint button { height: 26px; padding: 0 10px; border-radius: 8px; border: 1px solid var(--accent); background: transparent; color: var(--accent-deep); font-weight: 700; font-size: 0.75rem; cursor: pointer; }
+    .extras-row { display: flex; gap: 7px; align-items: center; margin-bottom: 8px; }
+    .undo-toast { position: fixed; left: 16px; right: 16px; bottom: calc(96px + env(safe-area-inset-bottom)); background: #25221E; color: #FFFDF9; border-radius: 14px; padding: 12px 14px; display: flex; justify-content: space-between; align-items: center; font-size: 0.875rem; z-index: 200; box-shadow: 0 12px 28px rgba(58,42,22,0.25); }
+    .undo-toast button { background: none; border: none; color: #E8C97A; font-weight: 800; font-size: 0.875rem; cursor: pointer; }
 </style>
 </head>
 <body>
@@ -2538,6 +2555,7 @@
 
 <!-- ADD / EDIT TRANSACTION BOTTOM SHEET -->
 <div id="add-sheet" class="sheet-backdrop" role="dialog" aria-modal="true" aria-labelledby="sheet-mode-title">
+  <div class="undo-toast hidden" id="undo-toast"><span id="undo-toast-text">已儲存</span><button type="button" id="btn-undo-save">復原</button></div>
   <div class="sheet-panel" id="add-sheet-panel">
     <div class="sheet-handle"></div>
 
@@ -2546,30 +2564,25 @@
       <button type="button" class="delete-pill-btn hidden" id="btn-sheet-delete">刪除明細</button>
     </div>
 
-    <!-- 支出 / 收入 切換熱區 -->
-    <div class="type-segment" id="type-segment" data-type="expense">
-      <div class="type-slider"></div>
-      <button type="button" class="type-seg-btn" data-val="expense">支出</button>
-      <button type="button" class="type-seg-btn" data-val="income">收入</button>
-    </div>
-
-    <!-- 貨幣選擇列 -->
+    <!-- 金額列：收支切換 + 貨幣 + 金額 -->
     <div class="amount-stage">
+      <div class="type-segment type-segment-mini" id="type-segment" data-type="expense">
+        <div class="type-slider"></div>
+        <button type="button" class="type-seg-btn" data-val="expense">支出</button>
+        <button type="button" class="type-seg-btn" data-val="income">收入</button>
+      </div>
       <button type="button" class="currency-pill" id="btn-currency-cycle" title="撳切換幣別">GBP £</button>
       <div class="amount-display-wrap">
         <div class="amount-display" id="amount-display-box"><span id="currency-sym">£</span><span id="calc-display">0</span></div>
         <div class="amount-preview-hint hidden" id="calc-preview-hint">= £0.00</div>
       </div>
-      <input type="date" id="tx-date" class="filter-trigger" style="font-weight:600;padding:6px 10px;" />
     </div>
     <div class="currency-bar hidden" id="currency-bar"></div>
 
     <!-- 1. 類別選擇列 -->
     <div class="picker-section">
-      <div class="picker-onerow">
-        <input type="search" id="input-cat-search" class="input-clean picker-search picker-search-inline" placeholder="搜類別" autocomplete="off" />
-        <div class="chip-scroll" id="category-chips"></div>
-      </div>
+      <input type="search" id="input-cat-search" class="hidden" autocomplete="off" />
+      <div class="chip-scroll" id="category-chips"></div>
       <button type="button" class="tag-manage-btn hidden" id="btn-toggle-cat-manage">管理</button>
       <div class="inline-tag-editor" id="inline-cat-editor">
         <input type="text" id="input-cat-name" class="input-clean" placeholder="輸入類別名稱..." maxlength="18" />
@@ -2577,22 +2590,18 @@
       </div>
     </div>
 
-    <!-- 1.5 子類別選擇列（v1.8.1 摺疊抽屜） -->
-    <div class="picker-section hidden" id="drawer-subcat">
-      <div class="picker-header">
-        <span class="picker-title">子類別</span>
-        <span class="label-xs" id="subcat-current-label"></span>
-      </div>
-      <input type="search" id="input-subcat-search" class="input-clean picker-search" placeholder="打字搵或新增子類別..." autocomplete="off" />
+    <!-- 子類別 bar：有子類別先出現 -->
+    <div class="picker-section subbar hidden" id="drawer-subcat">
       <div class="chip-scroll" id="subcat-chips"></div>
+      <span class="label-xs hidden" id="subcat-current-label"></span>
+    </div>
+    <div class="sub-empty-row hidden" id="sub-empty-row">
+      <button type="button" class="chip" id="btn-sub-empty-add">+ 新增子類別</button>
     </div>
 
     <!-- 2. 商戶選擇列 -->
     <div class="picker-section">
-      <div class="picker-onerow">
-        <input type="search" id="input-merchant-search" class="input-clean picker-search picker-search-inline" placeholder="搜商戶" autocomplete="off" />
-        <div class="chip-scroll" id="merchant-chips"></div>
-      </div>
+      <div class="chip-scroll" id="merchant-chips"></div>
       <button type="button" class="tag-clean-btn hidden" id="btn-clean-non-merchants">清理非商戶</button>
       <button type="button" class="tag-manage-btn hidden" id="btn-toggle-merchant-manage">管理</button>
       <div class="inline-tag-editor" id="inline-merchant-editor">
@@ -2601,16 +2610,20 @@
       </div>
     </div>
 
-    <!-- 輔助附註列 -->
-    <div style="display:flex;gap:7px;flex-wrap:wrap;margin-bottom:8px;">
-      <button type="button" class="chip" data-drawer="drawer-subcat">+ 子類別</button>
-      <button type="button" class="chip" data-drawer="drawer-note">+ 備註</button>
-      <button type="button" class="chip" id="btn-recurring-toggle" data-drawer="drawer-recurring">↻ 重複</button>
-      <button type="button" class="chip hidden" id="btn-car-extra" data-drawer="drawer-car">+ 汽車</button>
-      <button type="button" class="chip" id="btn-receipt-toggle" data-drawer="drawer-receipt">
+    <!-- 備註列：自動匹配子類別/商戶 -->
+    <div class="remark-row">
+      <input type="text" id="input-note" class="input-clean remark-input" placeholder="輸入備註..（自動匹配子類別/商戶）" autocomplete="off" />
+      <button type="button" class="icon-chip" id="btn-receipt-toggle" data-drawer="drawer-receipt" title="附圖">
         <svg viewBox="0 0 24 24"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
-        <span id="receipt-btn-label">附圖</span>
+        <span id="receipt-btn-label" class="hidden">附圖</span>
       </button>
+      <button type="button" class="icon-chip" id="btn-recurring-toggle" data-drawer="drawer-recurring" title="重複">↻</button>
+      <button type="button" class="icon-chip" data-drawer="drawer-note" title="帳戶">💳</button>
+    </div>
+    <div class="remark-hint hidden" id="remark-hint"></div>
+    <div class="extras-row">
+      <input type="date" id="tx-date" class="filter-trigger" style="font-weight:600;padding:6px 10px;" />
+      <button type="button" class="chip hidden" id="btn-car-extra" data-drawer="drawer-car">+ 汽車</button>
     </div>
 
     <div id="drawer-recurring" class="progressive-box hidden">
@@ -2624,10 +2637,7 @@
     </div>
 
     <div id="drawer-note" class="progressive-box hidden">
-      <div class="grid-2">
-        <input type="text" id="input-note" class="input-clean" placeholder="簡短備註..." />
-        <input type="text" id="input-account" class="input-clean" placeholder="帳戶 (如 Monzo / Cash)" />
-      </div>
+      <input type="text" id="input-account" class="input-clean" placeholder="帳戶 (如 Monzo / Cash)" />
     </div>
 
     <div id="drawer-car" class="progressive-box hidden">
@@ -2861,7 +2871,7 @@
 
 <script>
 document.addEventListener('DOMContentLoaded', async () => {
-  const APP_VERSION = 'Gutsmoney v1.8.6';
+  const APP_VERSION = 'Gutsmoney v1.8.7';
   const DEFAULT_SYNC_URL = ''; // sync URL is per-device (Settings > 雲端同步); never hardcode it in a hosted file
 
   /* ================= LOCAL TIMEZONE HELPERS (Avoid UTC day shift) ================= */
@@ -5460,7 +5470,7 @@ document.addEventListener('DOMContentLoaded', async () => {
       const cur = valFor(curYear, m), prev = valFor(prevYear, m);
       const d = cur - prev;
       const sgn = d > 0.004 ? '+' : (d < -0.004 ? '-' : '');
-      detailHtml = `<div class="trend-tooltip" style="margin-top:8px;"><span style="font-weight:700;color:var(--text-primary);">${m}月</span><span>${curYear} £${cur.toFixed(2)} · ${prevYear} £${prev.toFixed(2)}${prev > 0.004 ? ` · 同比 ${sgn}£${Math.abs(d).toFixed(2)}` : ''}</span></div>`;
+      detailHtml = `<div class="trend-tooltip" style="margin-top:8px;"><span style="font-weight:700;color:var(--text-primary);">${m}月</span><span>${curYear} £${fmtNumSmart(cur)} · ${prevYear} £${fmtNumSmart(prev)}${prev > 0.004 ? ` · 同比 ${sgn}£${fmtNumSmart(Math.abs(d))}` : ''}</span></div>`;
     }
     const modeBtn = (k, label) => `<button type="button" data-util-mode="${k}" style="border:none;cursor:pointer;padding:6px 14px;border-radius:999px;font-size:0.8125rem;font-weight:700;background:${mode === k ? 'var(--accent)' : 'transparent'};color:${mode === k ? '#FFFDF9' : 'var(--text-secondary)'};">${label}</button>`;
     return `
@@ -5543,9 +5553,9 @@ document.addEventListener('DOMContentLoaded', async () => {
           ${buildTrendBarsSvg(trendMonths, selIdx, formatTrendAmount)}
           <div class="trend-tooltip" id="trend-point-tooltip">
             <span style="font-weight:800;color:var(--text-primary);">${escapeHTML(selMonthObj.ym)}</span>
-            <span style="color:var(--income-tone);font-weight:700;">入 £${selMonthObj.inc.toFixed(2)}</span>
-            <span style="color:var(--expense-tone);font-weight:700;">出 £${selMonthObj.exp.toFixed(2)}</span>
-            <span style="color:${netColor};font-weight:800;">淨 ${netSign}£${Math.abs(selMonthObj.net).toFixed(2)}</span>
+            <span style="color:var(--income-tone);font-weight:700;">入 £${fmtNumSmart(selMonthObj.inc)}</span>
+            <span style="color:var(--expense-tone);font-weight:700;">出 £${fmtNumSmart(selMonthObj.exp)}</span>
+            <span style="color:${netColor};font-weight:800;">淨 ${netSign}£${fmtNumSmart(Math.abs(selMonthObj.net))}</span>
           </div>
         </div>
       </section>
@@ -6198,6 +6208,41 @@ document.addEventListener('DOMContentLoaded', async () => {
     if (lastFocusedEl) lastFocusedEl.focus();
   }
 
+  /* v1.8.7 merchant auto-classification from history */
+  function merchantAutoClass() {
+    const map = new Map();
+    state.transactions.forEach(t => {
+      if (t.deleted) return;
+      const name = (t.merchant || '').trim();
+      if (!name) return;
+      const key = name.toLowerCase();
+      if (!map.has(key)) map.set(key, { name, catCounts: {}, subCounts: {}, n: 0 });
+      const e = map.get(key);
+      e.n++;
+      e.catCounts[t.category] = (e.catCounts[t.category] || 0) + 1;
+      const sub = (t.subCategory || '').trim();
+      if (sub) e.subCounts[sub] = (e.subCounts[sub] || 0) + 1;
+    });
+    const top = (obj) => Object.entries(obj).sort((a, b) => b[1] - a[1])[0]?.[0] || '';
+    const out = new Map();
+    map.forEach((e, key) => out.set(key, { name: e.name, cat: top(e.catCounts), sub: top(e.subCounts), n: e.n }));
+    state.merchants.forEach(m => {
+      const key = m.name.toLowerCase();
+      if (!out.has(key)) out.set(key, { name: m.name, cat: m.category || '', sub: '', n: 0 });
+      else if (!out.get(key).cat && m.category) out.get(key).cat = m.category;
+    });
+    return out;
+  }
+  function subsForCategory(catId) {
+    const freq = new Map();
+    state.transactions.forEach(t => {
+      if (t.deleted || t.category !== catId) return;
+      const sub = (t.subCategory || '').trim();
+      if (sub) freq.set(sub, (freq.get(sub) || 0) + 1);
+    });
+    return [...freq.entries()].sort((a, b) => b[1] - a[1]).map(e => e[0]);
+  }
+
   function syncSheetUI() {
     const typeSeg = document.getElementById('type-segment');
     typeSeg.setAttribute('data-type', draft.type);
@@ -6259,54 +6304,52 @@ document.addEventListener('DOMContentLoaded', async () => {
     document.getElementById('category-chips').innerHTML =
       catChipsHtml + `<button type="button" class="chip add-tag-pill" id="btn-open-add-cat">+ 新增類別</button>`;
 
-    /* 2. Render Merchant Chips */
+    /* 2. Render Merchant Chips (v1.8.7 dynamic by category/subcategory) */
     const merchManageBtn = document.getElementById('btn-toggle-merchant-manage');
     const cleanNonMerchBtn = document.getElementById('btn-clean-non-merchants');
-    merchManageBtn.textContent = ui.merchantManageMode ? '完成' : '管理';
-    merchManageBtn.classList.toggle('is-active', ui.merchantManageMode);
-    cleanNonMerchBtn.classList.toggle('hidden', !ui.merchantManageMode);
+    if (merchManageBtn) { merchManageBtn.textContent = ui.merchantManageMode ? '完成' : '管理'; merchManageBtn.classList.toggle('is-active', ui.merchantManageMode); }
+    if (cleanNonMerchBtn) cleanNonMerchBtn.classList.toggle('hidden', !ui.merchantManageMode);
 
-    const sortedMerchantsAll = getSortedMerchants();
-    const merchNamesFiltered = filterChipsByQuery(sortedMerchantsAll.map(m => m.name), ui.merchSearchQuery || '');
-    const merchNameSet = new Set(merchNamesFiltered.map(n => n.toLowerCase()));
-    const sortedMerchants = sortedMerchantsAll.filter(m => merchNameSet.has(m.name.toLowerCase()))
-      .sort((a, b) => merchNamesFiltered.findIndex(n => n.toLowerCase() === a.name.toLowerCase()) - merchNamesFiltered.findIndex(n => n.toLowerCase() === b.name.toLowerCase()));
-    const merchChipsHtml = sortedMerchants.map(m => {
+    const autoClass = merchantAutoClass();
+    const merchQuery = (ui.merchSearchQuery || '').trim().toLowerCase();
+    let merchList = [...autoClass.values()];
+    if (merchQuery) {
+      merchList = merchList.filter(m => m.name.toLowerCase().includes(merchQuery));
+    } else {
+      merchList = merchList.filter(m => m.cat === draft.category);
+    }
+    merchList.sort((a, b) => ((draft.subCategory && b.sub === draft.subCategory) - (draft.subCategory && a.sub === draft.subCategory)) || (b.n - a.n));
+    merchList = merchList.slice(0, 12);
+    const merchChipsHtml = merchList.map(m => {
       const isSel = draft.merchant && draft.merchant.toLowerCase() === m.name.toLowerCase();
-      if (ui.merchantManageMode) {
-        return `
-          <div class="chip">
-            <span>${escapeHTML(m.name)}</span>
-            <button type="button" class="tag-mini-btn edit" data-merch-action="rename" data-merch-name="${escapeHTML(m.name)}" title="更名">✎</button>
-            <button type="button" class="tag-mini-btn del" data-merch-action="delete" data-merch-name="${escapeHTML(m.name)}" title="刪除">✕</button>
-          </div>
-        `;
-      }
       return `
         <button type="button" class="chip ${isSel ? 'selected' : ''}" data-merch-select="${escapeHTML(m.name)}">
           <span>${escapeHTML(m.name)}</span>
         </button>
       `;
     }).join('');
-
+    const merchExact = merchQuery && [...autoClass.keys()].includes(merchQuery);
     document.getElementById('merchant-chips').innerHTML =
-      merchChipsHtml + `<button type="button" class="chip add-tag-pill" id="btn-open-add-merchant">+ 新增商戶</button>`;
+      `<input type="search" id="input-merchant-search" class="inline-pill-input" placeholder="搜商戶" autocomplete="off" value="${escapeHTML(ui.merchSearchQuery || '')}" />`
+      + merchChipsHtml
+      + (merchQuery && !merchExact ? `<button type="button" class="chip add-tag-pill" id="btn-open-add-merchant">+ 新增「${escapeHTML(ui.merchSearchQuery)}」</button>` : '');
 
-    /* 1.5 Render Subcategory Chips (suggestions from existing data, free text allowed) */
-    const subFreq = new Map();
-    state.transactions.forEach(t => {
-      if (t.category === draft.category && t.subCategory && t.subCategory.trim()) {
-        const k = t.subCategory.trim();
-        subFreq.set(k, (subFreq.get(k) || 0) + 1);
-      }
-    });
-    const subNamesAll = [...subFreq.entries()].sort((a, b) => b[1] - a[1]).map(e => e[0]);
-    const subNames = filterChipsByQuery(subNamesAll, ui.subcatSearchQuery || '');
+    /* 1.5 Subcategory bar (v1.8.7: shown when category has subs) */
+    const subNamesAll = subsForCategory(draft.category);
+    const subQuery = (ui.subcatSearchQuery || '').trim();
+    const subNames = subQuery ? subNamesAll.filter(n => n.toLowerCase().includes(subQuery.toLowerCase())) : subNamesAll;
+    const subBar = document.getElementById('drawer-subcat');
+    const subEmptyRow = document.getElementById('sub-empty-row');
+    const showBar = subNamesAll.length > 0 || !!draft.subCategory || ui.subbarForceOpen;
+    if (subBar) subBar.classList.toggle('hidden', !showBar);
+    if (subEmptyRow) subEmptyRow.classList.toggle('hidden', showBar);
     const subChipsEl = document.getElementById('subcat-chips');
-    if (subChipsEl) {
-      subChipsEl.innerHTML = subNames.map(sn => `
+    if (subChipsEl && showBar) {
+      subChipsEl.innerHTML = `<input type="search" id="input-subcat-search" class="inline-pill-input" placeholder="搜/新增子類別" autocomplete="off" value="${escapeHTML(subQuery)}" />`
+        + subNames.map(sn => `
         <button type="button" class="chip ${draft.subCategory === sn ? 'selected' : ''}" data-subcat-select="${escapeHTML(sn)}">${escapeHTML(sn)}</button>
-      `).join('') + `<button type="button" class="chip add-tag-pill" id="btn-add-subcat">+ 新增子類別</button>`;
+      `).join('')
+        + (subQuery && !subNamesAll.includes(subQuery) ? `<button type="button" class="chip add-tag-pill" id="btn-add-subcat">+「${escapeHTML(subQuery)}」</button>` : '');
     }
     const subCurLabel = document.getElementById('subcat-current-label');
     if (subCurLabel) subCurLabel.textContent = draft.subCategory ? `已選：${draft.subCategory}` : '可選填';
@@ -6596,12 +6639,11 @@ document.addEventListener('DOMContentLoaded', async () => {
       if (ui.editingTxId) {
         const idx = state.transactions.findIndex(t => t.id === ui.editingTxId);
         if (idx !== -1) state.transactions[idx] = record; else state.transactions.unshift(record);
-        showToast('已更新');
       } else {
         state.transactions.unshift(record);
-        showToast(`已儲存 · ${SPACE_LABELS[record.space]}`);
         requestPersistentStorage();
       }
+      showUndoToast(record, existingTx ? JSON.parse(JSON.stringify(existingTx)) : null);
 
       const cloudPayload = { ...record };
       if (draft.receiptChanged && draft.receiptDataUrl) {
@@ -6880,10 +6922,125 @@ document.addEventListener('DOMContentLoaded', async () => {
     }
   });
   document.getElementById('input-cat-search')?.addEventListener('input', (e) => { ui.catSearchQuery = e.target.value; syncSheetUI(); });
-  document.getElementById('input-merchant-search')?.addEventListener('input', (e) => { ui.merchSearchQuery = e.target.value; syncSheetUI(); });
-  document.getElementById('input-subcat-search')?.addEventListener('input', (e) => { ui.subcatSearchQuery = e.target.value; syncSheetUI(); });
-  document.getElementById('input-subcat-search')?.addEventListener('keydown', (e) => {
-    if (e.key === 'Enter') { e.preventDefault(); document.getElementById('btn-add-subcat')?.click(); }
+  // v1.8.7: delegated handlers for dynamically-rendered inline inputs (focus preserved)
+  function refocusInline(id) {
+    const el = document.getElementById(id);
+    if (el) { el.focus(); const v = el.value; try { el.setSelectionRange(v.length, v.length); } catch (err) {} }
+  }
+  document.getElementById('merchant-chips').addEventListener('input', (e) => {
+    if (e.target.id !== 'input-merchant-search') return;
+    ui.merchSearchQuery = e.target.value; syncSheetUI(); refocusInline('input-merchant-search');
+  });
+  document.getElementById('subcat-chips').addEventListener('input', (e) => {
+    if (e.target.id !== 'input-subcat-search') return;
+    ui.subcatSearchQuery = e.target.value; syncSheetUI(); refocusInline('input-subcat-search');
+  });
+  document.getElementById('subcat-chips').addEventListener('keydown', (e) => {
+    if (e.target.id === 'input-subcat-search' && e.key === 'Enter') { e.preventDefault(); document.getElementById('btn-add-subcat')?.click(); }
+  });
+  document.getElementById('btn-sub-empty-add')?.addEventListener('click', () => {
+    ui.subbarForceOpen = true; syncSheetUI(); refocusInline('input-subcat-search');
+  });
+
+  /* v1.8.7 remark auto-matching (subcategory / merchant) */
+  function evaluateRemark() {
+    const input = document.getElementById('input-note');
+    const hint = document.getElementById('remark-hint');
+    if (!input || !hint) return;
+    const v = input.value.trim();
+    hint.classList.add('hidden'); hint.innerHTML = '';
+    if (!v) return;
+    const autoClass = merchantAutoClass();
+    const merch = autoClass.get(v.toLowerCase());
+    if (merch) {
+      draft.merchant = merch.name;
+      if (merch.cat) draft.category = merch.cat;
+      draft.subCategory = merch.sub || draft.subCategory;
+      syncSheetUI();
+      const catName = getCategoryObj(draft.category).name;
+      hint.innerHTML = `<span>已匹配商戶「${escapeHTML(merch.name)}」· ${escapeHTML(catName)}${draft.subCategory ? ' > ' + escapeHTML(draft.subCategory) : ''}</span><button type="button" data-remark-action="unmatch">取消匹配</button>`;
+      hint.classList.remove('hidden');
+      return;
+    }
+    const curSubs = subsForCategory(draft.category);
+    if (curSubs.includes(v)) {
+      if (draft.subCategory !== v) { draft.subCategory = v; syncSheetUI(); }
+      hint.innerHTML = `<span>已自動選子類別「${escapeHTML(v)}」</span>`;
+      hint.classList.remove('hidden');
+      return;
+    }
+    const otherCat = getSortedCategories(draft.type).find(c => c.id !== draft.category && subsForCategory(c.id).includes(v));
+    if (otherCat) {
+      hint.innerHTML = `<span>「${escapeHTML(v)}」係「${escapeHTML(otherCat.name)}」嘅子類別</span><button type="button" data-remark-action="switch" data-cat="${escapeHTML(otherCat.id)}">切換過去</button>`;
+      hint.classList.remove('hidden');
+      return;
+    }
+    const sugMerch = [...autoClass.values()].filter(m => m.name.toLowerCase().includes(v.toLowerCase())).slice(0, 3);
+    const sugSub = getSortedCategories(draft.type).flatMap(c => subsForCategory(c.id).filter(x => x.includes(v)).map(x => ({ cat: c, sub: x }))).slice(0, 3);
+    if (sugMerch.length || sugSub.length) {
+      hint.innerHTML = '<span>你係咪指：</span>'
+        + sugMerch.map(m => `<button type="button" data-remark-action="merch" data-name="${escapeHTML(m.name)}">${escapeHTML(m.name)}（商戶）</button>`).join('')
+        + sugSub.map(x => `<button type="button" data-remark-action="sub" data-cat="${escapeHTML(x.cat.id)}" data-sub="${escapeHTML(x.sub)}">${escapeHTML(x.sub)}（${escapeHTML(x.cat.name)}）</button>`).join('');
+      hint.classList.remove('hidden');
+      return;
+    }
+    hint.innerHTML = `<span>備註未對應子類別/商戶</span><button type="button" data-remark-action="tosub">加做「${escapeHTML(getCategoryObj(draft.category).name)}」子類別</button>`;
+    hint.classList.remove('hidden');
+  }
+  document.getElementById('input-note')?.addEventListener('input', evaluateRemark);
+  document.getElementById('remark-hint')?.addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-remark-action]');
+    if (!btn) return;
+    const act = btn.dataset.remarkAction;
+    const input = document.getElementById('input-note');
+    if (act === 'unmatch') { draft.merchant = ''; draft.subCategory = ''; syncSheetUI(); evaluateRemark(); }
+    else if (act === 'switch') { draft.category = btn.dataset.cat; draft.subCategory = input.value.trim(); syncSheetUI(); evaluateRemark(); }
+    else if (act === 'merch') {
+      const m = merchantAutoClass().get((btn.dataset.name || '').toLowerCase());
+      if (m) { draft.merchant = m.name; if (m.cat) draft.category = m.cat; draft.subCategory = m.sub || ''; syncSheetUI(); evaluateRemark(); }
+    }
+    else if (act === 'sub') { draft.category = btn.dataset.cat; draft.subCategory = btn.dataset.sub; syncSheetUI(); evaluateRemark(); }
+    else if (act === 'tosub') {
+      const v = input.value.trim(); if (!v) return;
+      draft.subCategory = canonicalizeName(v, subsForCategory(draft.category));
+      input.value = ''; syncSheetUI(); evaluateRemark();
+    }
+  });
+
+  /* v1.8.7 save undo (8s) */
+  let undoState = null;
+  let undoTimer = null;
+  function showUndoToast(record, prevSnapshot) {
+    undoState = { recordId: record.id, prev: prevSnapshot, record: JSON.parse(JSON.stringify(record)) };
+    const toast = document.getElementById('undo-toast');
+    document.getElementById('undo-toast-text').textContent = prevSnapshot ? '已更新' : `已儲存 · ${SPACE_LABELS[record.space]}`;
+    toast.classList.remove('hidden');
+    clearTimeout(undoTimer);
+    undoTimer = setTimeout(() => { toast.classList.add('hidden'); undoState = null; }, 8000);
+  }
+  document.getElementById('btn-undo-save')?.addEventListener('click', async () => {
+    if (!undoState) return;
+    const { recordId, prev } = undoState;
+    undoState = null;
+    document.getElementById('undo-toast').classList.add('hidden');
+    if (prev) {
+      prev.updatedAt = Date.now();
+      await idbPut('transactions', prev);
+      const idx = state.transactions.findIndex(t => t.id === recordId);
+      if (idx !== -1) state.transactions[idx] = prev;
+      await queueCloudChange(prev);
+    } else {
+      const cur = state.transactions.find(t => t.id === recordId);
+      if (cur) {
+        const tomb = { ...cur, deleted: true, updatedAt: Date.now() };
+        await idbPut('transactions', tomb);
+        const idx2 = state.transactions.findIndex(t => t.id === recordId);
+        if (idx2 !== -1) state.transactions[idx2] = tomb;
+        await queueCloudChange(tomb);
+      }
+    }
+    renderAll();
+    showToast('已復原');
   });
   document.getElementById('btn-close-bulk-cat').addEventListener('click', closeBulkCatSheet);
   document.getElementById('btn-bulk-cat-cancel').addEventListener('click', closeBulkCatSheet);
@@ -7423,6 +7580,8 @@ document.addEventListener('DOMContentLoaded', async () => {
           draft.currency = found.currency;
         }
       }
+      const ac = merchantAutoClass().get(pickedName.toLowerCase());
+      if (ac && ac.sub && (!draft.subCategory || ac.cat === draft.category)) draft.subCategory = ac.sub;
     }
     syncSheetUI();
   });
