@@ -2322,7 +2322,7 @@
     .chart-card, .soft-card { min-width: 0; }
 
     /* v1.8.18 dock icon enlargement */
-    .nav-tab .svg-icon, .nav-tab .dock-solid { width: 26px; height: 26px; }
+    .nav-tab .svg-icon, .nav-tab .dock-solid { width: 30px; height: 30px; }
     .nav-tab span { font-size: 11px; }
     .nav-tab { gap: 3px; padding: 7px 4px 6px; }
 
@@ -2337,6 +2337,13 @@
     .settings-details-summary { cursor: pointer; font-weight: 700; font-size: 0.9rem; color: var(--text-secondary); padding: 12px 14px; background: rgba(250,247,242,0.55); border: 1px solid rgba(255,255,255,0.55); border-radius: 16px; list-style: none; }
     .settings-details[open] .settings-details-summary { margin-bottom: 10px; }
     .sync-now-btn { box-shadow: 0 4px 14px rgba(var(--accent-rgb),0.30); }
+
+    /* v1.8.23: amount row alignment */
+    .amount-stage { align-items: center; }
+    .amount-stage .type-segment-mini { height: 40px; box-sizing: border-box; align-items: center; }
+    .amount-stage .currency-pill { height: 40px; box-sizing: border-box; }
+    .amount-display-wrap { display: flex; align-items: center; justify-content: flex-end; height: 40px; }
+    .amount-display-wrap .amount-display, .amount-display { line-height: 1; }
 </style>
 </head>
 <body>
@@ -2998,7 +3005,7 @@
 
 <script>
 document.addEventListener('DOMContentLoaded', async () => {
-  const APP_VERSION = 'Gutsmoney v1.8.22';
+  const APP_VERSION = 'Gutsmoney v1.8.23';
   const DEFAULT_SYNC_URL = ''; // sync URL is per-device (Settings > 雲端同步); never hardcode it in a hosted file
 
   /* ================= LOCAL TIMEZONE HELPERS (Avoid UTC day shift) ================= */
@@ -5524,7 +5531,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     if (navBtn) navBtn.classList.add('active');
     moveDockPill();
     const topBar = document.getElementById('global-top-bar');
-    if (topBar) topBar.classList.toggle('hidden', view === 'data' || view === 'recurring');
+    if (topBar) topBar.classList.toggle('hidden', view === 'data' || view === 'recurring' || view === 'manage');
     if (view === 'stats') renderStats();
     if (view === 'data') renderSettings();
     if (view === 'recurring') renderRecurringPage();
@@ -5911,7 +5918,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     // 標題列右側總收入
     let incSum = 0;
     const seenIncIds = new Set();
-    const incSpaces = isFamily ? ['family', 'gutson', 'sandy'] : [state.activeSpace];
+    const incSpaces = isFamily ? viewScopeSpaces() : [state.activeSpace];
     incSpaces.forEach(sp => {
       getMonthTransactions(sp).filter(t => t.type === 'income' && !t.excludedFromTotals).forEach(t => {
         if (seenIncIds.has(t.id)) return;
@@ -5930,12 +5937,13 @@ document.addEventListener('DOMContentLoaded', async () => {
     // 3. 家庭成員對比
     const gSum = computeSpaceMonthSummary('gutson');
     const sSum = computeSpaceMonthSummary('sandy');
+    const scopeSpacesNow = viewScopeSpaces();
     const memberRows = [
-      { key: 'gutson', name: 'Gutson', badge: 'G', badgeBg: '#E6EEF6', badgeColor: '#1E4E79', outColor: '#2B6CB0', data: gSum },
-      { key: 'sandy', name: 'Sandy', badge: 'S', badgeBg: '#F5E8EF', badgeColor: '#7A3B5E', outColor: '#9B4D76', data: sSum }
-    ];
+      { key: 'gutson', name: 'Gutson', badge: 'G', badgeBg: 'rgba(63,107,82,0.12)', badgeColor: '#3F6B52', outColor: '#3F6B52', data: gSum },
+      { key: 'sandy', name: 'Sandy', badge: 'S', badgeBg: 'rgba(156,74,60,0.11)', badgeColor: '#9C4A3C', outColor: '#9C4A3C', data: sSum }
+    ].filter(r => scopeSpacesNow.includes(r.key));
 
-    const familyMemberChartHtml = isFamily ? `
+    const familyMemberChartHtml = (isFamily && memberRows.length) ? `
       <section class="soft-card chart-card">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
           <span class="title-md">家庭成員收支對比</span>
