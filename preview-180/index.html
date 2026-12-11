@@ -2322,8 +2322,9 @@
     .chart-card, .soft-card { min-width: 0; }
 
     /* v1.8.18 dock icon enlargement */
-    .nav-tab .svg-icon, .nav-tab .dock-solid { width: 36px; height: 36px; }
-    .nav-tab { height: auto; min-height: 58px; }
+    .nav-tab .svg-icon, .nav-tab .dock-solid { width: 26px; height: 26px; }
+    .nav-tab { height: auto; min-height: 52px; }
+    .dock-pill { border: none !important; box-shadow: none !important; background: var(--accent-soft) !important; }
     #nav-home .dock-solid { width: 34px; height: 34px; }
     .nav-tab span { font-size: 11px; }
     .nav-tab { gap: 3px; padding: 7px 4px 6px; }
@@ -2352,6 +2353,9 @@
     .member-fixed-chip { display: inline-flex; align-items: center; height: 38px; padding: 0 14px; border-radius: 11px; background: var(--accent-soft); color: var(--accent-deep); font-weight: 700; font-size: 0.875rem; border: 1px solid rgba(var(--accent-rgb),0.25); }
     .member-toggle { height: 38px; padding: 0 14px; border-radius: 11px; border: 1px solid rgba(var(--accent-rgb),0.25); background: rgba(250,247,242,0.55); color: var(--text-secondary); font-weight: 700; font-size: 0.875rem; cursor: pointer; }
     .member-toggle.is-active { background: var(--accent); color: #FFFDF9; border-color: transparent; }
+
+    /* v1.8.29: settings header buttons */
+    .settings-head-btn { display: inline-flex; align-items: center; gap: 6px; height: 38px; padding: 0 12px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.55); background: rgba(250,247,242,0.6); color: var(--text-primary); font-weight: 700; font-size: 0.8125rem; cursor: pointer; box-shadow: inset 0 1px 0 rgba(255,255,255,0.5); }
 </style>
 </head>
 <body>
@@ -2485,19 +2489,29 @@
 
   <!-- VIEW 3: SETTINGS, RATES & BACKUP -->
   <main id="view-data" class="view-section">
-    <div class="section-head" style="margin-top:4px;">
+    <div class="section-head" style="margin-top:4px;display:flex;justify-content:space-between;align-items:center;">
       <span class="title-lg" id="settings-page-title">設定</span>
-
+      <span style="display:inline-flex;gap:8px;align-items:center;">
+        <button type="button" class="settings-head-btn" id="btn-settings-sync" aria-label="立即同步">
+          <span class="sync-dot" id="sync-dot"></span>
+          <svg class="svg-icon" style="width:16px;height:16px;" viewBox="0 0 24 24"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
+          <span id="sync-status-text">同步</span>
+        </button>
+        <button type="button" class="settings-head-btn" id="btn-settings-space-switcher" aria-label="切換帳本">
+          <span id="settings-space-label">家庭</span>
+          <svg class="svg-icon" style="width:14px;height:14px;" viewBox="0 0 24 24"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>
+        </button>
+      </span>
     </div>
 
     <div class="settings-group-title">顯示帳本</div>
     <section class="soft-card settings-group-card">
-      <div class="label-sm" style="margin:2px 2px 8px;">頂部切換帳本顯示邊啲成員（家庭＋物業固定；家庭頁只睇家庭記錄）</div>
+      <div class="label-sm" style="margin:2px 2px 8px;">頂部切換帳本顯示邊啲（家庭固定；家庭頁只睇家庭記錄）</div>
       <div class="member-toggle-row">
         <span class="member-fixed-chip">家庭</span>
-        <span class="member-fixed-chip">物業</span>
         <button type="button" class="member-toggle" data-member-toggle="gutson">Gutson</button>
         <button type="button" class="member-toggle" data-member-toggle="sandy">Sandy</button>
+        <button type="button" class="member-toggle" data-member-toggle="property">物業</button>
       </div>
       <select id="select-local-role" class="hidden" aria-hidden="true">
         <option value="gutson">Gutson</option>
@@ -2532,50 +2546,16 @@
     </section>
 
     <div class="settings-group-title">資料與同步</div>
-    <section class="soft-card" style="margin-bottom:14px;">
-      <div class="sync-slim-row" style="justify-content:space-between;margin-bottom:8px;">
-        <div class="title-md">雲端同步</div>
-        <span class="sync-status-pill" id="sync-status-pill">
-          <span class="sync-dot" id="sync-dot"></span>
-          <span id="sync-status-text">未綁定</span>
-        </span>
-      </div>
-      <button type="button" class="icon-btn sync-now-btn" id="btn-manual-sync">
-        <svg class="svg-icon" style="width:16px;height:16px;" viewBox="0 0 24 24"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
-        <span>立即同步</span>
-      </button>
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px;">
-        <span class="label-xs" id="sync-last-time">尚未同步</span>
-        <button type="button" class="badge-dot" id="btn-toggle-sync-adv" style="border:none;cursor:pointer;">進階設定</button>
-      </div>
-      <div id="sync-adv-box" class="hidden" style="display:flex;gap:8px;margin-top:10px;">
-        <input type="url" id="input-sync-url" value="" class="input-clean" placeholder="Apps Script 網址" style="flex:1;font-size:0.8125rem;" />
-        <button type="button" class="badge-dot" id="btn-save-sync-url" style="border:none;background:var(--accent-dark);color:#FFF;padding:0 14px;cursor:pointer;white-space:nowrap;">儲存</button>
-      </div>
-    </section>
     <section class="soft-card settings-group-card">
       <div class="settings-row">
         <div><div class="title-md">收據與附圖</div><div class="label-xs" id="receipt-summary">—</div></div>
       </div>
     </section>
     <details class="settings-details">
-      <summary class="settings-details-summary">進階資料工具（CSV 匯入／備份還原）</summary>
-    <section class="soft-card" style="margin-bottom:14px;">
-      <div class="title-md" id="csv-import-title" style="margin-bottom:10px;">CSV 匯入</div>
-      <div style="display:flex;gap:10px;flex-wrap:wrap;">
-        <label class="icon-btn" style="background:var(--accent-dark);color:#FFF;border:none;height:40px;padding:0 16px;">
-          <svg class="svg-icon" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
-          <span id="btn-csv-import-label">選擇 CSV</span>
-          <input type="file" accept=".csv" class="hidden" id="input-csv-import" />
-        </label>
-        <button type="button" class="icon-btn" id="btn-clean-merchants-settings" style="height:40px;">
-          <span>清理標籤</span>
-        </button>
-      </div>
-    </section>
+      <summary class="settings-details-summary">進階資料工具（備份／還原／同步設定）</summary>
     <section class="soft-card" style="margin-bottom:14px;">
       <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:10px;gap:8px;">
-        <div class="title-md">備份與還原</div>
+        <div class="title-md">備份（匯出）</div>
         <span class="label-xs" id="backup-space-meta" style="color:var(--text-muted);">家庭 · 0 筆</span>
       </div>
       <div class="settings-action-grid">
@@ -2591,6 +2571,9 @@
           <svg class="svg-icon" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
           <span id="btn-export-csv-label">匯出 CSV</span>
         </button>
+      </div>
+      <div class="title-md" style="margin:14px 0 10px;">還原與匯入</div>
+      <div class="settings-action-grid">
         <label class="icon-btn">
           <svg class="svg-icon" viewBox="0 0 24 24"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>
           <span id="btn-restore-json-label">還原覆蓋</span>
@@ -2601,7 +2584,21 @@
           <span>增量合併</span>
           <input type="file" accept=".json" class="hidden" id="input-json-merge" />
         </label>
+        <label class="icon-btn">
+          <svg class="svg-icon" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+          <span id="btn-csv-import-label">CSV 匯入</span>
+          <input type="file" accept=".csv" class="hidden" id="input-csv-import" />
+        </label>
+        <button type="button" class="icon-btn" id="btn-clean-merchants-settings">
+          <span>清理標籤</span>
+        </button>
       </div>
+      <div class="title-md" style="margin:14px 0 10px;">同步設定</div>
+      <div style="display:flex;gap:8px;">
+        <input type="url" id="input-sync-url" value="" class="input-clean" placeholder="Apps Script 網址" style="flex:1;font-size:0.8125rem;" />
+        <button type="button" class="badge-dot" id="btn-save-sync-url" style="border:none;background:var(--accent-dark);color:#FFF;padding:0 14px;cursor:pointer;white-space:nowrap;">儲存</button>
+      </div>
+      <div class="label-xs" id="sync-last-time" style="margin-top:6px;">尚未同步</div>
     </section>
 
     </details>
@@ -2670,14 +2667,17 @@
 <nav class="bottom-dock"><span class="dock-pill" id="dock-pill"></span>
   <button type="button" class="nav-tab active" data-view="home" id="nav-home" aria-label="總覽">
     <svg class="svg-icon dock-solid" viewBox="0 0 24 24"><path fill-rule="evenodd" transform="translate(-3.6 -4.26) scale(1.3)" d="M3 9c2.4 1.6 4 2.4 5.2 2.9A5.2 4.2 0 0 1 15.8 11.9C17 11.4 18.6 10.6 21 9l-1.3 7.6a3 3 0 0 1-3 2.4H7.3a3 3 0 0 1-3-2.4L3 9zM7.6 12.6Q12 15.4 16.4 12.6L16.4 13.5Q12 16.3 7.6 13.5z"/></svg>
+    <span>總覽</span>
   </button>
 
   <button type="button" class="nav-tab" data-view="stats" id="nav-stats" aria-label="圖表">
     <svg class="svg-icon dock-solid" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M4 20V12h3.5v8H4zM10.2 20V5h3.5v15h-3.5zM16.5 20v-6H20v6h-3.5z"/></svg>
+    <span>圖表</span>
   </button>
 
   <button type="button" class="nav-tab" data-view="data" id="nav-data" aria-label="設定">
     <svg class="svg-icon dock-solid" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M21.0 10.2L21.0 13.8L18.3 14.6L19.6 17.1L17.1 19.6L14.6 18.3L13.8 21.0L10.2 21.0L9.4 18.3L6.9 19.6L4.4 17.1L5.7 14.6L3.0 13.8L3.0 10.2L5.7 9.4L4.4 6.9L6.9 4.4L9.4 5.7L10.2 3.0L13.8 3.0L14.6 5.7L17.1 4.4L19.6 6.9L18.3 9.4zM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6z"/></svg>
+    <span>設定</span>
   </button>
 </nav>
 
@@ -3009,7 +3009,7 @@
 
 <script>
 document.addEventListener('DOMContentLoaded', async () => {
-  const APP_VERSION = 'Gutsmoney v1.8.28';
+  const APP_VERSION = 'Gutsmoney v1.8.29';
   const DEFAULT_SYNC_URL = ''; // sync URL is per-device (Settings > 雲端同步); never hardcode it in a hosted file
 
   /* ================= LOCAL TIMEZONE HELPERS (Avoid UTC day shift) ================= */
@@ -3728,6 +3728,9 @@ document.addEventListener('DOMContentLoaded', async () => {
       if (!existingIds.has(pr.id)) {
         state.recurringRules.push({ ...pr, updatedAt: Date.now() });
         changed = true;
+      } else {
+        const ex = state.recurringRules.find(r => r.id === pr.id);
+        if (ex && ex.deleted) { ex.deleted = false; ex.active = true; ex.updatedAt = Date.now(); changed = true; }
       }
     }
     return changed;
@@ -4484,15 +4487,15 @@ document.addEventListener('DOMContentLoaded', async () => {
 
   /** Unified reader: family view merges family+gutson+sandy by id (no double count). */
   function viewMembers() {
-    try { const m = JSON.parse(localStorage.getItem('gutsmoney_view_members') || '{}'); return { gutson: m.gutson !== false, sandy: m.sandy !== false }; }
-    catch (e) { return { gutson: true, sandy: true }; }
+    try { const m = JSON.parse(localStorage.getItem('gutsmoney_view_members') || '{}'); return { gutson: m.gutson !== false, sandy: m.sandy !== false, property: m.property !== false }; }
+    catch (e) { return { gutson: true, sandy: true, property: true }; }
   }
   function switcherSpaces() {
     const m = viewMembers();
     const list = ['family'];
     if (m.gutson) list.push('gutson');
     if (m.sandy) list.push('sandy');
-    list.push('property');
+    if (m.property) list.push('property');
     return list;
   }
   function viewScopeSpaces() {
@@ -6231,6 +6234,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     const spaceCount = getSpaceTransactions(state.activeSpace).length;
 
     document.getElementById('settings-page-title').textContent = `設定 · ${spaceLabel}`;
+    const ssl = document.getElementById('settings-space-label'); if (ssl) ssl.textContent = spaceLabel;
     document.getElementById('backup-space-meta').textContent = `${spaceLabel} · ${spaceCount} 筆`;
     document.getElementById('clear-space-desc').textContent = `${spaceLabel} · ${spaceCount} 筆`;
 
@@ -8204,6 +8208,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     }
   });
 
+  document.getElementById('btn-settings-space-switcher').addEventListener('click', () => { cycleActiveSpace(); });
   document.querySelectorAll('[data-member-toggle]').forEach(b => {
     b.addEventListener('click', () => {
       const m = viewMembers();
@@ -8431,7 +8436,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     if (!state.syncUrl) { showToast('未綁定同步網址，去設定頁貼入 Apps Script 網址'); return; }
     syncWithGoogleSheet(false);
   });
-  document.getElementById('btn-manual-sync').addEventListener('click', () => {
+  document.getElementById('btn-settings-sync').addEventListener('click', () => {
     if (!state.syncUrl) {
       showToast('請先在上方貼入 Google Apps Script 網址並儲存');
       return;
@@ -8461,6 +8466,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         // Soft-delete rules so cloud peers stop regenerating them
         state.recurringRules = (state.recurringRules || []).map(r => {
           if (normalizeSpaceKey(r.space, 'family') !== targetSp) return r;
+          if (String(r.id).startsWith('ff_rule_')) return r;
           return { ...r, deleted: true, active: false, updatedAt: Date.now() };
         });
         await saveMetaToIDB();
