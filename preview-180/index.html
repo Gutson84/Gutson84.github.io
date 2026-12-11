@@ -2232,6 +2232,34 @@
     .extras-row .icon-chip { margin-left: 0; }
     .extras-row { flex-wrap: nowrap; }
     #add-sheet .sheet-panel { padding-bottom: calc(10px + env(safe-area-inset-bottom, 0px)); }
+
+    .sync-circle { gap: 0; padding: 0; width: 44px; }
+    .sync-circle.is-syncing, .sync-circle.is-ok { width: auto; padding: 0 14px; }
+    .sync-circle-text { margin-left: 0; }
+    .sync-circle.is-syncing .sync-circle-text, .sync-circle.is-ok .sync-circle-text { margin-left: 6px; }
+    .sync-circle-icon { display: block; }
+    .amount-stage .type-segment-mini { height: 40px; box-sizing: border-box; padding: 3px; border-radius: 12px; }
+    .amount-stage .type-segment-mini .type-seg-btn { height: 100%; border-radius: 9px; }
+    .amount-stage .currency-pill { height: 40px; box-sizing: border-box; border-radius: 12px; padding: 0 14px; }
+    #view-data { padding-top: 2px; }
+    #view-data .section-head { margin-top: 0 !important; margin-bottom: 8px; }
+    .settings-group-title { margin-top: 14px; }
+    .ff-subcard-sub { white-space: nowrap; }
+
+    /* v1.8.10 fund sheet hierarchy */
+    .ff-detail-section { background: rgba(255,253,249,0.55); border: 1px solid rgba(154,126,83,0.18); border-radius: 16px; padding: 14px 14px 12px; margin-bottom: 12px; }
+    .ff-section-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; margin-bottom: 10px; padding-bottom: 8px; border-bottom: 1px solid rgba(154,126,83,0.16); }
+    .ff-section-title { font-size: 0.9375rem; font-weight: 800; color: var(--text-primary); letter-spacing: 0.01em; }
+    .ff-section-note { font-size: 0.6875rem; color: var(--text-muted); text-align: right; }
+    .ff-live-preview { font-size: 0.8125rem; color: var(--text-secondary); border-top: 1px dashed rgba(154,126,83,0.3); padding-top: 8px; margin: 4px 0 10px; line-height: 1.55; }
+    #family-fund-sheet .input-clean { height: 42px; border-radius: 12px; font-size: 0.9375rem; }
+    #family-fund-sheet label { color: var(--text-muted); }
+    .ff-history-table { width: 100%; border-collapse: collapse; font-size: 0.8125rem; }
+    .ff-history-table th { text-align: left; font-size: 0.6875rem; color: var(--text-muted); font-weight: 700; padding: 6px 4px; border-bottom: 1px solid rgba(154,126,83,0.25); }
+    .ff-history-table td { padding: 8px 4px; border-bottom: 1px solid rgba(154,126,83,0.10); vertical-align: top; }
+    .ff-history-table tr.is-current-row td { background: var(--accent-soft); }
+    .ff-history-table .num-tabular, .ff-history-table td { font-variant-numeric: tabular-nums; }
+    #ff-sheet-ym-badge { background: var(--accent-soft); color: var(--accent-deep); border-radius: 999px; padding: 2px 10px; font-size: 0.75rem; }
 </style>
 </head>
 <body>
@@ -2378,14 +2406,11 @@
         <button type="button" data-space-switch="sandy">Sandy</button>
         <button type="button" data-space-switch="property">物業</button>
       </div>
-      <div class="settings-row">
-        <div><div class="title-md">本機角色</div><div class="label-xs">呢部機預設邊個入數</div></div>
-        <select id="select-local-role" class="filter-trigger" style="padding:5px 12px;">
-          <option value="gutson">Gutson</option>
-          <option value="sandy">Sandy</option>
-          <option value="all">全部</option>
-        </select>
-      </div>
+      <select id="select-local-role" class="hidden" aria-hidden="true">
+        <option value="gutson">Gutson</option>
+        <option value="sandy">Sandy</option>
+        <option value="all">全部</option>
+      </select>
     </section>
 
     <div class="settings-group-title">帳本與預算</div>
@@ -2805,12 +2830,15 @@
       <button type="button" class="icon-btn" id="btn-close-ff-sheet" style="height:32px;padding:0 12px;">關閉</button>
     </div>
 
-    <!-- 當月雙袋摘要與本月分配調整 -->
+    <!-- 本月概覽 -->
     <div class="ff-detail-section">
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
-        <span class="title-md" style="font-size:0.9375rem;">本月供款與雙袋分配</span>
-        <span class="label-xs">總和鎖定總供款</span>
-      </div>
+      <div class="ff-section-head"><span class="ff-section-title">本月概覽</span><span class="ff-section-note">結餘 = 上月結轉 + 本月分配 − 本月支出</span></div>
+      <div id="ff-sheet-pots" style="margin-bottom:4px;"></div>
+    </div>
+
+    <!-- 本月分配調整 -->
+    <div class="ff-detail-section">
+      <div class="ff-section-head"><span class="ff-section-title">本月分配</span><span class="ff-section-note">兩袋總和 = 總供款</span></div>
       <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px;">
         <label for="input-ff-total" class="label-sm" style="font-weight:700;">本月總供款 (£)</label>
         <input type="number" step="0.01" min="0" id="input-ff-total" class="input-clean num-tabular" style="width:130px;text-align:right;font-weight:700;" />
@@ -2825,8 +2853,7 @@
           <input type="number" step="0.01" id="input-ff-alloc-utility" class="input-clean num-tabular" style="text-align:right;font-weight:700;" />
         </div>
       </div>
-      <div id="ff-sheet-pots" style="margin-bottom:12px;"></div>
-      <div id="ff-sheet-live-preview" class="label-xs num-tabular" style="margin-bottom:10px;color:var(--text-secondary);"></div>
+      <div id="ff-sheet-live-preview" class="ff-live-preview num-tabular"></div>
       <div style="display:flex;gap:8px;justify-content:flex-end;">
         <button type="button" class="icon-btn" id="btn-ff-reset-month" style="height:36px;padding:0 12px;">重設為預設 (840 / 360)</button>
         <button type="button" class="icon-btn" id="btn-ff-save-alloc" style="height:36px;padding:0 16px;background:var(--accent-dark);color:#FFF;border:none;">儲存本月分配</button>
@@ -2856,8 +2883,8 @@
 
     <!-- 逐月結轉歷史表（2026-01 起） -->
     <div class="ff-detail-section" style="margin-bottom:4px;">
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
-        <span class="title-md" style="font-size:0.9375rem;">逐月結轉歷史表（2026-01 起）</span>
+      <div class="ff-section-head">
+        <span class="ff-section-title">逐月結轉歷史</span>
         <span class="label-xs">可用 = 結轉 + 分配</span>
       </div>
       <div style="overflow-x:auto;">
@@ -2888,7 +2915,7 @@
 
 <script>
 document.addEventListener('DOMContentLoaded', async () => {
-  const APP_VERSION = 'Gutsmoney v1.8.9';
+  const APP_VERSION = 'Gutsmoney v1.8.10';
   const DEFAULT_SYNC_URL = ''; // sync URL is per-device (Settings > 雲端同步); never hardcode it in a hosted file
 
   /* ================= LOCAL TIMEZONE HELPERS (Avoid UTC day shift) ================= */
@@ -3699,7 +3726,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     }
   };
 
-  function applySheetChain(rows, chain) {
+  function applySheetChain(rows, chain, allocOverrides) {
     const r2 = x => Math.round(x * 100) / 100;
     let lastCloseHH = chain.openingHH;
     let lastCloseUT = chain.openingUT;
@@ -3710,12 +3737,13 @@ document.addEventListener('DOMContentLoaded', async () => {
         row.sheetChain = true;
         row.carryInHH = r2(lastCloseHH);
         row.carryInUT = r2(lastCloseUT);
-        row.allocHH = r2(cm.allocHH);
-        row.allocUT = r2(cm.allocUT);
-        row.endHH = r2(cm.closeHH);
-        row.endUT = r2(cm.closeUT);
-        row.spentHH = r2(row.carryInHH + row.allocHH - row.endHH);
-        row.spentUT = r2(row.carryInUT + row.allocUT - row.endUT);
+        const ov = allocOverrides && allocOverrides[row.ym];
+        row.spentHH = r2(row.carryInHH + cm.allocHH - cm.closeHH);
+        row.spentUT = r2(row.carryInUT + cm.allocUT - cm.closeUT);
+        row.allocHH = r2(ov ? ov.household : cm.allocHH);
+        row.allocUT = r2(ov ? ov.utilityTax : cm.allocUT);
+        row.endHH = r2(row.carryInHH + row.allocHH - row.spentHH);
+        row.endUT = r2(row.carryInUT + row.allocUT - row.spentUT);
       } else if (row.ym > lastChainYM) {
         row.carryInHH = r2(lastCloseHH);
         row.carryInUT = r2(lastCloseUT);
@@ -3803,7 +3831,7 @@ document.addEventListener('DOMContentLoaded', async () => {
       carryUT = endUT;
     }
 
-    applySheetChain(rows, SHEET_CHAIN_2026);
+    applySheetChain(rows, SHEET_CHAIN_2026, cfg.monthlyAllocations);
     const selectedRow = rows.find(r => r.ym === targetYM) || {
       ym: targetYM,
       totalContrib: getMonthAllocation(targetYM).total,
@@ -4264,6 +4292,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   const ICONS_A = {"restaurant": "<path d=\"M8 3v10M12 3v10M16 3v6a2 2 0 0 1-2 2h-4a2 2 0 0 1-2-2V3M12 13v8\"/>", "cafe": "<path d=\"M6 10h10a2 2 0 0 1 2 2v2a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5v-2a2 2 0 0 1 2-2zM18 11h2a2 2 0 0 1 2 2v1a3 3 0 0 1-3 3h-1M6 4h12\"/>", "supermarket": "<path d=\"M4 7h16l-2 10H6L4 7zM3 4h3l2 3M9 11v4M15 11v4\"/>", "parking": "<path d=\"M5 3h7a4 4 0 0 1 4 4v0a4 4 0 0 1-4 4H5V3zM5 11v10M9 7h3\"/>", "fuel": "<path d=\"M4 6a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v14H4V6zM16 9h2a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2h-2M8 10h4M8 14h4\"/>", "transit": "<path d=\"M5 6a3 3 0 0 1 3-3h8a3 3 0 0 1 3 3v9a3 3 0 0 1-3 3H8a3 3 0 0 1-3-3V6zM5 13h14M8 19l-2 2M16 19l2 2M7 8h2M15 8h2\"/>", "taxi": "<path d=\"M5 11l2-5h10l2 5M3 14h18v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4zM7 17a1 1 0 1 0 0-2 1 1 0 0 0 0 2zM17 17a1 1 0 1 0 0-2 1 1 0 0 0 0 2zM9 7h6\"/>", "utilities": "<path d=\"M12 3v4M5.63 7.63l2.83 2.83M3 14h4M6.5 20.5l3.5-6.5h-4l5-9\"/>", "home": "<path d=\"M3 10l9-7 9 7v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V10zM9 21v-6h6v6\"/>", "shopping": "<path d=\"M4 9h16l-1.5 11h-13L4 9zM9 9V7a3 3 0 0 1 6 0v2\"/>", "clothing": "<path d=\"M6 4l3 2a4 4 0 0 0 6 0l3-2 3 5-4 3v9a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2v-9L3 9l3-5z\"/>", "health": "<path d=\"M12 3v18M3 12h18\"/>", "pharmacy": "<path d=\"M4 7a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7zM12 9v6M9 12h6\"/>", "entertainment": "<path d=\"M4 5h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2zM10 9l5 3-5 3V9z\"/>", "travel": "<path d=\"M2 16l20-8-8 8-3 5-2-3-5-2z\"/>", "education": "<path d=\"M12 3l10 5-10 5L2 8l10-5zM4 11.5V17c0 2 4 3 8 3s8-1 8-3v-5.5\"/>", "salary": "<path d=\"M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6\"/>", "transfer": "M7 7h10M13 3l4 4-4 4M17 17H7M11 21l-4-4 4-4\"", "gift": "<path d=\"M3 8h18v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8zM3 8h18V6a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v2zM12 4v17M12 4c-2-2-5-2-5 0s3 4 5 4c2 0 5-2 5-4s-3-2-5 0z\"/>", "subscription": "<path d=\"M4 6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6zM8 10h8M8 14h5\"/>", "car-repair": "<path d=\"M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.9 6.9a2.12 2.12 0 0 1-3-3l6.9-6.9a6 6 0 0 1 7.94-7.94l-3.77 3.77z\"/>", "insurance": "<path d=\"M12 3l9 4v7c0 5-4 8-9 9-5-1-9-4-9-9V7l9-4zM10 12l2 2 4-4\"/>", "pet": "<path d=\"M5 10a3 3 0 1 0 6 0 3 3 0 0 0-6 0zM13 10a3 3 0 1 0 6 0 3 3 0 0 0-6 0zM4 16a3 3 0 1 0 6 0 3 3 0 0 0-6 0zM14 16a3 3 0 1 0 6 0 3 3 0 0 0-6 0zM10 19a3 3 0 0 0 4 0\"/>", "other": "<path d=\"M5 12h14M12 5v14\"/>"};
   const CAT_ICON_KEY = { food:'restaurant', utility:'utilities', transport:'transit', car:'fuel', leisure:'shopping', salary:'salary', other_in:'other', family_contrib:'home', fee:'other', personal:'other', uncategorized:'other' };
   const KEYWORD_ICON_RULES = [
+    [/council\s*tax/i, 'home'],
     [/超市|超巿|韓超|supermarket|tesco|sainsbury|asda|morrisons|lidl|aldi|waitrose|iceland|co-?op/i, 'supermarket'],
     [/泊車|停車|parking|car\s*park/i, 'parking'],
     [/油站|加油|petrol|diesel|shell|bp\b|esso/i, 'fuel'],
@@ -4837,7 +4866,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   }
   function fmtSignedGBP(val) {
     const num = Math.round((Number(val) || 0) * 100) / 100;
-    const sign = num > 0.004 ? '+' : (num < -0.004 ? '-' : '');
+    const sign = num < -0.004 ? '-' : '';
     return `${sign}£${fmtNumSmart(Math.abs(num))}`;
   }
 
@@ -4886,9 +4915,9 @@ document.addEventListener('DOMContentLoaded', async () => {
       const sel = ui.poolFilter === poolKey ? ' is-selected' : '';
       return `
         <div class="ff-subcard${sel}" data-pool="${poolKey}" role="button" tabindex="0" aria-label="${escapeHTML(label)}篩選">
-          <div class="ff-subcard-head"><span class="ff-env-name">${escapeHTML(label)}${isOver ? '<span class="badge-dot danger" style="margin-left:5px;">超支</span>' : ''}</span>${arcGauge(ratio, isOver)}</div>
+          <div class="ff-subcard-head"><span class="ff-env-name">${escapeHTML(label)}</span>${arcGauge(ratio, isOver)}</div>
           <div class="ff-subcard-amt ${isOver ? 'is-over' : ''}">${fmtSignedGBP(endCarry)}</div>
-          <div class="ff-subcard-sub">已用 ${fmtPlainGBP(spent)} / ${fmtPlainGBP(avail)}</div>
+          <div class="ff-subcard-sub">已用 ${fmtPlainGBP(spent)} / 可用 ${fmtPlainGBP(avail)}</div>
         </div>
       `;
     };
@@ -4910,7 +4939,7 @@ document.addEventListener('DOMContentLoaded', async () => {
       envBox.classList.remove('hidden');
     }
     const ffHint = document.getElementById('ff-expand-hint');
-    if (ffHint) ffHint.textContent = '撳袋篩選明細 · 撳「調整 / 歷史」改分配';
+    if (ffHint) { ffHint.textContent = ''; ffHint.classList.add('hidden'); }
   }
 
   function openFamilyFundSheet() {
@@ -4951,7 +4980,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         <div class="ff-subcard" style="cursor:default;">
           <div class="ff-subcard-head"><span class="ff-env-name">${label}</span></div>
           <div class="ff-subcard-amt ${end < -0.004 ? 'is-over' : ''}">${fmtSignedGBP(end)}</div>
-          <div class="ff-subcard-sub">${end < -0.004 ? `超支 ${fmtPlainGBP(-end)}` : `已用 ${pctUsed(spent, avail)}%`}</div>
+          <div class="ff-subcard-sub">已用 ${pctUsed(spent, avail)}%</div>
         </div>`;
       potsEl.innerHTML = `<div class="ff-subcards">${potCard('家庭支出', sr.spentHH, sr.availHH, sr.endHH)}${potCard('水電煤稅', sr.spentUT, sr.availUT, sr.endUT)}</div>`;
     }
@@ -5507,7 +5536,8 @@ document.addEventListener('DOMContentLoaded', async () => {
     state.transactions.forEach(t => {
       if (!t || t.deleted || seenIds.has(t.id)) return;
       seenIds.add(t.id);
-      if (classifyFamilyFundExpense(t) !== 'utilityTax') return;
+      const isUtilTax = classifyFamilyFundExpense(t) === 'utilityTax' || (t.type === 'expense' && t.excludedFromTotals && normalizeSpaceKey(t.space, 'gutson') === 'family' && (t.category === 'utility' || utilitySpendBucket(t) === 'elec' || utilitySpendBucket(t) === 'gas'));
+      if (!isUtilTax) return;
       const b = utilitySpendBucket(t);
       if (b !== 'elec' && b !== 'gas') return;
       const ym = safeDateStr(t.date, false).slice(0, 7);
