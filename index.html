@@ -1863,9 +1863,7 @@
         <span id="active-filter-total" class="label-xs num-tabular" style="font-weight:700;color:var(--text-secondary);"></span>
       </div>
       <div class="tx-sort-row" role="tablist" aria-label="明細排序">
-        <button type="button" class="tx-sort-btn is-active" data-type-filter="ALL">全部</button>
-        <button type="button" class="tx-sort-btn" data-type-filter="income">收入</button>
-        <button type="button" class="tx-sort-btn" data-type-filter="expense">支出</button>
+        <button type="button" class="tx-sort-btn" id="btn-type-filter-cycle" title="撳切換收入／支出篩選">全部</button>
         <button type="button" class="tx-sort-btn" data-tx-sort="date">日期 ↓</button>
         <button type="button" class="tx-sort-btn" data-tx-sort="amtDesc">金額 ⇅</button>
         <span style="flex:1;"></span>
@@ -2419,7 +2417,7 @@
 
 <script>
 document.addEventListener('DOMContentLoaded', async () => {
-  const APP_VERSION = 'Gutsmoney v1.8.47';
+  const APP_VERSION = 'Gutsmoney v1.8.48';
   const DEFAULT_SYNC_URL = ''; // sync URL is per-device (Settings > 雲端同步); never hardcode it in a hosted file
 
   /* ================= LOCAL TIMEZONE HELPERS (Avoid UTC day shift) ================= */
@@ -3515,6 +3513,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 
       const existingIds = new Set(state.transactions.map(t => t.id));
       const nextVirtualList = [];
+      const generatedList = [];
       let generatedCount = 0;
       let rulesUpdated = false;
 
@@ -3553,7 +3552,7 @@ document.addEventListener('DOMContentLoaded', async () => {
               await idbPut('transactions', newTx);
               state.transactions.push(newTx);
               existingIds.add(fixedId);
-              state.syncOutbox.push(newTx);
+              generatedList.push(newTx);
               generatedCount++;
             }
           }
@@ -3594,7 +3593,7 @@ document.addEventListener('DOMContentLoaded', async () => {
       if (rulesUpdated || generatedCount > 0) {
         await saveMetaToIDB();
       }
-      if (generatedCount > 0) syncWithGoogleSheet(true);
+      if (generatedList.length) await queueCloudChangesBulk(generatedList);
       return generatedCount > 0;
     } finally {
       isMaterializing = false;
@@ -3683,19 +3682,23 @@ document.addEventListener('DOMContentLoaded', async () => {
       }
     });
 
+    const healedTxs = [];
     for (const tx of state.transactions) {
       const catObj = state.categories.find(c => c.id === tx.category);
       const isIncomeCat = catObj && (catObj.type === 'income' || healedCatIds.has(catObj.id));
       const textLooksLikeSalary = INCOME_KEYWORD_REGEX.test(`${catObj?.name || ''} ${tx.subCategory || ''}`);
       if (tx.type !== 'income' && (isIncomeCat || textLooksLikeSalary)) {
         tx.type = 'income';
+        tx.updatedAt = Date.now();
         if (catObj && catObj.type !== 'income') {
           catObj.type = 'income';
           metaChanged = true;
         }
         await idbPut('transactions', tx);
+        healedTxs.push(tx);
       }
     }
+    if (healedTxs.length) await queueCloudChangesBulk(healedTxs);
 
     if (metaChanged) {
       await saveMetaToIDB();
@@ -3712,6 +3715,7 @@ document.addEventListener('DOMContentLoaded', async () => {
       return !bad;
     });
 
+    const cleanedTxs = [];
     state.transactions.forEach(t => {
       const m = (t.merchant || '').trim();
       if (!m) return;
@@ -3719,10 +3723,13 @@ document.addEventListener('DOMContentLoaded', async () => {
       if (matchesSub || isNonMerchantLabel(m, catNames)) {
         if (!t.subCategory && m) t.subCategory = m;
         t.merchant = '';
+        t.updatedAt = Date.now();
         cleanedCount++;
+        cleanedTxs.push(t);
         idbPut('transactions', t).catch(() => {});
       }
     });
+    if (cleanedTxs.length) queueCloudChangesBulk(cleanedTxs).catch(() => {});
 
     if (cleanedCount > 0) {
       saveMetaToIDB().catch(() => {});
@@ -4110,14 +4117,16 @@ document.addEventListener('DOMContentLoaded', async () => {
         const localTx = localMap.get(remId);
 
         if (rem.deleted) {
-          if (localTx && remUpdated >= (Number(localTx.updatedAt) || 0)) {
-            await idbDelete('transactions', remId);
+          if (remUpdated >= (Number(localTx?.updatedAt) || 0)) {
+            const tomb = localTx ? { ...localTx, deleted: true, updatedAt: remUpdated } : { ...rem, deleted: true, updatedAt: remUpdated };
+            await idbPut('transactions', tomb);
             await idbDelete('attachments', remId);
-            localMap.delete(remId);
+            localMap.set(remId, tomb);
             changedLocal = true;
           }
           continue;
         }
+        if (localTx && localTx.deleted && remUpdated <= (Number(localTx.updatedAt) || 0)) continue;
 
         const cleanRem = sanitizeTransactionRecord(rem, i, 'family');
         if (!cleanRem) continue;
@@ -4816,7 +4825,8 @@ document.addEventListener('DOMContentLoaded', async () => {
     }
 
     document.querySelectorAll('[data-tx-sort]').forEach(b => b.classList.toggle('is-active', b.dataset.txSort === ui.txSort));
-    document.querySelectorAll('[data-type-filter]').forEach(b => b.classList.toggle('is-active', b.dataset.typeFilter === ui.typeFilter));
+    const tfBtn = document.getElementById('btn-type-filter-cycle');
+    if (tfBtn) { tfBtn.textContent = ui.typeFilter === 'income' ? '收入' : (ui.typeFilter === 'expense' ? '支出' : '全部'); tfBtn.classList.toggle('is-active', ui.typeFilter !== 'ALL'); }
     const gbpOf = (t) => (Number(t.amount) || 0) * (Number(t.rateToGBP) > 0 ? Number(t.rateToGBP) : (state.currencies[t.currency]?.rateToGBP || 1));
     const txSeq = (t) => { const m = String(t.id || '').match(/(\d{13})/); return m ? Number(m[1]) : (Number(t.updatedAt) || 0); };
     const sorted = [...filteredList].sort((a, b) => {
@@ -5736,6 +5746,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     ui.merchantManageMode = false;
     ui._catTouched = !!tx;
     ui._currencyTouched = !!tx;
+    ui._typeTouched = !!tx;
     hideCatEditor();
     hideMerchantEditor();
 
@@ -6227,6 +6238,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         }
       }
       // Also update already-materialized future instances >= txDate
+      const changedFutureItems = [];
       for (const item of state.transactions) {
         if (item.recurringRuleId === ruleId && item.id !== existingTx.id && item.date >= txDate) {
           item.type = draft.type;
@@ -6239,9 +6251,10 @@ document.addEventListener('DOMContentLoaded', async () => {
           item.note = document.getElementById('input-note').value.trim();
           item.updatedAt = Date.now();
           await idbPut('transactions', item);
-          state.syncOutbox.push(item);
+          changedFutureItems.push(item);
         }
       }
+      if (changedFutureItems.length) await queueCloudChangesBulk(changedFutureItems);
     } else if (existingTx && !ruleId && draft.recurringFreq && draft.recurringFreq !== 'none') {
       ruleId = `r_${Date.now()}`;
       state.recurringRules.push({
@@ -6602,9 +6615,9 @@ document.addEventListener('DOMContentLoaded', async () => {
       renderHome();
       return;
     }
-    const typeBtn = e.target.closest('[data-type-filter]');
+    const typeBtn = e.target.closest('#btn-type-filter-cycle');
     if (typeBtn) {
-      ui.typeFilter = typeBtn.dataset.typeFilter;
+      ui.typeFilter = ui.typeFilter === 'ALL' ? 'income' : (ui.typeFilter === 'income' ? 'expense' : 'ALL');
       renderHome();
       return;
     }
@@ -7173,6 +7186,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     const btn = e.target.closest('.type-seg-btn');
     if (!btn) return;
     draft.type = btn.dataset.val;
+    ui._typeTouched = true;
     const sortedCats = getSortedCategories(draft.type);
     if (sortedCats[0]) draft.category = sortedCats[0].id;
     hideCatEditor();
@@ -7231,12 +7245,16 @@ document.addEventListener('DOMContentLoaded', async () => {
           async () => {
             state.categories = state.categories.filter(c => c.id !== catId);
             const fallbackId = catObj.type === 'income' ? 'other_in' : 'uncategorized';
+            const reassigned = [];
             for (const tx of state.transactions) {
               if (tx.category === catId) {
                 tx.category = fallbackId;
+                tx.updatedAt = Date.now();
                 await idbPut('transactions', tx);
+                reassigned.push(tx);
               }
             }
+            if (reassigned.length) await queueCloudChangesBulk(reassigned);
             if (draft.category === catId) {
               draft.category = fallbackId;
             }
@@ -7356,8 +7374,8 @@ document.addEventListener('DOMContentLoaded', async () => {
         if (!ui._catTouched) {
           const catObj = state.categories.find(c => c.id === found.category);
           if (catObj) {
-            draft.type = catObj.type;
-            draft.category = found.category;
+            if (!ui._typeTouched) draft.type = catObj.type;
+            if (catObj.type === draft.type) draft.category = found.category;
           }
         }
         if (!ui._currencyTouched && found.currency && state.currencies[found.currency]) {
@@ -7902,6 +7920,7 @@ document.addEventListener('DOMContentLoaded', async () => {
       `此操作僅移除【${spLabel}】空間的收支記錄與附圖，不會影響其他空間。`,
       async () => {
         const toRemove = getSpaceTransactions(targetSp);
+        const clearTombstones = [];
         for (const tx of toRemove) {
           await idbDelete('transactions', tx.id);
           await idbDelete('attachments', tx.id);
@@ -7910,8 +7929,9 @@ document.addEventListener('DOMContentLoaded', async () => {
             URL.revokeObjectURL(attachmentUrlCache.get(tx.id));
             attachmentUrlCache.delete(tx.id);
           }
-          state.syncOutbox.push({ ...tx, deleted: true, updatedAt: Date.now() });
+          clearTombstones.push({ ...tx, deleted: true, updatedAt: Date.now() });
         }
+        if (clearTombstones.length) await queueCloudChangesBulk(clearTombstones);
         state.transactions = state.transactions.filter(t => normalizeSpaceKey(t.space, 'gutson') !== targetSp);
         // Soft-delete rules so cloud peers stop regenerating them
         state.recurringRules = (state.recurringRules || []).map(r => {
@@ -8257,10 +8277,9 @@ document.addEventListener('DOMContentLoaded', async () => {
         tx.updatedAt = Date.now();
         await idbPut('transactions', tx);
         state.transactions.push(tx);
-        state.syncOutbox.push(tx);
       }
       await saveMetaToIDB();
-      if (state.syncUrl) syncWithGoogleSheet(true);
+      if (candidates.length) await queueCloudChangesBulk(candidates);
 
       if (latestImportedYM && !getMonthTransactions().length) {
         const [y, m] = latestImportedYM.split('-');
