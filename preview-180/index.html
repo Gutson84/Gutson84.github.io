@@ -2370,7 +2370,7 @@
     /* v1.8.30: amount row structural alignment (grid, fixed row height) */
     .amount-stage { display: grid !important; grid-template-columns: auto auto 1fr; align-items: center; height: 60px; box-sizing: border-box; }
     .amount-stage .type-segment-mini, .amount-stage .currency-pill { height: 44px !important; box-sizing: border-box !important; align-self: center; margin: 0 !important; transform: none !important; }
-    .amount-stage .type-segment-mini { display: flex; align-items: stretch; }
+    .amount-stage .type-segment-mini { display: grid; grid-template-columns: 1fr 1fr; align-items: stretch; }
     .amount-stage .type-segment-mini .type-seg-btn { height: auto !important; display: flex; align-items: center; justify-content: center; }
     .amount-stage .currency-pill { display: inline-flex; align-items: center; justify-content: center; }
     .amount-stage .amount-display-wrap { height: 44px; align-self: center; }
@@ -3031,7 +3031,7 @@
 
 <script>
 document.addEventListener('DOMContentLoaded', async () => {
-  const APP_VERSION = 'Gutsmoney v1.8.31';
+  const APP_VERSION = 'Gutsmoney v1.8.32';
   const DEFAULT_SYNC_URL = ''; // sync URL is per-device (Settings > 雲端同步); never hardcode it in a hosted file
 
   /* ================= LOCAL TIMEZONE HELPERS (Avoid UTC day shift) ================= */
