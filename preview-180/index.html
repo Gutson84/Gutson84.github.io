@@ -2311,8 +2311,8 @@
     .tx-item.removing { animation: txOut 0.26s ease-in both; overflow: hidden; }
     @keyframes txOut { to { opacity: 0; transform: translateX(24px); max-height: 0; margin-bottom: 0; padding-top: 0; padding-bottom: 0; } }
 
-    html, body { overflow-x: hidden; }
-    .app-shell { max-width: 100vw; overflow-x: hidden; }
+    body { overflow-x: clip; }
+    .app-shell { max-width: 480px; margin-inline: auto; }
     .ff-subcard-amt { overflow-wrap: break-word; }
 
     /* v1.8.15 layout hardening: dock can never fall into flex flow again */
@@ -2975,7 +2975,7 @@
 
 <script>
 document.addEventListener('DOMContentLoaded', async () => {
-  const APP_VERSION = 'Gutsmoney v1.8.15';
+  const APP_VERSION = 'Gutsmoney v1.8.17';
   const DEFAULT_SYNC_URL = ''; // sync URL is per-device (Settings > 雲端同步); never hardcode it in a hosted file
 
   /* ================= LOCAL TIMEZONE HELPERS (Avoid UTC day shift) ================= */
@@ -4561,6 +4561,10 @@ document.addEventListener('DOMContentLoaded', async () => {
     // Serialize outbox mutations to avoid lost updates under concurrent deletes/saves
     outboxWriteChain = outboxWriteChain.then(async () => {
       const payload = { ...recordObj, updatedAt: Number(recordObj.updatedAt) || Date.now() };
+      if (payload.deleted) {
+        payload._holdUntil = Date.now() + 60000;
+        setTimeout(() => { if (state.syncUrl) syncWithGoogleSheet(true); }, 60500);
+      }
       const idx = state.syncOutbox.findIndex(item => item.id === payload.id);
       if (idx !== -1) state.syncOutbox[idx] = payload;
       else state.syncOutbox.push(payload);
@@ -4625,10 +4629,11 @@ document.addEventListener('DOMContentLoaded', async () => {
 
     try {
       // Lightweight main sync — never embed HD base64 in the primary batch
-      const pendingBatch = state.syncOutbox.map(item => {
+      const pendingBatch = state.syncOutbox.filter(item => !item._holdUntil || item._holdUntil <= Date.now()).map(item => {
         const copy = { ...item };
         delete copy.hdImageBase64;
         delete copy._pendingHdDataUrl;
+        delete copy._holdUntil;
         return copy;
       });
       let res;
@@ -8833,6 +8838,28 @@ document.addEventListener('DOMContentLoaded', async () => {
           showToast('備份檔案格式不符');
           return;
         }
+        const currentCount = getSpaceTransactions(targetSp).length;
+        const proceedBtn = document.getElementById('btn-confirm-proceed');
+        const origProceedText = proceedBtn.textContent;
+        proceedBtn.textContent = '確認還原';
+        openConfirm(`還原【${spLabel}】空間？`, `將以備份檔 ${parsed.transactions.length} 筆取代【${spLabel}】空間現有 ${currentCount} 筆記錄，其他空間不受影響。還原前建議先匯出備份。`, async () => {
+          proceedBtn.textContent = origProceedText;
+          await doSpaceRestore(parsed, targetSp, spLabel);
+        });
+        const cancelBtn = document.getElementById('btn-confirm-cancel');
+        const restoreText = () => { proceedBtn.textContent = origProceedText; cancelBtn.removeEventListener('click', restoreText); };
+        cancelBtn.addEventListener('click', restoreText);
+        return;
+      } catch {
+        showToast('備份檔案解析失敗');
+      }
+    };
+    reader.readAsText(file);
+    e.target.value = '';
+  });
+
+  async function doSpaceRestore(parsed, targetSp, spLabel) {
+      try {
         // Restore familyFund config only if local does not already have configured familyFund
         if (parsed.familyFund && typeof parsed.familyFund === 'object') {
           const localFund = loadFamilyFundFromLocalStorage() || state.familyFund;
@@ -8918,12 +8945,8 @@ document.addEventListener('DOMContentLoaded', async () => {
         showToast(`已獨立還原【${spLabel}】空間共 ${restored.length} 筆資料`);
       } catch {
         showToast('備份檔案解析失敗');
-      } finally {
-        e.target.value = '';
       }
-    };
-    reader.readAsText(file);
-  });
+  }
 
   /* 智慧合併同步包（無損增量合併，按 id 與 updatedAt 歸入對應空間，絕不覆蓋他空間） */
   document.getElementById('input-json-merge').addEventListener('change', (e) => {
