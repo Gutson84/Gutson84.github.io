@@ -3011,7 +3011,7 @@
 
 <script>
 document.addEventListener('DOMContentLoaded', async () => {
-  const APP_VERSION = 'Gutsmoney v1.8.25';
+  const APP_VERSION = 'Gutsmoney v1.8.26';
   const DEFAULT_SYNC_URL = ''; // sync URL is per-device (Settings > 雲端同步); never hardcode it in a hosted file
 
   /* ================= LOCAL TIMEZONE HELPERS (Avoid UTC day shift) ================= */
@@ -6139,13 +6139,13 @@ document.addEventListener('DOMContentLoaded', async () => {
   function renderRecurringPage() {
     const spaceLabel = SPACE_LABELS[state.activeSpace] || '家庭';
     const badgeEl = document.getElementById('recurring-page-space-badge');
-    if (badgeEl) badgeEl.textContent = spaceLabel;
+    if (badgeEl) badgeEl.textContent = '全部帳本';
 
     const container = document.getElementById('recurring-subpage-content');
     if (!container) return;
 
     const freqNames = { weekly: '每週', biweekly: '每兩週', monthly: '每月', yearly: '每年' };
-    const spaceRules = (state.recurringRules || []).filter(r => r && !r.deleted && normalizeSpaceKey(r.space, 'family') === state.activeSpace);
+    const spaceRules = (state.recurringRules || []).filter(r => r && !r.deleted);
     const activeRules = spaceRules.filter(r => r.active !== false);
     const pausedRules = spaceRules.filter(r => r.active === false);
 
@@ -6179,6 +6179,7 @@ document.addEventListener('DOMContentLoaded', async () => {
               </div>
               <div class="tx-sub">
                 <span class="badge-dot" style="font-weight:600;">${freqNames[r.freq] || r.freq}</span>
+                <span class="badge-dot" style="font-weight:600;">${escapeHTML(SPACE_LABELS[normalizeSpaceKey(r.space, 'family')] || '家庭')}</span>
                 <span>· ${escapeHTML(cat.name)}</span>
                 ${r.account ? `<span>· ${escapeHTML(r.account)}</span>` : ''}
               </div>
@@ -6247,7 +6248,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     const recCountEl = document.getElementById('recurring-rules-count');
     const recSummaryEl = document.getElementById('recurring-rules-summary');
     if (recCountEl) {
-      const spaceRules = (state.recurringRules || []).filter(r => r && !r.deleted && normalizeSpaceKey(r.space, 'family') === state.activeSpace);
+      const spaceRules = (state.recurringRules || []).filter(r => r && !r.deleted);
       const activeRules = spaceRules.filter(r => r.active !== false);
       recCountEl.textContent = `${activeRules.length} 條啟用`;
       if (recSummaryEl) {
@@ -8260,6 +8261,7 @@ document.addEventListener('DOMContentLoaded', async () => {
           <span class="manage-count">${count} 筆</span>
           <button type="button" class="manage-btn" data-manage-action="sub-rename" data-cat="${escapeHTML(catId)}" data-name="${escapeHTML(name)}">更名</button>
           <button type="button" class="manage-btn" data-manage-action="sub-merge" data-cat="${escapeHTML(catId)}" data-name="${escapeHTML(name)}">合併</button>
+          <button type="button" class="manage-btn" data-manage-action="sub-to-merch" data-cat="${escapeHTML(catId)}" data-name="${escapeHTML(name)}">轉商戶</button>
           <button type="button" class="manage-btn danger" data-manage-action="sub-delete" data-cat="${escapeHTML(catId)}" data-name="${escapeHTML(name)}">刪除</button>
         </div>`).join('');
       return `<section class="soft-card settings-group-card"><div class="title-md" style="padding-top:10px;">${escapeHTML(cat.name)} · 子類別</div>${rows}
@@ -8276,6 +8278,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         <span class="manage-count">${merchCounts[name] || 0} 筆</span>
         <button type="button" class="manage-btn" data-manage-action="merch-rename" data-name="${escapeHTML(name)}">更名</button>
         <button type="button" class="manage-btn" data-manage-action="merch-merge" data-name="${escapeHTML(name)}">合併</button>
+        <button type="button" class="manage-btn" data-manage-action="merch-to-sub" data-name="${escapeHTML(name)}">轉子類別</button>
         <button type="button" class="manage-btn danger" data-manage-action="merch-delete" data-name="${escapeHTML(name)}">刪除</button>
       </div>`).join('');
     wrap.innerHTML = `
@@ -8298,6 +8301,30 @@ document.addEventListener('DOMContentLoaded', async () => {
     const countSub = () => state.transactions.filter(tx => !tx.deleted && inSpace(tx) && tx.category === catId && (tx.subCategory || '').trim() === name).length;
     const countMerch = () => state.transactions.filter(tx => !tx.deleted && inSpace(tx) && (tx.merchant || '').trim().toLowerCase() === name.toLowerCase()).length;
 
+    if (action === 'sub-to-merch') {
+      const n = countSub();
+      const clash = state.transactions.filter(tx => !tx.deleted && inSpace(tx) && tx.category === catId && (tx.subCategory || '').trim() === name && (tx.merchant || '').trim() && (tx.merchant || '').trim().toLowerCase() !== name.toLowerCase()).length;
+      openConfirm(`將子類別「${name}」轉做商戶？`, `會更新 ${n} 筆明細：子類別搬去商戶欄並清空子類別（分類保留）。${clash ? `其中 ${clash} 筆已有其他商戶，會被「${name}」覆寫。` : ''}完成後同步上雲。`, async () => {
+        const done = await bulkUpdateTxs(tx => inSpace(tx) && tx.category === catId && (tx.subCategory || '').trim() === name, tx => { tx.merchant = name; tx.subCategory = ''; });
+        if (!state.merchants.some(m => m.name.toLowerCase() === name.toLowerCase())) {
+          state.merchants.unshift({ name, category: catId, currency: state.defaultCurrency || 'GBP' });
+          await saveMetaToIDB();
+        }
+        renderManagePage(); renderAll(); showToast(`已轉換 ${done} 筆明細`);
+      });
+      return;
+    }
+    if (action === 'merch-to-sub') {
+      const n = countMerch();
+      const clash = state.transactions.filter(tx => !tx.deleted && inSpace(tx) && (tx.merchant || '').trim().toLowerCase() === name.toLowerCase() && (tx.subCategory || '').trim() && (tx.subCategory || '').trim().toLowerCase() !== name.toLowerCase()).length;
+      openConfirm(`將商戶「${name}」轉做子類別？`, `會更新 ${n} 筆明細：商戶名搬去子類別欄並清空商戶（每筆分類保留不變）。${clash ? `其中 ${clash} 筆已有其他子類別，會被「${name}」覆寫。` : ''}完成後同步上雲。`, async () => {
+        const done = await bulkUpdateTxs(tx => inSpace(tx) && (tx.merchant || '').trim().toLowerCase() === name.toLowerCase(), tx => { tx.subCategory = name; tx.merchant = ''; });
+        state.merchants = state.merchants.filter(m => m.name.toLowerCase() !== name.toLowerCase());
+        await saveMetaToIDB();
+        renderManagePage(); renderAll(); showToast(`已轉換 ${done} 筆明細`);
+      });
+      return;
+    }
     if (action === 'sub-add') {
       showToast('子類別會喺你下次入數選用時建立；直接喺入數畫面打新名即可');
       return;
