@@ -2417,7 +2417,7 @@
 
 <script>
 document.addEventListener('DOMContentLoaded', async () => {
-  const APP_VERSION = 'Gutsmoney v1.8.44';
+  const APP_VERSION = 'Gutsmoney v1.8.45';
   const DEFAULT_SYNC_URL = ''; // sync URL is per-device (Settings > 雲端同步); never hardcode it in a hosted file
 
   /* ================= LOCAL TIMEZONE HELPERS (Avoid UTC day shift) ================= */
@@ -4066,8 +4066,10 @@ document.addEventListener('DOMContentLoaded', async () => {
         delete copy._holdUntil;
         return copy;
       });
+      const rulesJson = JSON.stringify(state.recurringRules || []);
+      const rulesDirty = rulesJson !== (state._lastSyncedRulesJson || '');
       let res;
-      if (pendingBatch.length > 0) {
+      if (pendingBatch.length > 0 || rulesDirty) {
         res = await fetch(state.syncUrl, {
           method: 'POST',
           headers: { 'Content-Type': 'text/plain;charset=utf-8' },
@@ -4083,6 +4085,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         throw new Error('Invalid response');
       }
 
+      state._lastSyncedRulesJson = rulesJson;
       // Remove flushed outbox items whose updatedAt <= sent version
       const sentMap = new Map(pendingBatch.map(r => [r.id, r.updatedAt]));
       state.syncOutbox = state.syncOutbox.filter(item => {
@@ -5721,6 +5724,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     ui.catManageMode = false;
     ui.merchantManageMode = false;
     ui._catTouched = !!tx;
+    ui._currencyTouched = !!tx;
     hideCatEditor();
     hideMerchantEditor();
 
@@ -6387,7 +6391,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     if (!key) return;
     const matches = state.transactions.filter(t =>
       t.id !== editedRecord.id &&
-      normalizeSpaceKey(t.space, 'gutson') === editedRecord.space &&
+      normalizeSpaceKey(t.space, editedRecord.space) === editedRecord.space &&
       normalizeMerchantKey(t.merchant) === key &&
       t.category !== newCat
     ).sort((a, b) => (b.date || '').localeCompare(a.date || ''));
@@ -7162,12 +7166,14 @@ document.addEventListener('DOMContentLoaded', async () => {
     const codes = Object.keys(state.currencies);
     const idx = codes.indexOf(draft.currency);
     draft.currency = codes[(idx + 1) % codes.length];
+    ui._currencyTouched = true;
     syncSheetUI();
   });
   document.getElementById('currency-bar').addEventListener('click', (e) => {
     const chip = e.target.closest('[data-cur-code]');
     if (!chip) return;
     draft.currency = chip.dataset.curCode;
+    ui._currencyTouched = true;
     syncSheetUI();
   });
 
@@ -7334,7 +7340,7 @@ document.addEventListener('DOMContentLoaded', async () => {
             draft.category = found.category;
           }
         }
-        if (found.currency && state.currencies[found.currency]) {
+        if (!ui._currencyTouched && found.currency && state.currencies[found.currency]) {
           draft.currency = found.currency;
         }
       }
@@ -8524,10 +8530,11 @@ document.addEventListener('DOMContentLoaded', async () => {
           parsed.recurringRules.forEach(r => {
             if (!r || !r.id) return;
             const local = ruleMap.get(r.id);
-            const packWins = !local || (Number(r.updatedAt) || 0) > (Number(local.updatedAt) || 0) || (local.deleted && !r.deleted);
+            const reviveCase = local && local.deleted && !r.deleted && (Number(r.updatedAt) || 0) <= (Number(local.updatedAt) || 0);
+            const packWins = !local || (Number(r.updatedAt) || 0) > (Number(local.updatedAt) || 0) || reviveCase;
             if (packWins) {
-              // user-initiated merge: stamp now so a later sync pull cannot undo the revive
-              ruleMap.set(r.id, { ...r, updatedAt: Math.max(Number(r.updatedAt) || 0, Date.now()) });
+              // stamp now only when reviving, so a later sync pull cannot undo it
+              ruleMap.set(r.id, reviveCase ? { ...r, updatedAt: Date.now() } : r);
             }
           });
           state.recurringRules = [...ruleMap.values()];
