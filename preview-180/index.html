@@ -2275,8 +2275,7 @@
     .nav-tab { position: relative; z-index: 1; transition: color 0.25s ease; }
     .nav-tab .svg-icon { transition: transform 0.3s var(--ease-spring); }
     .nav-tab.active .svg-icon { transform: translateY(-1px) scale(1.08); }
-    .bottom-dock { position: relative; }
-    .dock-pill { position: absolute; top: 8px; left: 0; height: calc(100% - 16px); border-radius: 18px; background: var(--accent-soft); transition: transform 0.38s var(--ease-spring), width 0.38s var(--ease-spring); z-index: 0; pointer-events: none; }
+    .dock-pill { position: absolute; top: 6px; left: 6px; height: calc(100% - 12px); border-radius: 18px; background: var(--accent-soft); transition: transform 0.38s var(--ease-spring), width 0.38s var(--ease-spring); z-index: 0; pointer-events: none; }
     .nav-tab.active { background: transparent; }
     @keyframes txIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
     .tx-item { animation: txIn 0.34s var(--ease-spring) both; }
@@ -2970,7 +2969,7 @@
 
 <script>
 document.addEventListener('DOMContentLoaded', async () => {
-  const APP_VERSION = 'Gutsmoney v1.8.13';
+  const APP_VERSION = 'Gutsmoney v1.8.14';
   const DEFAULT_SYNC_URL = ''; // sync URL is per-device (Settings > 雲端同步); never hardcode it in a hosted file
 
   /* ================= LOCAL TIMEZONE HELPERS (Avoid UTC day shift) ================= */
