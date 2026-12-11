@@ -2998,7 +2998,7 @@
 
 <script>
 document.addEventListener('DOMContentLoaded', async () => {
-  const APP_VERSION = 'Gutsmoney v1.8.21';
+  const APP_VERSION = 'Gutsmoney v1.8.22';
   const DEFAULT_SYNC_URL = ''; // sync URL is per-device (Settings > 雲端同步); never hardcode it in a hosted file
 
   /* ================= LOCAL TIMEZONE HELPERS (Avoid UTC day shift) ================= */
@@ -4371,7 +4371,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     return [...map.values()].sort((a, b) => (b.count - a.count) || (a.order - b.order));
   }
 
-  const BADGE_PALETTE = { food:'#A65D47', utility:'#3F7356', car:'#5B6B82', transport:'#6B7A6E', leisure:'#8A6B7E', personal:'#9C5F74', fee:'#5E6E8A', uncategorized:'#7A756B', salary:'#2F6F4E', other_in:'#4A7A52', family_contrib:'#8F6A2E' };
+  const BADGE_PALETTE = { food:'#B07A63', utility:'#6E8B74', car:'#7C8798', transport:'#86927F', leisure:'#9C8494', personal:'#A87E8C', fee:'#7E8CA3', uncategorized:'#948D7F', salary:'#5F8266', other_in:'#72917A', family_contrib:'#A98A54' };
   const ICONS_A = {"restaurant": "<path d=\"M8 3v10M12 3v10M16 3v6a2 2 0 0 1-2 2h-4a2 2 0 0 1-2-2V3M12 13v8\"/>", "cafe": "<path d=\"M6 10h10a2 2 0 0 1 2 2v2a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5v-2a2 2 0 0 1 2-2zM18 11h2a2 2 0 0 1 2 2v1a3 3 0 0 1-3 3h-1M6 4h12\"/>", "supermarket": "<path d=\"M4 7h16l-2 10H6L4 7zM3 4h3l2 3M9 11v4M15 11v4\"/>", "parking": "<path d=\"M5 3h7a4 4 0 0 1 4 4v0a4 4 0 0 1-4 4H5V3zM5 11v10M9 7h3\"/>", "fuel": "<path d=\"M4 6a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v14H4V6zM16 9h2a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2h-2M8 10h4M8 14h4\"/>", "transit": "<path d=\"M5 6a3 3 0 0 1 3-3h8a3 3 0 0 1 3 3v9a3 3 0 0 1-3 3H8a3 3 0 0 1-3-3V6zM5 13h14M8 19l-2 2M16 19l2 2M7 8h2M15 8h2\"/>", "taxi": "<path d=\"M5 11l2-5h10l2 5M3 14h18v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4zM7 17a1 1 0 1 0 0-2 1 1 0 0 0 0 2zM17 17a1 1 0 1 0 0-2 1 1 0 0 0 0 2zM9 7h6\"/>", "home": "<path d=\"M3 10l9-7 9 7v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V10zM9 21v-6h6v6\"/>", "shopping": "<path d=\"M4 9h16l-1.5 11h-13L4 9zM9 9V7a3 3 0 0 1 6 0v2\"/>", "clothing": "<path d=\"M6 4l3 2a4 4 0 0 0 6 0l3-2 3 5-4 3v9a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2v-9L3 9l3-5z\"/>", "health": "<path d=\"M12 20.5C7 16.5 4 13.4 4 10a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 10c0 3.4-3 6.5-8 10.5zM5.5 12h3l1.5-2.5 2.5 5 1.5-2.5h4.5\"/>", "pharmacy": "<path d=\"M4 7a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7zM12 9v6M9 12h6\"/>", "entertainment": "<path d=\"M4 5h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2zM10 9l5 3-5 3V9z\"/>", "travel": "<path d=\"M2 16l20-8-8 8-3 5-2-3-5-2z\"/>", "education": "<path d=\"M12 3l10 5-10 5L2 8l10-5zM4 11.5V17c0 2 4 3 8 3s8-1 8-3v-5.5\"/>", "salary": "<path d=\"M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6\"/>", "transfer": "<path d=\"M7 7h10M13 3l4 4-4 4M17 17H7M11 21l-4-4 4-4\"/>", "gift": "<path d=\"M3 8h18v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8zM3 8h18V6a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v2zM12 4v17M12 4c-2-2-5-2-5 0s3 4 5 4c2 0 5-2 5-4s-3-2-5 0z\"/>", "subscription": "<path d=\"M4 6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6zM8 10h8M8 14h5\"/>", "car-repair": "<path d=\"M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.9 6.9a2.12 2.12 0 0 1-3-3l6.9-6.9a6 6 0 0 1 7.94-7.94l-3.77 3.77z\"/>", "insurance": "<path d=\"M12 3l9 4v7c0 5-4 8-9 9-5-1-9-4-9-9V7l9-4zM10 12l2 2 4-4\"/>", "pet": "<path d=\"M5 10a3 3 0 1 0 6 0 3 3 0 0 0-6 0zM13 10a3 3 0 1 0 6 0 3 3 0 0 0-6 0zM4 16a3 3 0 1 0 6 0 3 3 0 0 0-6 0zM14 16a3 3 0 1 0 6 0 3 3 0 0 0-6 0zM10 19a3 3 0 0 0 4 0\"/>", "other": "<path d=\"M5.5 10.2a1.8 1.8 0 1 0 0 3.6 1.8 1.8 0 0 0 0-3.6zM12 10.2a1.8 1.8 0 1 0 0 3.6 1.8 1.8 0 0 0 0-3.6zM18.5 10.2a1.8 1.8 0 1 0 0 3.6 1.8 1.8 0 0 0 0-3.6z\"/>", "elec": "<path d=\"M13 2L4 14h7l-2 8 11-12h-7z\"/>", "gas": "<path d=\"M12 3c-3.5 4.5-6 7.5-6 11.5a6 6 0 0 0 12 0C18 10.5 15.5 7.5 12 3zM12 17.5a2.5 2.5 0 0 1-2.5-2.5c0-1.5 1.2-2.8 2.5-4.5 1.3 1.7 2.5 3 2.5 4.5A2.5 2.5 0 0 1 12 17.5z\"/>", "water": "<path d=\"M12 3c-3 4.5-6 8-6 11.5a6 6 0 0 0 12 0C18 11 15 7.5 12 3z\"/>", "council": "<path d=\"M12 3L4 9.5h16L12 3zM7 12.5v6M12 12.5v6M17 12.5v6M4 20.5h16\"/>", "broadband": "<path d=\"M7.90 15.13A5 5 0 0 1 16.10 15.13M5.04 13.12A8.5 8.5 0 0 1 18.96 13.12M2.17 11.12A12 12 0 0 1 21.83 11.12M12 19.6a1.6 1.6 0 1 0 0-3.2 1.6 1.6 0 0 0 0 3.2z\"/>", "fee": "<path d=\"M6 3h12a1 1 0 0 1 1 1v15l-2-2-2 2-2-2-2 2-2-2-2 2-2-2V4a1 1 0 0 1 1-1zM9 8h6M9 12h6\"/>", "personal": "<path d=\"M12 4.8a3.2 3.2 0 1 0 0 6.4 3.2 3.2 0 0 0 0-6.4zM5 20.5v-.5a7 5.5 0 0 1 14 0v.5\"/>", "rent": "<path d=\"M7.5 3.3a4.2 4.2 0 1 0 0 8.4 4.2 4.2 0 0 0 0-8.4zM10.5 10.5L19.5 19.5M15 15l2.3-2.3M18 18l2.3-2.3\"/>", "toy": "<path d=\"M12 2.5v3M9 5.5h6a1.5 1.5 0 0 1 1.5 1.5v4a1.5 1.5 0 0 1-1.5 1.5H9A1.5 1.5 0 0 1 7.5 11V7A1.5 1.5 0 0 1 9 5.5zM10 9h.01M14 9h.01M7 14.5h10v4a1.5 1.5 0 0 1-1.5 1.5h-7A1.5 1.5 0 0 1 7 18.5v-4zM4.5 15v3.5M19.5 15v3.5M9.5 21.5v-1.5M14.5 21.5v-1.5\"/>", "gamepad": "<path d=\"M7 8h10a5 5 0 0 1 5 5v1.5a3.5 3.5 0 0 1-6.3 2.2L14 15h-4l-1.7 1.7A3.5 3.5 0 0 1 2 14.5V13a5 5 0 0 1 5-5zM7.5 11v3M6 12.5h3M16.5 11h.01M18.5 13.5h.01\"/>", "book": "<path d=\"M12 6c-2-1.8-5-2.5-8-2.5V19c3 0 6 .7 8 2.5 2-1.8 5-2.5 8-2.5V3.5C17 3.5 14 4.2 12 6zM12 6v15.5\"/>", "phone": "<path d=\"M8 2.5h8a2 2 0 0 1 2 2v15a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2v-15a2 2 0 0 1 2-2zM10.5 18.5h3\"/>", "invest": "<path d=\"M4 4v15a1 1 0 0 0 1 1h16M7 15l4-5 3.5 3L19 7M19 7h-4M19 7v4\"/>", "interest": "<path d=\"M7 5.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5zM17 13.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5zM18.5 4L5.5 20\"/>", "homegoods": "<path d=\"M5 11V8a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v3M3 13.5a1.5 1.5 0 0 1 3 0v2h12v-2a1.5 1.5 0 0 1 3 0v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4zM6 21.5v-2M18 21.5v-2\"/>", "refund": "<path d=\"M4 10h11a5 5 0 0 1 0 10H8M8 5l-4 5 4 5\"/>", "banknote": "<path d=\"M3 7a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7zM12 9.2a2.8 2.8 0 1 0 0 5.6 2.8 2.8 0 0 0 0-5.6zM6 8.5h.01M18 15.5h.01\"/>", "building": "<path d=\"M6 21V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v16M3.5 21h17M9.5 7h2M13.5 7h2M9.5 11h2M13.5 11h2M10.5 21v-3.5h3V21\"/>", "charity": "<path d=\"M12 20.5C7 16.5 4 13.4 4 10a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 10c0 3.4-3 6.5-8 10.5z\"/>"};
   const CAT_ICON_KEY = { food:'restaurant', utility:'elec', transport:'transit', car:'fuel', leisure:'shopping', salary:'salary', other_in:'banknote', family_contrib:'home', fee:'fee', personal:'personal', uncategorized:'other', rent_in:'rent', csv_income_refund:'refund' };
   const KEYWORD_ICON_RULES = [
@@ -4441,7 +4441,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     const mx = Math.max(r,g,b), mn = Math.min(r,g,b); let h = 0; const d = mx - mn;
     if (d) { if (mx===r) h = ((g-b)/d)%6; else if (mx===g) h = (b-r)/d+2; else h = (r-g)/d+4; h *= 60; if (h<0) h+=360; }
     const l0 = (mx+mn)/2; const s0 = d ? d/(1-Math.abs(2*l0-1)) : 0;
-    const sat = Math.min(s0, 0.38), li = Math.min(Math.max(l0, 0.32), 0.42);
+    const sat = Math.min(s0, 0.26), li = Math.min(Math.max(l0, 0.40), 0.48);
     const c = (1-Math.abs(2*li-1))*sat, x = c*(1-Math.abs(((h/60)%2)-1)), m = li-c/2;
     let rgb = [0,0,0];
     if (h<60) rgb=[c,x,0]; else if (h<120) rgb=[x,c,0]; else if (h<180) rgb=[0,c,x]; else if (h<240) rgb=[0,x,c]; else if (h<300) rgb=[x,0,c]; else rgb=[c,0,x];
@@ -4458,10 +4458,10 @@ document.addEventListener('DOMContentLoaded', async () => {
   }
 
   const SPACE_BADGE_META = {
-    family: { label: '共同', bg: '#E9ECEF', color: '#1F2124' },
-    gutson: { label: 'Gutson', bg: '#E6EEF6', color: '#1E4E79' },
-    sandy:  { label: 'Sandy',  bg: '#F5E8EF', color: '#7A3B5E' },
-    property: { label: '物業', bg: '#E2E9F0', color: '#2F475E' }
+    family: { label: '共同', bg: 'rgba(143,106,46,0.10)', color: '#7A5C28' },
+    gutson: { label: 'G', bg: 'rgba(63,107,82,0.12)', color: '#3F6B52' },
+    sandy:  { label: 'S', bg: 'rgba(156,74,60,0.11)', color: '#9C4A3C' },
+    property: { label: '物', bg: 'rgba(62,92,118,0.12)', color: '#3E5C76' }
   };
 
   let virtualProjectedTxs = [];
