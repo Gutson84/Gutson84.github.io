@@ -2264,6 +2264,51 @@
     .ff-sep { color: rgba(154,126,83,0.45); margin: 0 5px; font-weight: 400; }
     .dock-solid { fill: currentColor; stroke: none; }
     .nav-tab.active .dock-solid { fill: var(--accent-deep); }
+
+    /* ==== v1.8.12 micro-interactions ==== */
+    :root { --ease-press: cubic-bezier(0.25, 0.8, 0.35, 1); }
+    button, .chip, .nav-tab, .tx-item, .ff-subcard, .icon-chip, .key-btn, .settings-row-nav, .member-segment button, .type-seg-btn { -webkit-tap-highlight-color: transparent; }
+    .chip:active, .icon-chip:active, .member-segment button:active, .type-seg-btn:active, .settings-row-nav:active, .sort-pill:active, .filter-trigger:active { transform: scale(0.96); }
+    .chip, .icon-chip, .member-segment button, .type-seg-btn, .settings-row-nav, .sort-pill, .filter-trigger { transition: transform 0.12s var(--ease-press), background 0.2s ease, color 0.2s ease; }
+    .nav-tab { position: relative; z-index: 1; transition: color 0.25s ease; }
+    .nav-tab .svg-icon { transition: transform 0.3s var(--ease-spring); }
+    .nav-tab.active .svg-icon { transform: translateY(-1px) scale(1.08); }
+    .bottom-dock { position: relative; }
+    .dock-pill { position: absolute; top: 8px; left: 0; height: calc(100% - 16px); border-radius: 18px; background: var(--accent-soft); transition: transform 0.38s var(--ease-spring), width 0.38s var(--ease-spring); z-index: 0; pointer-events: none; }
+    .nav-tab.active { background: transparent; }
+    @keyframes txIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+    .tx-item { animation: txIn 0.34s var(--ease-spring) both; }
+    .tx-item:nth-child(1) { animation-delay: 0ms; } .tx-item:nth-child(2) { animation-delay: 30ms; }
+    .tx-item:nth-child(3) { animation-delay: 60ms; } .tx-item:nth-child(4) { animation-delay: 90ms; }
+    .tx-item:nth-child(5) { animation-delay: 120ms; } .tx-item:nth-child(6) { animation-delay: 150ms; }
+    .tx-item:nth-child(7) { animation-delay: 180ms; } .tx-item:nth-child(8) { animation-delay: 210ms; }
+    .tx-item:nth-child(9) { animation-delay: 240ms; } .tx-item:nth-child(10) { animation-delay: 270ms; }
+    .tx-item:nth-child(11) { animation-delay: 300ms; } .tx-item:nth-child(12) { animation-delay: 330ms; }
+    @keyframes chipPop { 0% { transform: scale(0.92); } 55% { transform: scale(1.06); } 100% { transform: scale(1); } }
+    .chip.selected { animation: chipPop 0.28s var(--ease-spring); }
+    @keyframes barGrow { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+    [data-yoy-month] div[style*="width:13px"], .trend-bar-fill { transform-origin: bottom; animation: barGrow 0.55s var(--ease-spring) both; }
+    @keyframes donutIn { from { opacity: 0; transform: scale(0.92); } to { opacity: 1; transform: scale(1); } }
+    .chart-card svg { animation: donutIn 0.5s var(--ease-spring) both; }
+    body { transition: background-color 0.45s ease; }
+    body.space-fading .app-shell { animation: spaceFade 0.45s ease both; }
+    @keyframes spaceFade { from { opacity: 0.55; } to { opacity: 1; } }
+    .fab-add-corner { transition: transform 0.15s var(--ease-press), background 0.25s ease; }
+    .fab-add-corner.fab-success { background: #4A7A52; }
+    .fab-add-corner.fab-success svg { animation: chipPop 0.3s var(--ease-spring); }
+    #add-sheet.open .amount-stage, #add-sheet.open .remark-row, #add-sheet.open .extras-row { animation: txIn 0.36s var(--ease-spring) both; }
+    #add-sheet.open .remark-row { animation-delay: 60ms; }
+    #add-sheet.open .extras-row { animation-delay: 120ms; }
+    .sheet-backdrop.open .sheet-panel { animation: slideUp 0.38s var(--ease-spring) both; }
+    .undo-toast { animation: txIn 0.3s var(--ease-spring) both; }
+    .ff-bar-fill { transition: width 0.6s var(--ease-spring); }
+    .ff-subcard { transition: transform 0.15s var(--ease-press), box-shadow 0.25s ease; }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: 0.01ms !important; animation-delay: 0ms !important; transition-duration: 0.01ms !important; }
+    }
+
+    .tx-item.removing { animation: txOut 0.26s ease-in both; overflow: hidden; }
+    @keyframes txOut { to { opacity: 0; transform: translateX(24px); max-height: 0; margin-bottom: 0; padding-top: 0; padding-bottom: 0; } }
 </style>
 </head>
 <body>
@@ -2574,7 +2619,7 @@
 </div>
 
 <!-- Floating Bottom Dock -->
-<nav class="bottom-dock">
+<nav class="bottom-dock"><span class="dock-pill" id="dock-pill"></span>
   <button type="button" class="nav-tab active" data-view="home" id="nav-home">
     <svg class="svg-icon dock-solid" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M3 9c2.4 1.6 4 2.4 5.2 2.9A5.2 4.2 0 0 1 15.8 11.9C17 11.4 18.6 10.6 21 9l-1.3 7.6a3 3 0 0 1-3 2.4H7.3a3 3 0 0 1-3-2.4L3 9zM7.6 12.6Q12 15.4 16.4 12.6L16.4 13.5Q12 16.3 7.6 13.5z"/></svg>
     <span>總覽</span>
@@ -2919,7 +2964,7 @@
 
 <script>
 document.addEventListener('DOMContentLoaded', async () => {
-  const APP_VERSION = 'Gutsmoney v1.8.11';
+  const APP_VERSION = 'Gutsmoney v1.8.12';
   const DEFAULT_SYNC_URL = ''; // sync URL is per-device (Settings > 雲端同步); never hardcode it in a hosted file
 
   /* ================= LOCAL TIMEZONE HELPERS (Avoid UTC day shift) ================= */
@@ -4839,7 +4884,12 @@ document.addEventListener('DOMContentLoaded', async () => {
   }
 
   function renderAll(animateDir = null) {
+    const _prevSpace = document.body.dataset.space;
     document.body.dataset.space = state.activeSpace || 'family';
+    if (_prevSpace && _prevSpace !== document.body.dataset.space) {
+      document.body.classList.add('space-fading');
+      setTimeout(() => document.body.classList.remove('space-fading'), 450);
+    }
     const _fab = document.getElementById('btn-fab-add'); const _dock = document.querySelector('.bottom-dock'); if (_fab && _dock && _fab.parentNode !== _dock) _dock.appendChild(_fab);
     try {
       updateSpaceSwitcherAppearance();
@@ -5095,7 +5145,8 @@ document.addEventListener('DOMContentLoaded', async () => {
     const negArrowHtml = heroValueGBP < 0
       ? `<span style="display:inline-flex;align-items:center;margin-right:3px;"><svg class="svg-icon" style="width:24px;height:24px;stroke-width:2.4;" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><polyline points="19 12 12 19 5 12"/></svg></span>`
       : '';
-    heroEl.innerHTML = `${negArrowHtml}£${fmtNumSmart(Math.abs(heroValueGBP))}`;
+    heroEl.innerHTML = `${negArrowHtml}<span id="hero-num">£${fmtNumSmart(Math.abs(heroValueGBP))}</span>`;
+    countUp(document.getElementById('hero-num'), Math.abs(heroValueGBP), (v) => `£${fmtNumSmart(v)}`);
     heroEl.style.color = heroValueGBP < 0 ? 'var(--expense-tone)' : 'var(--text-primary)';
 
     // 副行：家庭 = 本月收支淨額（全 spaces）；個人 = 累計結餘
@@ -5387,6 +5438,28 @@ document.addEventListener('DOMContentLoaded', async () => {
     });
   }
 
+  function moveDockPill() {
+    const pill = document.getElementById('dock-pill');
+    const active = document.querySelector('.nav-tab.active');
+    if (!pill || !active) return;
+    pill.style.width = active.offsetWidth + 'px';
+    pill.style.transform = `translateX(${active.offsetLeft}px)`;
+  }
+  function countUp(el, toVal, fmt) {
+    if (!el) return;
+    const from = parseFloat(el.dataset.countVal || '0');
+    const to = Number(toVal) || 0;
+    el.dataset.countVal = String(to);
+    if (Math.abs(to - from) < 0.005 || window.matchMedia('(prefers-reduced-motion: reduce)').matches) { el.textContent = fmt(to); return; }
+    const t0 = performance.now(); const DUR = 600;
+    const step = (t) => {
+      const k = Math.min(1, (t - t0) / DUR);
+      const e = 1 - Math.pow(1 - k, 3);
+      el.textContent = fmt(from + (to - from) * e);
+      if (k < 1) requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+  }
   function switchView(view) {
     document.querySelectorAll('.view-section').forEach(el => el.classList.remove('active'));
     document.querySelectorAll('.nav-tab').forEach(el => el.classList.remove('active'));
@@ -5395,6 +5468,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     const navKey = view === 'recurring' ? 'data' : view;
     const navBtn = document.getElementById(`nav-${navKey}`);
     if (navBtn) navBtn.classList.add('active');
+    moveDockPill();
     const topBar = document.getElementById('global-top-bar');
     if (topBar) topBar.classList.toggle('hidden', view === 'data' || view === 'recurring');
     if (view === 'stats') renderStats();
@@ -7163,7 +7237,17 @@ document.addEventListener('DOMContentLoaded', async () => {
   /* v1.8.7 save undo (8s) */
   let undoState = null;
   let undoTimer = null;
+  function fabSuccessMorph() {
+    const fab = document.getElementById('btn-fab-add');
+    if (!fab || fab.dataset.morphing) return;
+    fab.dataset.morphing = '1';
+    const orig = fab.innerHTML;
+    fab.innerHTML = '<svg class="svg-icon" style="width:28px;height:28px;stroke-width:2.6;" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>';
+    fab.classList.add('fab-success');
+    setTimeout(() => { fab.innerHTML = orig; fab.classList.remove('fab-success'); delete fab.dataset.morphing; }, 900);
+  }
   function showUndoToast(record, prevSnapshot) {
+    fabSuccessMorph();
     undoState = { recordId: record.id, prev: prevSnapshot, record: JSON.parse(JSON.stringify(record)) };
     const toast = document.getElementById('undo-toast');
     document.getElementById('undo-toast-text').textContent = prevSnapshot ? '已更新' : `已儲存 · ${SPACE_LABELS[record.space]}`;
@@ -7404,6 +7488,11 @@ document.addEventListener('DOMContentLoaded', async () => {
     if (!targetTx) return;
 
     const performSingleDelete = async (txObj) => {
+      const _rowEl = document.querySelector(`.tx-item[data-tx-id="${CSS.escape(txObj.id)}"]`);
+      if (_rowEl && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        _rowEl.classList.add('removing');
+        await new Promise(r => setTimeout(r, 260));
+      }
       await idbDelete('transactions', txObj.id);
       await idbDelete('attachments', txObj.id);
       await opfsDeleteHD(txObj.id);
