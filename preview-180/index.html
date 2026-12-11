@@ -2620,6 +2620,7 @@
       <button type="button" class="badge-dot" id="btn-test-haptic" style="border:none;cursor:pointer;padding:8px 14px;margin-top:10px;">試震動</button>
       <span class="badge-dot hidden" id="app-version-badge">—</span>
     </div>
+  </main>
 
   <main id="view-recurring" class="view-section">
     <div class="section-head" style="margin-top:4px;margin-bottom:14px;">
@@ -2997,7 +2998,7 @@
 
 <script>
 document.addEventListener('DOMContentLoaded', async () => {
-  const APP_VERSION = 'Gutsmoney v1.8.20';
+  const APP_VERSION = 'Gutsmoney v1.8.21';
   const DEFAULT_SYNC_URL = ''; // sync URL is per-device (Settings > 雲端同步); never hardcode it in a hosted file
 
   /* ================= LOCAL TIMEZONE HELPERS (Avoid UTC day shift) ================= */
@@ -5493,8 +5494,11 @@ document.addEventListener('DOMContentLoaded', async () => {
     const active = document.querySelector('.nav-tab.active');
     if (!pill || !active) return;
     pill.style.width = active.offsetWidth + 'px';
+    pill.style.height = active.offsetHeight + 'px';
+    pill.style.top = active.offsetTop + 'px';
     pill.style.transform = `translateX(${active.offsetLeft}px)`;
   }
+  window.addEventListener('resize', moveDockPill);
   function countUp(el, toVal, fmt) {
     if (!el) return;
     const from = parseFloat(el.dataset.countVal || '0');
@@ -5524,6 +5528,14 @@ document.addEventListener('DOMContentLoaded', async () => {
     if (view === 'stats') renderStats();
     if (view === 'data') renderSettings();
     if (view === 'recurring') renderRecurringPage();
+    if (view === 'manage') {
+      document.body.classList.add('manage-open');
+      try { renderManagePage(); } catch (err) {
+        document.getElementById('manage-content').innerHTML = '<section class="soft-card"><div class="label-sm" style="text-align:center;padding:12px 0;">管理頁載入出錯，請返回設定再試</div></section>';
+      }
+    } else {
+      document.body.classList.remove('manage-open');
+    }
   }
 
   /* ================= VISUAL SVG CHARTS & INSIGHTS ================= */
@@ -8170,6 +8182,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   document.querySelectorAll('#settings-scope-segment [data-view-scope]').forEach(b => {
     b.addEventListener('click', () => {
       localStorage.setItem('gutsmoney_view_scope', b.dataset.viewScope);
+      state.activeSpace = 'family';
       ui.selectedFilter = 'ALL';
       renderAll();
       showToast('已更新家庭檢視範圍');
@@ -8177,19 +8190,11 @@ document.addEventListener('DOMContentLoaded', async () => {
   });
   document.getElementById('btn-open-fund-settings').addEventListener('click', () => openFamilyFundSheet());
   document.getElementById('btn-open-manage-page').addEventListener('click', () => {
-    document.querySelectorAll('.view-section').forEach(v => v.classList.remove('active'));
-    document.getElementById('view-manage').classList.add('active');
-    document.body.classList.add('manage-open');
-    try { renderManagePage(); } catch (err) {
-      document.getElementById('manage-content').innerHTML = '<section class="soft-card"><div class="label-sm" style="text-align:center;padding:12px 0;">管理頁載入出錯，請返回設定再試</div></section>';
-    }
+    switchView('manage');
     window.scrollTo(0, 0);
   });
   document.getElementById('btn-back-to-settings-2').addEventListener('click', () => {
-    document.querySelectorAll('.view-section').forEach(v => v.classList.remove('active'));
-    document.getElementById('view-data').classList.add('active');
-    document.body.classList.remove('manage-open');
-    renderSettings();
+    switchView('data');
   });
 
   async function bulkUpdateTxs(predicate, mutate) {
@@ -8208,6 +8213,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   function renderManagePage() {
     const wrap = document.getElementById('manage-content');
     if (!wrap) return;
+    if (!wrap.innerHTML) wrap.innerHTML = '<section class="soft-card"><div class="label-sm" style="text-align:center;padding:12px 0;">載入中…</div></section>';
     const spaceTxs = state.transactions.filter(t => !t.deleted && normalizeSpaceKey(t.space, 'family') === state.activeSpace);
     // subcategories grouped by category
     const subGroups = {};
