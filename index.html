@@ -2036,7 +2036,6 @@
       <div style="letter-spacing:0.18em;font-size:0.75rem;color:var(--text-muted);font-weight:700;">GUTSMONEY</div>
       <div class="label-xs" id="app-version-label" style="margin-top:4px;">—</div>
       <div class="label-xs" id="storage-persist-status">IndexedDB 離線就緒</div>
-      <button type="button" class="badge-dot" id="btn-test-haptic" style="border:none;cursor:pointer;padding:8px 14px;margin-top:10px;">試震動</button>
       <span class="badge-dot hidden" id="app-version-badge">—</span>
     </div>
   </main>
@@ -2417,7 +2416,7 @@
 
 <script>
 document.addEventListener('DOMContentLoaded', async () => {
-  const APP_VERSION = 'Gutsmoney v1.8.45';
+  const APP_VERSION = 'Gutsmoney v1.8.46';
   const DEFAULT_SYNC_URL = ''; // sync URL is per-device (Settings > 雲端同步); never hardcode it in a hosted file
 
   /* ================= LOCAL TIMEZONE HELPERS (Avoid UTC day shift) ================= */
@@ -6574,10 +6573,6 @@ document.addEventListener('DOMContentLoaded', async () => {
   if (verLabel) verLabel.textContent = APP_VERSION;
   const verBadge = document.getElementById('app-version-badge');
   if (verBadge) verBadge.textContent = APP_VERSION;
-  document.getElementById('btn-test-haptic')?.addEventListener('click', () => {
-    const ok = navigator.vibrate ? navigator.vibrate([60, 60, 60]) : false;
-    showToast(navigator.vibrate ? (ok ? '已發出震動' : '震動被拒絕') : '呢部機/瀏覽器唔支援網頁震動');
-  });
 
   // v1.7.0: pool tile filter + tx sort + sync advanced toggle
   document.addEventListener('click', (e) => {
