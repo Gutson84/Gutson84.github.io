@@ -2322,7 +2322,8 @@
     .chart-card, .soft-card { min-width: 0; }
 
     /* v1.8.18 dock icon enlargement */
-    .nav-tab .svg-icon, .nav-tab .dock-solid { width: 30px; height: 30px; }
+    .nav-tab .svg-icon, .nav-tab .dock-solid { width: 32px; height: 32px; }
+    .nav-tab { height: auto; min-height: 54px; }
     #nav-home .dock-solid { width: 34px; height: 34px; }
     .nav-tab span { font-size: 11px; }
     .nav-tab { gap: 3px; padding: 7px 4px 6px; }
@@ -2668,7 +2669,7 @@
 <!-- Floating Bottom Dock -->
 <nav class="bottom-dock"><span class="dock-pill" id="dock-pill"></span>
   <button type="button" class="nav-tab active" data-view="home" id="nav-home">
-    <svg class="svg-icon dock-solid" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M3 9c2.4 1.6 4 2.4 5.2 2.9A5.2 4.2 0 0 1 15.8 11.9C17 11.4 18.6 10.6 21 9l-1.3 7.6a3 3 0 0 1-3 2.4H7.3a3 3 0 0 1-3-2.4L3 9zM7.6 12.6Q12 15.4 16.4 12.6L16.4 13.5Q12 16.3 7.6 13.5z"/></svg>
+    <svg class="svg-icon dock-solid" viewBox="0 0 24 24"><path fill-rule="evenodd" transform="translate(-3.6 -4.26) scale(1.3)" d="M3 9c2.4 1.6 4 2.4 5.2 2.9A5.2 4.2 0 0 1 15.8 11.9C17 11.4 18.6 10.6 21 9l-1.3 7.6a3 3 0 0 1-3 2.4H7.3a3 3 0 0 1-3-2.4L3 9zM7.6 12.6Q12 15.4 16.4 12.6L16.4 13.5Q12 16.3 7.6 13.5z"/></svg>
     <span>總覽</span>
   </button>
 
@@ -3011,7 +3012,7 @@
 
 <script>
 document.addEventListener('DOMContentLoaded', async () => {
-  const APP_VERSION = 'Gutsmoney v1.8.26';
+  const APP_VERSION = 'Gutsmoney v1.8.27';
   const DEFAULT_SYNC_URL = ''; // sync URL is per-device (Settings > 雲端同步); never hardcode it in a hosted file
 
   /* ================= LOCAL TIMEZONE HELPERS (Avoid UTC day shift) ================= */
