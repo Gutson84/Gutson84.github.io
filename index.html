@@ -2419,7 +2419,7 @@
 
 <script>
 document.addEventListener('DOMContentLoaded', async () => {
-  const APP_VERSION = 'Gutsmoney v1.8.59';
+  const APP_VERSION = 'Gutsmoney v1.8.60';
   const DEFAULT_SYNC_URL = ''; // sync URL is per-device (Settings > 雲端同步); never hardcode it in a hosted file
 
   /* ================= LOCAL TIMEZONE HELPERS (Avoid UTC day shift) ================= */
@@ -5453,8 +5453,8 @@ document.addEventListener('DOMContentLoaded', async () => {
     const sSum = computeSpaceMonthSummary('sandy');
     const scopeSpacesNow = switcherSpaces();
     const memberRows = [
-      { key: 'gutson', name: 'Gutson', badge: 'G', badgeBg: 'rgba(63,107,82,0.12)', badgeColor: '#3F6B52', outColor: '#3F6B52', data: gSum },
-      { key: 'sandy', name: 'Sandy', badge: 'S', badgeBg: 'rgba(156,74,60,0.11)', badgeColor: '#9C4A3C', outColor: '#9C4A3C', data: sSum }
+      { key: 'gutson', name: 'Gutson', badge: 'G', badgeBg: 'rgba(63,107,82,0.12)', badgeColor: '#3F6B52', inColor: '#3F6B52', outColor: '#A9C4B2', data: gSum },
+      { key: 'sandy', name: 'Sandy', badge: 'S', badgeBg: 'rgba(156,74,60,0.11)', badgeColor: '#9C4A3C', inColor: '#9C4A3C', outColor: '#DDB4AB', data: sSum }
     ].filter(r => scopeSpacesNow.includes(r.key));
 
     const familyMemberChartHtml = (isFamily && memberRows.length) ? `
@@ -5504,7 +5504,7 @@ document.addEventListener('DOMContentLoaded', async () => {
                 </span>
               </div>
               <div class="ratio-track-bold">
-                <div class="ratio-seg-in" style="width:${inW}%;"></div>
+                <div class="ratio-seg-in" style="width:${inW}%;background:${m.inColor};"></div>
                 <div class="ratio-seg-out" style="width:${outW}%;background:${m.outColor};"></div>
               </div>
             </div>
