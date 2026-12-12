@@ -2419,7 +2419,7 @@
 
 <script>
 document.addEventListener('DOMContentLoaded', async () => {
-  const APP_VERSION = 'Gutsmoney v1.8.53';
+  const APP_VERSION = 'Gutsmoney v1.8.54';
   const DEFAULT_SYNC_URL = ''; // sync URL is per-device (Settings > 雲端同步); never hardcode it in a hosted file
 
   /* ================= LOCAL TIMEZONE HELPERS (Avoid UTC day shift) ================= */
@@ -2844,10 +2844,7 @@ document.addEventListener('DOMContentLoaded', async () => {
       receiptThumb: typeof raw.receiptThumb === 'string' && raw.receiptThumb.startsWith('data:image/') ? raw.receiptThumb : '',
       receiptUrl: typeof raw.receiptUrl === 'string' ? raw.receiptUrl : '',
       hasAttachment: Boolean(raw.hasAttachment || raw.receiptThumb || raw.receiptUrl || raw.receiptImg),
-      excludedFromTotals: Boolean(
-        raw.excludedFromTotals ||
-        /^(電費單|煤氣單)$/.test(String(raw.note || '').trim())
-      ),
+      excludedFromTotals: Boolean(raw.excludedFromTotals),
       ocrText: String(raw.ocrText || ''),
       updatedAt: Number(raw.updatedAt) || Date.now()
     };
@@ -5167,11 +5164,12 @@ document.addEventListener('DOMContentLoaded', async () => {
     state.transactions.forEach(t => {
       if (!t || t.deleted || seenIds.has(t.id)) return;
       seenIds.add(t.id);
-      const isUtilTax = classifyFamilyFundExpense(t) === 'utilityTax' || (t.type === 'expense' && t.excludedFromTotals && normalizeSpaceKey(t.space, 'gutson') === 'family' && (t.category === 'utility' || utilitySpendBucket(t) === 'elec' || utilitySpendBucket(t) === 'gas'));
+      if (t.excludedFromTotals) return;
+      const isUtilTax = classifyFamilyFundExpense(t) === 'utilityTax';
       if (!isUtilTax) return;
       const b = utilitySpendBucket(t);
       if (b !== 'elec' && b !== 'gas') return;
-      const ym = safeDateStr(t.date, false).slice(0, 7);
+      const ym = /^\d{4}-(0[1-9]|1[0-2])$/.test(t.period || '') ? t.period : safeDateStr(t.date, false).slice(0, 7);
       const rate = Number(t.rateToGBP) > 0 ? Number(t.rateToGBP) : (state.currencies[t.currency]?.rateToGBP || 1);
       const val = (Number(t.amount) || 0) * rate;
       buckets[b][ym] = (buckets[b][ym] || 0) + val;
@@ -6029,6 +6027,15 @@ document.addEventListener('DOMContentLoaded', async () => {
   }
 
   function syncSheetUI() {
+    if (draft.category === 'utility' && !ui.editingTxId) {
+      const periodInput = document.getElementById('input-period');
+      if (periodInput && !periodInput.value.trim()) {
+        const base = document.getElementById('tx-date').value || getLocalTodayISO();
+        const d = new Date(base.slice(0, 7) + '-01T00:00:00');
+        d.setMonth(d.getMonth() - 1);
+        periodInput.value = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+      }
+    }
     const typeSeg = document.getElementById('type-segment');
     typeSeg.setAttribute('data-type', draft.type);
 
@@ -8710,6 +8717,18 @@ document.addEventListener('DOMContentLoaded', async () => {
 
         for (let i = 0; i < parsed.transactions.length; i++) {
           const rawTx = parsed.transactions[i];
+          if (rawTx && rawTx.deleted && rawTx.id) {
+            const existingTomb = localMap.get(rawTx.id);
+            const tombTs = Number(rawTx.updatedAt) || 0;
+            if (existingTomb && tombTs > (Number(existingTomb.updatedAt) || 0)) {
+              const tomb = { ...existingTomb, deleted: true, updatedAt: tombTs };
+              await idbPut('transactions', tomb);
+              localMap.set(rawTx.id, tomb);
+              queuedMerge.push(tomb);
+              updatedCount++;
+            }
+            continue;
+          }
           const clean = sanitizeTransactionRecord(rawTx, i, fallbackSpace);
           if (!clean) continue;
           // Audit #15: sanitize stamps Date.now() when updatedAt is missing;
