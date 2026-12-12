@@ -2419,7 +2419,7 @@
 
 <script>
 document.addEventListener('DOMContentLoaded', async () => {
-  const APP_VERSION = 'Gutsmoney v1.8.50';
+  const APP_VERSION = 'Gutsmoney v1.8.51';
   const DEFAULT_SYNC_URL = ''; // sync URL is per-device (Settings > 雲端同步); never hardcode it in a hosted file
 
   /* ================= LOCAL TIMEZONE HELPERS (Avoid UTC day shift) ================= */
@@ -3560,7 +3560,8 @@ document.addEventListener('DOMContentLoaded', async () => {
           }
           cursor = addIntervalToDate(cursor, rule.freq, rule.dayAnchor || '');
           rule.nextDate = cursor;
-          rule.updatedAt = Date.now();
+          // nextDate advance is generation progress, not a content edit:
+          // do not restamp updatedAt or stale content wins sync LWW (audit #3)
           rulesUpdated = true;
         }
 
@@ -6316,7 +6317,7 @@ document.addEventListener('DOMContentLoaded', async () => {
       // Also update already-materialized future instances >= txDate
       const changedFutureItems = [];
       for (const item of state.transactions) {
-        if (item.recurringRuleId === ruleId && item.id !== existingTx.id && item.date >= txDate) {
+        if (item.recurringRuleId === ruleId && item.id !== existingTx.id && !item.deleted && item.date >= txDate && item.date >= getLocalTodayISO()) {
           item.type = draft.type;
           item.amount = amount;
           item.currency = draft.currency;
@@ -6382,6 +6383,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     const finalReceiptUrl = draft.receiptChanged ? '' : (existingTx?.receiptUrl || '');
 
     const record = {
+      ...(existingTx || {}),
       id: txId,
       space: targetSpace,
       amId: existingTx?.amId || '',
@@ -6404,6 +6406,8 @@ document.addEventListener('DOMContentLoaded', async () => {
       receiptThumb: finalThumb,
       receiptUrl: finalReceiptUrl,
       hasAttachment: Boolean(draft.receiptDataUrl || finalThumb || finalReceiptUrl),
+      excludedFromTotals: Boolean(existingTx?.excludedFromTotals),
+      deleted: false,
       ocrText: (draft.ocrText || ''),
       updatedAt: Date.now()
     };
@@ -6419,9 +6423,10 @@ document.addEventListener('DOMContentLoaded', async () => {
           await idbDelete('attachments', decoupledOldRecId);
           await opfsDeleteHD(decoupledOldRecId);
         }
-        await idbDelete('transactions', decoupledOldRecId);
-        state.transactions = state.transactions.filter(t => t.id !== decoupledOldRecId);
-        await queueCloudChange({ ...existingTx, deleted: true, updatedAt: Date.now() });
+        const decoTomb = { ...existingTx, deleted: true, updatedAt: Date.now() };
+        await idbPut('transactions', decoTomb);
+        state.transactions = state.transactions.map(t => t.id === decoupledOldRecId ? decoTomb : t);
+        await queueCloudChange(decoTomb);
       }
 
       if (draft.receiptChanged) {
@@ -7152,9 +7157,11 @@ document.addEventListener('DOMContentLoaded', async () => {
       } else if (scope === 'future') {
         if (ruleObj) {
           ruleObj.active = false;
+          ruleObj.updatedAt = Date.now();
           await saveMetaToIDB();
         }
-        const futureList = state.transactions.filter(t => t.recurringRuleId === targetTx.recurringRuleId && t.date >= targetTx.date);
+        const futureBound = targetTx.date > getLocalTodayISO() ? targetTx.date : getLocalTodayISO();
+        const futureList = state.transactions.filter(t => t.recurringRuleId === targetTx.recurringRuleId && !t.deleted && t.date >= futureBound);
         for (const ftx of futureList) {
           await performSingleDelete(ftx);
         }
@@ -8005,7 +8012,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         const toRemove = getSpaceTransactions(targetSp, true);
         const clearTombstones = [];
         for (const tx of toRemove) {
-          await idbDelete('transactions', tx.id);
+          await idbPut('transactions', { ...tx, deleted: true, updatedAt: Date.now() });
           await idbDelete('attachments', tx.id);
           await opfsDeleteHD(tx.id);
           if (attachmentUrlCache.has(tx.id)) {
@@ -8015,7 +8022,7 @@ document.addEventListener('DOMContentLoaded', async () => {
           clearTombstones.push({ ...tx, deleted: true, updatedAt: Date.now() });
         }
         if (clearTombstones.length) await queueCloudChangesBulk(clearTombstones);
-        state.transactions = state.transactions.filter(t => normalizeSpaceKey(t.space, 'gutson') !== targetSp);
+        state.transactions = state.transactions.map(t => normalizeSpaceKey(t.space, 'gutson') === targetSp ? { ...t, deleted: true, updatedAt: Date.now() } : t);
         // Soft-delete rules so cloud peers stop regenerating them
         state.recurringRules = (state.recurringRules || []).map(r => {
           if (normalizeSpaceKey(r.space, 'family') !== targetSp) return r;
@@ -8562,7 +8569,10 @@ document.addEventListener('DOMContentLoaded', async () => {
             const ruleSpace = r.space ? normalizeSpaceKey(r.space, targetSp) : targetSp;
             if (ruleSpace !== targetSp && r.space) return; // skip foreign-space rules
             const newId = r.space ? r.id : `r_${Date.now()}_${idx}`;
-            state.recurringRules.push({ ...r, id: newId, space: targetSp, deleted: false, active: r.active !== false });
+            const restoredRule = { ...r, id: newId, space: targetSp, deleted: false, active: r.active !== false, updatedAt: Date.now() };
+            const existIdx = state.recurringRules.findIndex(x => x.id === newId);
+            if (existIdx >= 0) state.recurringRules[existIdx] = restoredRule;
+            else state.recurringRules.push(restoredRule);
           });
         }
 
@@ -8589,6 +8599,7 @@ document.addEventListener('DOMContentLoaded', async () => {
           const rawTx = parsed.transactions[i];
           const clean = sanitizeTransactionRecord({ ...rawTx, space: targetSp }, i, targetSp);
           if (!clean) continue;
+          clean.updatedAt = Date.now(); // restore wins over cloud LWW (audit #1)
           if (typeof rawTx.receiptImg === 'string' && rawTx.receiptImg.startsWith('data:image/')) {
             const blob = dataURLToBlob(rawTx.receiptImg);
             if (blob) {
