@@ -2419,7 +2419,7 @@
 
 <script>
 document.addEventListener('DOMContentLoaded', async () => {
-  const APP_VERSION = 'Gutsmoney v1.8.58';
+  const APP_VERSION = 'Gutsmoney v1.8.59';
   const DEFAULT_SYNC_URL = ''; // sync URL is per-device (Settings > 雲端同步); never hardcode it in a hosted file
 
   /* ================= LOCAL TIMEZONE HELPERS (Avoid UTC day shift) ================= */
@@ -3879,12 +3879,13 @@ document.addEventListener('DOMContentLoaded', async () => {
     const ym = getSelectedMonthKey();
     const realList = getVisibleTxs(spaceKey).filter(tx => (tx.date || '').startsWith(ym));
     if (!includeVirtual) return realList;
+    // Virtual previews follow the SAME scope as real records (viewScopeSpaces
+    // for family, own space otherwise) — previously family hardcoded
+    // family+gutson+sandy, leaking personal recurring into family future months.
+    const scopeSpaces = spaceKey === 'family' ? viewScopeSpaces() : [spaceKey];
     const virtualList = (virtualProjectedTxs || []).filter(v => {
       const vSpace = normalizeSpaceKey(v.space, 'family');
-      const spaceMatch = spaceKey === 'family'
-        ? ['family', 'gutson', 'sandy'].includes(vSpace)
-        : vSpace === spaceKey;
-      return spaceMatch && (v.date || '').startsWith(ym);
+      return scopeSpaces.includes(vSpace) && (v.date || '').startsWith(ym);
     });
     return [...realList, ...virtualList];
   }
@@ -4344,10 +4345,11 @@ document.addEventListener('DOMContentLoaded', async () => {
     }
   });
 
-  function openConfirm(title, desc, onConfirm) {
+  function openConfirm(title, desc, onConfirm, proceedLabel = '確認刪除') {
     lastFocusedEl = document.activeElement;
     document.getElementById('confirm-title').textContent = title;
     document.getElementById('confirm-desc').textContent = desc;
+    document.getElementById('btn-confirm-proceed').textContent = proceedLabel;
     ui.pendingConfirm = onConfirm;
     const modal = document.getElementById('confirm-modal');
     modal.classList.add('open');
@@ -7163,8 +7165,33 @@ document.addEventListener('DOMContentLoaded', async () => {
       return;
     }
     const tx = state.transactions.find(t => t.id === item.dataset.txId);
-    if (tx) openSheet(tx);
-    else if ((item.dataset.txId || '').startsWith('virtual_')) showToast('此為未來預計自動入帳項目，將於當月自動生效');
+    if (tx) { openSheet(tx); return; }
+    const vtx = (virtualProjectedTxs || []).find(v => v.id === item.dataset.txId);
+    if (vtx) {
+      const name = vtx.merchant || vtx.subCategory || vtx.category || '週期項目';
+      const sym = state.currencies[vtx.currency]?.symbol || '£';
+      openConfirm('即時實現呢筆預計？',
+        `${name} ${sym}${Number(vtx.amount).toFixed(2)} · ${vtx.date}，實現後即刻計入總數，唔會再自動生成多一筆。`,
+        async () => {
+          const realId = `rec_${vtx.recurringRuleId}_${vtx.date}`;
+          if (state.transactions.some(t => t.id === realId && !t.deleted)) { showToast('呢筆已經實現咗'); return; }
+          const rec = sanitizeTransactionRecord({
+            id: realId, space: vtx.space, type: vtx.type, amount: vtx.amount,
+            currency: vtx.currency, rateToGBP: vtx.rateToGBP, category: vtx.category,
+            subCategory: vtx.subCategory, merchant: vtx.merchant, account: vtx.account,
+            date: vtx.date, note: vtx.note, recurringRuleId: vtx.recurringRuleId,
+            updatedAt: Date.now()
+          }, 0, vtx.space || 'family');
+          if (!rec) { showToast('實現失敗'); return; }
+          const idx = state.transactions.findIndex(t => t.id === realId);
+          if (idx !== -1) state.transactions[idx] = rec; else state.transactions.push(rec);
+          virtualProjectedTxs = (virtualProjectedTxs || []).filter(v => v.id !== vtx.id);
+          await idbPut('transactions', rec);
+          await queueCloudChange(rec);
+          renderAll();
+          showToast('已實現');
+        }, '即時實現');
+    }
   });
 
   document.getElementById('stats-content').addEventListener('click', (e) => {
