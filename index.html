@@ -2419,7 +2419,7 @@
 
 <script>
 document.addEventListener('DOMContentLoaded', async () => {
-  const APP_VERSION = 'Gutsmoney v1.8.54';
+  const APP_VERSION = 'Gutsmoney v1.8.55';
   const DEFAULT_SYNC_URL = ''; // sync URL is per-device (Settings > 雲端同步); never hardcode it in a hosted file
 
   /* ================= LOCAL TIMEZONE HELPERS (Avoid UTC day shift) ================= */
@@ -3526,6 +3526,7 @@ document.addEventListener('DOMContentLoaded', async () => {
       const previewLimit = horizonYM ? `${horizonYM}-31` : currentMonthEnd;
 
       const existingIds = new Set(state.transactions.map(t => t.id));
+      const existingById = new Map(state.transactions.map(t => [t.id, t]));
       const nextVirtualList = [];
       const generatedList = [];
       let generatedCount = 0;
@@ -3544,6 +3545,18 @@ document.addEventListener('DOMContentLoaded', async () => {
         while (cursor && cursor <= currentMonthEnd && safety < 240) {
           safety++;
           const fixedId = `rec_${rule.id}_${cursor}`;
+          // Audit #13: a tombstoned instance must never be re-created; heal
+          // the rule's excludedDates from the tombstone so the deletion
+          // propagates with the rule even if the instance tombstone is lost.
+          const existingInst = existingById.get(fixedId);
+          if (existingInst && existingInst.deleted && !excluded.has(cursor)) {
+            if (!Array.isArray(rule.excludedDates)) rule.excludedDates = [];
+            if (!Array.isArray(rule.skippedDates)) rule.skippedDates = [];
+            rule.excludedDates.push(cursor);
+            rule.skippedDates.push(cursor);
+            excluded.add(cursor);
+            rulesUpdated = true;
+          }
           if (!existingIds.has(fixedId) && !excluded.has(cursor)) {
             const newTx = sanitizeTransactionRecord({
               id: fixedId,
@@ -3559,7 +3572,10 @@ document.addEventListener('DOMContentLoaded', async () => {
               date: cursor,
               note: rule.note || '',
               recurringRuleId: rule.id,
-              updatedAt: Date.now()
+              // Audit #13: deterministic occurrence timestamp, NOT now — a
+              // device that generates this instance before receiving another
+              // device's deletion must not win LWW over that tombstone.
+              updatedAt: Date.parse(cursor + 'T00:00:00Z') || Date.now()
             }, safety, rule.space || 'family');
 
             if (newTx) {
@@ -4102,6 +4118,18 @@ document.addEventListener('DOMContentLoaded', async () => {
     showToast('已還原快照，同步緊上雲');
   }
 
+  // Audit #12: rules dirty-check fingerprint ignores nextDate (generation
+  // progress advanced by materialize on every open/month change). Without
+  // this, every sync looked rules-dirty and re-pushed the whole array,
+  // restamping every rule cloud-side and ping-ponging between devices.
+  function rulesFingerprint(rules) {
+    return JSON.stringify((rules || []).map(r => {
+      if (!r || typeof r !== 'object') return r;
+      const { nextDate, ...rest } = r;
+      return rest;
+    }));
+  }
+
   async function syncWithGoogleSheet(silent = true) {
     if (!state.syncUrl) return;
     if (isSyncInProgress) {
@@ -4126,7 +4154,9 @@ document.addEventListener('DOMContentLoaded', async () => {
         delete copy._holdUntil;
         return copy;
       });
-      const rulesJson = JSON.stringify(state.recurringRules || []);
+      const syncStartedAt = Date.now();
+      const preSyncRules = JSON.parse(JSON.stringify(state.recurringRules || []));
+      const rulesJson = rulesFingerprint(state.recurringRules);
       const rulesDirty = rulesJson !== (state._lastSyncedRulesJson || '');
       let res;
       if (pendingBatch.length > 0 || rulesDirty) {
@@ -4145,7 +4175,6 @@ document.addEventListener('DOMContentLoaded', async () => {
         throw new Error('Invalid response');
       }
 
-      state._lastSyncedRulesJson = rulesJson;
       // Remove flushed outbox items whose updatedAt <= sent version
       const sentMap = new Map(pendingBatch.map(r => [r.id, r.updatedAt]));
       state.syncOutbox = state.syncOutbox.filter(item => {
@@ -4219,6 +4248,23 @@ document.addEventListener('DOMContentLoaded', async () => {
           state.recurringRules = [...ruleMap.values()];
           changedLocal = true;
         }
+      }
+
+      // Audit #12: record the synced-rules baseline AFTER merging remote
+      // rules (previously the pre-merge JSON, so merged state never matched
+      // and every later sync re-pushed the whole array). Rules edited
+      // locally while this sync was in flight stay dirty for the next sync.
+      {
+        const remoteRuleStamps = new Map((Array.isArray(data.recurringRules) ? data.recurringRules : [])
+          .filter(r => r && r.id).map(r => [r.id, Number(r.updatedAt) || 0]));
+        const baselineRules = (state.recurringRules || []).map(r => {
+          const ts = Number(r.updatedAt) || 0;
+          if (ts > syncStartedAt && remoteRuleStamps.get(r.id) !== ts) {
+            return preSyncRules.find(p => p.id === r.id) || null;
+          }
+          return r;
+        }).filter(Boolean);
+        state._lastSyncedRulesJson = rulesFingerprint(baselineRules);
       }
 
       if (changedLocal) {
@@ -6904,8 +6950,46 @@ document.addEventListener('DOMContentLoaded', async () => {
     if (prev) {
       prev.updatedAt = Date.now();
       await idbPut('transactions', prev);
-      const idx = state.transactions.findIndex(t => t.id === recordId);
-      if (idx !== -1) state.transactions[idx] = prev;
+      if (prev.id !== recordId) {
+        // Audit #18: decoupled save (single-instance date change) created a
+        // NEW record id and tombstoned the original. Undo must tombstone
+        // the new record and bring the original back into memory — the old
+        // code only wrote prev to IDB/outbox, leaving a duplicate on screen
+        // and the restored record missing until reload.
+        const curNew = state.transactions.find(t => t.id === recordId);
+        if (curNew && !curNew.deleted) {
+          const tombNew = { ...curNew, deleted: true, updatedAt: Date.now() };
+          await idbPut('transactions', tombNew);
+          state.transactions = state.transactions.map(t => t.id === recordId ? tombNew : t);
+          await queueCloudChange(tombNew);
+        }
+        const idxPrev = state.transactions.findIndex(t => t.id === prev.id);
+        if (idxPrev !== -1) state.transactions[idxPrev] = prev;
+        else state.transactions.unshift(prev);
+      } else {
+        const idx = state.transactions.findIndex(t => t.id === recordId);
+        if (idx !== -1) state.transactions[idx] = prev;
+        else state.transactions.unshift(prev);
+      }
+      // Undoing a detach/decouple: the save added prev.date to the rule's
+      // excluded/skipped dates; remove it so the restored instance is a
+      // normal occurrence again.
+      if (prev.recurringRuleId) {
+        const ruleObj = (state.recurringRules || []).find(r => r.id === prev.recurringRuleId);
+        if (ruleObj) {
+          let ruleTouched = false;
+          for (const key of ['excludedDates', 'skippedDates']) {
+            if (Array.isArray(ruleObj[key]) && ruleObj[key].includes(prev.date)) {
+              ruleObj[key] = ruleObj[key].filter(d => d !== prev.date);
+              ruleTouched = true;
+            }
+          }
+          if (ruleTouched) {
+            ruleObj.updatedAt = Date.now();
+            await saveMetaToIDB();
+          }
+        }
+      }
       await queueCloudChange(prev);
     } else {
       const cur = state.transactions.find(t => t.id === recordId);
