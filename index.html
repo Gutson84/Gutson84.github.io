@@ -2419,7 +2419,7 @@
 
 <script>
 document.addEventListener('DOMContentLoaded', async () => {
-  const APP_VERSION = 'Gutsmoney v1.8.52';
+  const APP_VERSION = 'Gutsmoney v1.8.53';
   const DEFAULT_SYNC_URL = ''; // sync URL is per-device (Settings > 雲端同步); never hardcode it in a hosted file
 
   /* ================= LOCAL TIMEZONE HELPERS (Avoid UTC day shift) ================= */
@@ -2513,8 +2513,6 @@ document.addEventListener('DOMContentLoaded', async () => {
     }
     return palette[hash % palette.length];
   }
-  const ICON_IN = '<svg class="svg-icon" style="width:14px;height:14px;flex-shrink:0;" viewBox="0 0 24 24"><line x1="12" y1="19" x2="12" y2="5"/><polyline points="5 12 12 5 19 12"/></svg>';
-  const ICON_OUT = '<svg class="svg-icon" style="width:14px;height:14px;flex-shrink:0;" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><polyline points="19 12 12 19 5 12"/></svg>';
 
   const CAR_SUBS = ['加油/充電', '泊車費', 'MOT', 'Service 保養', '路稅 Road Tax', '汽車保險'];
   const UTIL_SUBS = ['電費', '煤氣費', '水費', '寬頻網絡', '垃圾費'];
@@ -2797,6 +2795,14 @@ document.addEventListener('DOMContentLoaded', async () => {
     return false;
   }
 
+  // Space fallback convention (audit batch 3, deliberately NOT unified):
+  // record-space reads (getVisibleTxs/getSpaceTransactions/classify/badge/clear/
+  // restore) fall back to 'gutson' — legacy AndroMoney records without a space
+  // are personal, and defaulting them to 'family' would pull them into the
+  // family view + fund. Rules/virtual/sync/export fall back to 'family'
+  // (presets and cloud records are family-scoped). Manage-page tx filters use
+  // 'family' (counts only, no fund impact). Changing either side risks space
+  // separation; leave as documented here.
   function normalizeSpaceKey(sp, fallback = 'family') {
     return SPACES.includes(sp) ? sp : fallback;
   }
@@ -3263,8 +3269,11 @@ document.addEventListener('DOMContentLoaded', async () => {
   function computeFamilyFundLedger(targetYM) {
     const cfg = sanitizeFamilyFundConfig(state.familyFund);
     const curRealYM = getLocalTodayISO().slice(0, 7);
+    const maxPlausibleYM = `${Number(curRealYM.slice(0, 4)) + 1}-12`;
     const maxDataYM = state.transactions.reduce((acc, t) => {
+      if (t.deleted) return acc;
       const ym = (t.date || '').slice(0, 7);
+      if (ym > maxPlausibleYM) return acc; // typo'd future year must not stretch the ledger
       return ym > acc ? ym : acc;
     }, FAMILY_FUND_START_YM);
     const endYM = [targetYM, curRealYM, maxDataYM].sort().pop();
@@ -3427,7 +3436,6 @@ document.addEventListener('DOMContentLoaded', async () => {
         if (migratedSpaceCount > 0 || rulesAdded || (meta.schemaVersion || 1) < 3) {
           await saveMetaToIDB();
         }
-        // Intentionally skip autoHealIncomeCategories on boot (avoids rewriting history)
         await updatePersistStatus();
         return;
       }
@@ -3676,45 +3684,6 @@ document.addEventListener('DOMContentLoaded', async () => {
 
   const INCOME_KEYWORD_REGEX = /(公司薪資|每週薪資|薪資|薪水|工資|出糧|年終|獎金|股息|利息|退款|退稅|其他收入|salary|payroll|wage|wages|income|bonus|dividend|interest|refund)/i;
 
-  async function autoHealIncomeCategories() {
-    let metaChanged = false;
-    const healedCatIds = new Set();
-
-    state.categories.forEach((c, idx) => {
-      if (c.type !== 'income' && INCOME_KEYWORD_REGEX.test(c.name || '')) {
-        c.type = 'income';
-        c.color = pickCategoryColor(c.name, 'income', idx);
-        healedCatIds.add(c.id);
-        metaChanged = true;
-      } else if (c.id !== 'uncategorized' && (!c.color || c.color === '#525962' || c.color === '#646B73')) {
-        c.color = pickCategoryColor(c.name, c.type || 'expense', idx);
-        metaChanged = true;
-      }
-    });
-
-    const healedTxs = [];
-    for (const tx of state.transactions) {
-      const catObj = state.categories.find(c => c.id === tx.category);
-      const isIncomeCat = catObj && (catObj.type === 'income' || healedCatIds.has(catObj.id));
-      const textLooksLikeSalary = INCOME_KEYWORD_REGEX.test(`${catObj?.name || ''} ${tx.subCategory || ''}`);
-      if (tx.type !== 'income' && (isIncomeCat || textLooksLikeSalary)) {
-        tx.type = 'income';
-        tx.updatedAt = Date.now();
-        if (catObj && catObj.type !== 'income') {
-          catObj.type = 'income';
-          metaChanged = true;
-        }
-        await idbPut('transactions', tx);
-        healedTxs.push(tx);
-      }
-    }
-    if (healedTxs.length) await queueCloudChangesBulk(healedTxs);
-
-    if (metaChanged) {
-      await saveMetaToIDB();
-    }
-  }
-
   function sanitizePollutedMerchants(silent = true) {
     const catNames = new Set(state.categories.map(c => c.name.toLowerCase()));
     let cleanedCount = 0;
@@ -3727,6 +3696,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 
     const cleanedTxs = [];
     state.transactions.forEach(t => {
+      if (t.deleted) return; // never mutate/restamp tombstones (audit batch 3)
       const m = (t.merchant || '').trim();
       if (!m) return;
       const matchesSub = t.subCategory && m.toLowerCase() === t.subCategory.trim().toLowerCase();
@@ -4079,7 +4049,14 @@ document.addEventListener('DOMContentLoaded', async () => {
       };
       await idbPut('meta', snap);
       const all = (await idbGetAll('meta')).filter(r => r && typeof r.key === 'string' && r.key.startsWith('snapshot_')).sort((a, b) => b.ts - a.ts);
-      for (const old of all.slice(SNAPSHOT_MAX)) await idbDelete('meta', old.key);
+      // Audit #14: frequent '同步前' snapshots must not evict manual/restore
+      // snapshots. Keep max SNAPSHOT_MAX, always retaining newest 2 non-sync.
+      const protectedKeys = new Set(all.filter(r => r.label !== '同步前').slice(0, 2).map(r => r.key));
+      let kept = 0;
+      for (const snapRec of all) {
+        if (kept < SNAPSHOT_MAX || protectedKeys.has(snapRec.key)) { kept++; continue; }
+        await idbDelete('meta', snapRec.key);
+      }
     } catch (e) { /* snapshot failure must never block the operation */ }
   }
   async function listSnapshots() {
@@ -5640,7 +5617,7 @@ document.addEventListener('DOMContentLoaded', async () => {
       const isInc = r.type === 'income';
       const title = r.merchant || r.subCategory || r.note || cat.name;
       const amtText = `${isInc ? '+' : '-'}${sym}${Number(r.amount).toLocaleString('en-US', { minimumFractionDigits: r.currency === 'JPY' ? 0 : 2, maximumFractionDigits: 2 })}`;
-      const generatedCount = state.transactions.filter(t => t.recurringRuleId === r.id).length;
+      const generatedCount = state.transactions.filter(t => t.recurringRuleId === r.id && !t.deleted).length;
 
       return `
         <div style="padding:13px 2px;border-bottom:1px solid var(--border-hairline);display:flex;justify-content:space-between;align-items:center;gap:10px;${isPaused ? 'opacity:0.65;' : ''}">
@@ -7177,6 +7154,7 @@ document.addEventListener('DOMContentLoaded', async () => {
       const scope = await promptRecurringScope('刪除重複帳項', '套用至僅此筆或往後所有？');
       if (scope === 'cancel') return;
       const ruleObj = state.recurringRules.find(r => r.id === targetTx.recurringRuleId);
+      try {
       if (scope === 'single') {
         if (ruleObj) {
           if (!Array.isArray(ruleObj.skippedDates)) ruleObj.skippedDates = [];
@@ -7204,6 +7182,9 @@ document.addEventListener('DOMContentLoaded', async () => {
         closeAddSheet();
         renderAll();
         showToast(`已刪除往後 ${futureList.length} 筆重複帳項`);
+      }
+      } catch (err) {
+        showToast('刪除失敗，請再試');
       }
       return;
     }
@@ -8731,7 +8712,11 @@ document.addEventListener('DOMContentLoaded', async () => {
           const rawTx = parsed.transactions[i];
           const clean = sanitizeTransactionRecord(rawTx, i, fallbackSpace);
           if (!clean) continue;
+          // Audit #15: sanitize stamps Date.now() when updatedAt is missing;
+          // a pack record without a timestamp must not beat local records/tombstones.
+          if (!(Number(rawTx.updatedAt) > 0)) clean.updatedAt = 0;
           const existing = localMap.get(clean.id);
+          if (existing && clean.updatedAt === 0) continue;
 
           if (!existing) {
             if (typeof rawTx.receiptImg === 'string' && rawTx.receiptImg.startsWith('data:image/')) {
@@ -8741,6 +8726,7 @@ document.addEventListener('DOMContentLoaded', async () => {
                 clean.hasAttachment = true;
               }
             }
+            if (clean.updatedAt === 0) clean.updatedAt = Date.now();
             await idbPut('transactions', clean);
             localMap.set(clean.id, clean);
             queuedMerge.push(clean);
