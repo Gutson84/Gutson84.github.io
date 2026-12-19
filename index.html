@@ -2419,7 +2419,7 @@
 
 <script>
 document.addEventListener('DOMContentLoaded', async () => {
-  const APP_VERSION = 'Gutsmoney v1.8.60';
+  const APP_VERSION = 'Gutsmoney v1.8.61';
   const DEFAULT_SYNC_URL = ''; // sync URL is per-device (Settings > 雲端同步); never hardcode it in a hosted file
 
   /* ================= LOCAL TIMEZONE HELPERS (Avoid UTC day shift) ================= */
@@ -4727,15 +4727,27 @@ document.addEventListener('DOMContentLoaded', async () => {
         const c = allNet > 0.004 ? 'var(--income-tone)' : (allNet < -0.004 ? 'var(--expense-tone)' : 'var(--text-muted)');
         netSublineEl.innerHTML = `本月收支淨額 <strong style="color:${c};font-weight:700;">${s}£${fmtNumSmart(Math.abs(allNet))}</strong>`;
       } else {
-        let cum = 0;
-        getSpaceTransactions(state.activeSpace).forEach(tx => {
-          if (tx.type === 'transfer' || tx.excludedFromTotals) return;
-          const rate = Number(tx.rateToGBP) > 0 ? Number(tx.rateToGBP) : (state.currencies[tx.currency]?.rateToGBP || 1);
-          cum += (tx.type === 'income' ? 1 : -1) * (Number(tx.amount) || 0) * rate;
-        });
-        const s = cum < -0.004 ? '-' : '';
-        const c = cum < -0.004 ? 'var(--expense-tone)' : 'var(--text-secondary)';
-        netSublineEl.innerHTML = `累計結餘 <strong style="color:${c};font-weight:700;">${s}£${fmtNumSmart(Math.abs(cum))}</strong>`;
+        // Rolling: current month net + previous month net (never all-time —
+        // Gutson space holds salary records back to 2020, so an all-time
+        // cumulative figure is not an account balance).
+        const monthNet = (ym) => {
+          let n = 0;
+          getSpaceTransactions(state.activeSpace).forEach(tx => {
+            if (tx.type === 'transfer' || tx.excludedFromTotals) return;
+            if (!(tx.date || '').startsWith(ym)) return;
+            const rate = Number(tx.rateToGBP) > 0 ? Number(tx.rateToGBP) : (state.currencies[tx.currency]?.rateToGBP || 1);
+            n += (tx.type === 'income' ? 1 : -1) * (Number(tx.amount) || 0) * rate;
+          });
+          return n;
+        };
+        const curYM = getSelectedMonthKey();
+        const d = new Date(curYM + '-01T00:00:00');
+        d.setMonth(d.getMonth() - 1);
+        const prevYM = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+        const cur = monthNet(curYM), prev = monthNet(prevYM);
+        const fmtS = (v) => `${v > 0.004 ? '+' : (v < -0.004 ? '-' : '')}£${fmtNumSmart(Math.abs(v))}`;
+        const cls = (v) => v > 0.004 ? 'var(--income-tone)' : (v < -0.004 ? 'var(--expense-tone)' : 'var(--text-muted)');
+        netSublineEl.innerHTML = `本月收支淨額 <strong style="color:${cls(cur)};font-weight:700;">${fmtS(cur)}</strong> · 上月 <strong style="color:${cls(prev)};font-weight:700;">${fmtS(prev)}</strong>`;
       }
     }
 
