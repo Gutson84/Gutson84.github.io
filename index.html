@@ -2419,7 +2419,7 @@
 
 <script>
 document.addEventListener('DOMContentLoaded', async () => {
-  const APP_VERSION = 'Gutsmoney v1.8.62'; // LOCAL DRAFT ONLY - not released
+  const APP_VERSION = 'Gutsmoney v1.8.63';
   const DEFAULT_SYNC_URL = ''; // sync URL is per-device (Settings > 雲端同步); never hardcode it in a hosted file
 
   /* ================= LOCAL TIMEZONE HELPERS (Avoid UTC day shift) ================= */
@@ -4247,6 +4247,17 @@ document.addEventListener('DOMContentLoaded', async () => {
         throw new Error('Invalid response');
       }
 
+      // F1: backend reports LWW-rejected ids. Rejected edits lose to the
+      // newer cloud version (that is LWW), but never silently: force a
+      // pre-sync snapshot, clear them from outbox to avoid infinite
+      // re-push, and tell the user explicitly below.
+      const rejectedIds = Array.isArray(data.rejectedIds) ? data.rejectedIds.map(String) : [];
+      const rejectedRuleIds = Array.isArray(data.rejectedRuleIds) ? data.rejectedRuleIds.map(String) : [];
+      const clockSkewMs = data.serverTime ? Math.abs(Date.now() - Number(data.serverTime)) : 0;
+      if (rejectedIds.length) {
+        try { await saveSnapshot('同步衝突前'); } catch (e) {}
+      }
+
       // Remove flushed outbox items whose updatedAt <= sent version
       const sentMap = new Map(pendingBatch.map(r => [r.id, r.updatedAt]));
       state.syncOutbox = state.syncOutbox.filter(item => {
@@ -4292,6 +4303,9 @@ document.addEventListener('DOMContentLoaded', async () => {
 
         if (!localTx || remUpdated >= (Number(localTx.updatedAt) || 0)) {
           cleanRem.hasAttachment = Boolean(cleanRem.receiptThumb || cleanRem.receiptUrl || (localTx && localTx.hasAttachment));
+          // F3 defence: old cloud rows have no excludedFromTotals; never let
+          // a missing field clear a local true. Explicit false still wins.
+          if (rem.excludedFromTotals === undefined && localTx && localTx.excludedFromTotals) cleanRem.excludedFromTotals = true;
           if (!cleanRem.receiptThumb && localTx?.receiptThumb) cleanRem.receiptThumb = localTx.receiptThumb;
           if (!cleanRem.receiptUrl && localTx?.receiptUrl) cleanRem.receiptUrl = localTx.receiptUrl;
           await idbPut('transactions', cleanRem);
@@ -4359,12 +4373,19 @@ document.addEventListener('DOMContentLoaded', async () => {
       await saveMetaToIDB();
       updateSyncStatusUI(state.syncOutbox.length ? 'pending' : 'ok');
       if (changedLocal) renderAll();
+      if (rejectedIds.length || rejectedRuleIds.length) {
+        showToast(`同步衝突：${rejectedIds.length + rejectedRuleIds.length} 筆編輯被另一部機較新版本覆寫，同步前快照已保留`);
+      } else if (clockSkewMs > 5 * 60 * 1000) {
+        showToast('注意：本機時鐘同伺服器差超過 5 分鐘，可能影響同步先後');
+      }
       if (!silent) {
         // C: honest completion - never say done while outbox remains.
         const remaining = state.syncOutbox.length;
         const held = state.syncOutbox.filter(i => i._holdUntil && i._holdUntil > Date.now()).length;
         const pendingReceipts = state.transactions.filter(t => t.hasAttachment && !t.receiptUrl && !t.deleted).length;
-        let msg = remaining
+        let msg = (rejectedIds.length || rejectedRuleIds.length)
+          ? `同步完成但有 ${rejectedIds.length + rejectedRuleIds.length} 筆衝突被覆寫（見快照）`
+          : remaining
           ? `同步部分完成：仲有 ${remaining} 筆待傳${held ? `（${held} 筆刪除 hold 緊）` : ''}`
           : '全空間雲端同步完成';
         if (pendingReceipts) msg += `；${pendingReceipts} 張單據相未上傳`;
