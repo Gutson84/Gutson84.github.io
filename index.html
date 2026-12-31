@@ -1597,6 +1597,7 @@
     .subbar { background: rgba(250,247,242,0.5); border: 1px dashed rgba(var(--accent-rgb),0.4); border-radius: 14px; padding: 8px 10px; margin-bottom: 8px; }
     .sub-empty-row { margin-bottom: 8px; }
     .inline-pill-input { flex-shrink: 0; width: 118px; height: 36px; border-radius: 999px; border: 1px solid rgba(var(--accent-rgb),0.35); background: #FFFDF9; padding: 0 12px; font-size: 0.8125rem; color: var(--text-primary); outline: none; }
+    #input-subcat-search { width: 144px; }
     .remark-row { display: flex; gap: 6px; align-items: center; margin-bottom: 8px; }
     .remark-input { flex: 1; min-width: 0; height: 42px; }
     .icon-chip { width: 38px; height: 38px; border-radius: 12px; border: 1px solid rgba(var(--accent-rgb),0.3); background: rgba(250,247,242,0.7); font-size: 1rem; flex-shrink: 0; display: inline-flex; align-items: center; justify-content: center; color: var(--text-secondary); cursor: pointer; }
@@ -2419,7 +2420,7 @@
 
 <script>
 document.addEventListener('DOMContentLoaded', async () => {
-  const APP_VERSION = 'Gutsmoney v1.8.63';
+  const APP_VERSION = 'Gutsmoney v1.8.64';
   const DEFAULT_SYNC_URL = ''; // sync URL is per-device (Settings > 雲端同步); never hardcode it in a hosted file
 
   /* ================= LOCAL TIMEZONE HELPERS (Avoid UTC day shift) ================= */
@@ -6143,6 +6144,8 @@ document.addEventListener('DOMContentLoaded', async () => {
     for (const m of state.merchants) { const str = (m.name || '') + '|' + (m.category || '') + '|' + (m.currency || ''); for (let i = 0; i < str.length; i++) mh = (mh * 31 + str.charCodeAt(i)) >>> 0; }
     return state.transactions.length + ':' + mx + ':' + state.merchants.length + ':' + mh;
   }
+  const CATEGORY_ALIASES = { 'csv_expense_餐飲食品': 'food' };
+  function canonicalCategoryId(catId) { return CATEGORY_ALIASES[catId] || catId; }
   let _macCache = null, _macSig = '';
   let _subsCache = null, _subsSig = '';
   function merchantAutoClass() {
@@ -6159,7 +6162,8 @@ document.addEventListener('DOMContentLoaded', async () => {
       e.n++;
       const ts = Math.max(Number(t.updatedAt) || 0, Date.parse(t.date || '') || 0);
       if (ts > e.last) e.last = ts;
-      e.catCounts[t.category] = (e.catCounts[t.category] || 0) + 1;
+      const canonCat = canonicalCategoryId(t.category);
+      e.catCounts[canonCat] = (e.catCounts[canonCat] || 0) + 1;
       const sub = (t.subCategory || '').trim();
       if (sub) e.subCounts[sub] = (e.subCounts[sub] || 0) + 1;
     });
@@ -6168,8 +6172,8 @@ document.addEventListener('DOMContentLoaded', async () => {
     map.forEach((e, key) => out.set(key, { name: e.name, cat: top(e.catCounts), sub: top(e.subCounts), n: e.n, last: e.last }));
     state.merchants.forEach(m => {
       const key = m.name.toLowerCase();
-      if (!out.has(key)) out.set(key, { name: m.name, cat: m.category || '', sub: '', n: 0, last: 0 });
-      else if (!out.get(key).cat && m.category) out.get(key).cat = m.category;
+      if (!out.has(key)) out.set(key, { name: m.name, cat: canonicalCategoryId(m.category || ''), sub: '', n: 0, last: 0 });
+      else if (!out.get(key).cat && m.category) out.get(key).cat = canonicalCategoryId(m.category);
     });
     _macCache = out; _macSig = sig;
     return out;
@@ -6179,7 +6183,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     if (_subsCache && sig === _subsSig) return _subsCache;
     const freq = new Map();
     state.transactions.forEach(t => {
-      if (t.deleted || t.category !== catId) return;
+      if (t.deleted || canonicalCategoryId(t.category) !== canonicalCategoryId(catId)) return;
       const sub = (t.subCategory || '').trim();
       if (!sub) return;
       const e = freq.get(sub) || { n: 0, last: 0 };
@@ -6191,6 +6195,14 @@ document.addEventListener('DOMContentLoaded', async () => {
     const out = [...freq.entries()].sort((a, b) => (b[1].last - a[1].last) || (b[1].n - a[1].n)).map(([name]) => name);
     _subsCache = out; _subsSig = sig;
     return out;
+  }
+
+  function renderPillChips(container, inputId, inputHtml, restHtml, queryValue) {
+    const existing = container.querySelector('#' + inputId);
+    if (!existing) { container.innerHTML = inputHtml + restHtml; return; }
+    [...container.children].forEach(ch => { if (ch !== existing) ch.remove(); });
+    if (document.activeElement !== existing && existing.value !== queryValue) existing.value = queryValue;
+    existing.insertAdjacentHTML('afterend', restHtml);
   }
 
   function syncSheetUI() {
@@ -6281,10 +6293,10 @@ document.addEventListener('DOMContentLoaded', async () => {
     if (merchQuery) {
       merchList = merchList.filter(m => m.name.toLowerCase().includes(merchQuery));
     } else {
-      merchList = merchList.filter(m => m.cat === draft.category);
+      merchList = merchList.filter(m => canonicalCategoryId(m.cat) === canonicalCategoryId(draft.category));
     }
     merchList.sort((a, b) => ((draft.subCategory && b.sub === draft.subCategory) - (draft.subCategory && a.sub === draft.subCategory)) || ((b.last || 0) - (a.last || 0)) || (b.n - a.n));
-    merchList = merchList.slice(0, 12);
+    // no slice cap: full history list stays scrollable in the chip row
     if (draft.merchant && !merchList.some(m => m.name.toLowerCase() === draft.merchant.toLowerCase())) {
       merchList.unshift({ name: draft.merchant, cat: draft.category, sub: draft.subCategory || '', n: 0 });
     }
@@ -6297,10 +6309,10 @@ document.addEventListener('DOMContentLoaded', async () => {
       `;
     }).join('');
     const merchExact = merchQuery && [...autoClass.keys()].includes(merchQuery);
-    document.getElementById('merchant-chips').innerHTML =
-      `<input type="search" id="input-merchant-search" class="inline-pill-input" placeholder="搜商戶" autocomplete="off" value="${escapeHTML(ui.merchSearchQuery || '')}" />`
-      + merchChipsHtml
-      + (merchQuery && !merchExact ? `<button type="button" class="chip add-tag-pill" id="btn-open-add-merchant">+ 新增「${escapeHTML(ui.merchSearchQuery)}」</button>` : '');
+    renderPillChips(document.getElementById('merchant-chips'), 'input-merchant-search',
+      `<input type="search" id="input-merchant-search" class="inline-pill-input" placeholder="搜商戶" autocomplete="off" value="${escapeHTML(ui.merchSearchQuery || '')}" />`,
+      merchChipsHtml + (merchQuery && !merchExact ? `<button type="button" class="chip add-tag-pill" id="btn-open-add-merchant">+ 新增「${escapeHTML(ui.merchSearchQuery)}」</button>` : ''),
+      ui.merchSearchQuery || '');
 
     /* 1.5 Subcategory bar (v1.8.7: shown when category has subs) */
     const subNamesAll = subsForCategory(draft.category);
@@ -6313,11 +6325,12 @@ document.addEventListener('DOMContentLoaded', async () => {
     if (subEmptyRow) subEmptyRow.classList.toggle('hidden', showBar);
     const subChipsEl = document.getElementById('subcat-chips');
     if (subChipsEl && showBar) {
-      subChipsEl.innerHTML = `<input type="search" id="input-subcat-search" class="inline-pill-input" placeholder="搜/新增子類別" autocomplete="off" value="${escapeHTML(subQuery)}" />`
-        + subNames.map(sn => `
+      renderPillChips(subChipsEl, 'input-subcat-search',
+        `<input type="search" id="input-subcat-search" class="inline-pill-input" placeholder="搜/新增子類別" autocomplete="off" value="${escapeHTML(subQuery)}" />`,
+        subNames.map(sn => `
         <button type="button" class="chip ${draft.subCategory === sn ? 'selected' : ''}" data-subcat-select="${escapeHTML(sn)}">${escapeHTML(sn)}</button>
-      `).join('')
-        + (subQuery && !subNamesAll.includes(subQuery) ? `<button type="button" class="chip add-tag-pill" id="btn-add-subcat">+「${escapeHTML(subQuery)}」</button>` : '');
+      `).join('') + (subQuery && !subNamesAll.includes(subQuery) ? `<button type="button" class="chip add-tag-pill" id="btn-add-subcat">+「${escapeHTML(subQuery)}」</button>` : ''),
+        ui.subcatSearchQuery || '');
     }
     const subCurLabel = document.getElementById('subcat-current-label');
     if (subCurLabel) subCurLabel.textContent = draft.subCategory ? `已選：${draft.subCategory}` : '可選填';
@@ -6960,15 +6973,34 @@ document.addEventListener('DOMContentLoaded', async () => {
 
   function refocusInline(id) {
     const el = document.getElementById(id);
-    if (el) { el.focus(); const v = el.value; try { el.setSelectionRange(v.length, v.length); } catch (err) {} }
+    if (el && document.activeElement !== el) { el.focus(); const v = el.value; try { el.setSelectionRange(v.length, v.length); } catch (err) {} }
   }
   document.getElementById('merchant-chips').addEventListener('input', (e) => {
     if (e.target.id !== 'input-merchant-search') return;
-    ui.merchSearchQuery = e.target.value; syncSheetUI(); refocusInline('input-merchant-search');
+    ui.merchSearchQuery = e.target.value;
+    if (e.isComposing || ui._pillComposing) return;
+    syncSheetUI(); refocusInline('input-merchant-search');
   });
   document.getElementById('subcat-chips').addEventListener('input', (e) => {
     if (e.target.id !== 'input-subcat-search') return;
-    ui.subcatSearchQuery = e.target.value; syncSheetUI(); refocusInline('input-subcat-search');
+    ui.subcatSearchQuery = e.target.value;
+    if (e.isComposing || ui._pillComposing) return;
+    syncSheetUI(); refocusInline('input-subcat-search');
+  });
+  ['merchant-chips', 'subcat-chips'].forEach(cid => {
+    const box = document.getElementById(cid);
+    box.addEventListener('compositionstart', () => { ui._pillComposing = true; });
+    box.addEventListener('compositionend', (e) => {
+      ui._pillComposing = false;
+      if (e.target.id === 'input-merchant-search') ui.merchSearchQuery = e.target.value;
+      if (e.target.id === 'input-subcat-search') ui.subcatSearchQuery = e.target.value;
+      syncSheetUI();
+    });
+    // pointerdown on add/chip buttons must not blur the pill first:
+    // blur -> focusout re-render would replace the button before click lands.
+    box.addEventListener('pointerdown', (e) => {
+      if (e.target.closest('#btn-open-add-merchant, #btn-add-subcat')) e.preventDefault();
+    });
   });
   document.getElementById('subcat-chips').addEventListener('keydown', (e) => {
     if (e.target.id === 'input-subcat-search' && e.key === 'Enter') { e.preventDefault(); document.getElementById('btn-add-subcat')?.click(); }
@@ -7673,9 +7705,22 @@ document.addEventListener('DOMContentLoaded', async () => {
     renderAll();
   });
 
-  document.getElementById('merchant-chips').addEventListener('click', (e) => {
+  document.getElementById('merchant-chips').addEventListener('click', async (e) => {
     if (e.target.closest('#btn-open-add-merchant')) {
-      showMerchantEditor('', null);
+      const name = (ui.merchSearchQuery || '').trim();
+      if (!name) return;
+      const catNames = new Set(state.categories.map(c => c.name.toLowerCase()));
+      if (isNonMerchantLabel(name, catNames)) { showToast('此為分類詞彙，請輸入實際商戶名稱'); return; }
+      const existing = state.merchants.find(m => m.name.toLowerCase() === name.toLowerCase());
+      const finalName = existing ? existing.name : name;
+      if (!existing) state.merchants.unshift({ name: finalName, category: canonicalCategoryId(draft.category), currency: draft.currency });
+      draft.merchant = finalName;
+      ui.merchSearchQuery = '';
+      const inp = document.getElementById('input-merchant-search');
+      if (inp) inp.value = '';
+      await saveMetaToIDB();
+      syncSheetUI();
+      showToast(`已新增商戶「${finalName}」`);
       return;
     }
 
@@ -7715,10 +7760,10 @@ document.addEventListener('DOMContentLoaded', async () => {
       const found = state.merchants.find(m => m.name.toLowerCase() === pickedName.toLowerCase());
       if (found) {
         if (!ui._catTouched) {
-          const catObj = state.categories.find(c => c.id === found.category);
+          const catObj = state.categories.find(c => c.id === canonicalCategoryId(found.category));
           if (catObj) {
             if (!ui._typeTouched) draft.type = catObj.type;
-            if (catObj.type === draft.type) draft.category = found.category;
+            if (catObj.type === draft.type) draft.category = canonicalCategoryId(found.category);
           }
         }
         if (!ui._currencyTouched && found.currency && state.currencies[found.currency]) {
@@ -8361,7 +8406,7 @@ document.addEventListener('DOMContentLoaded', async () => {
       if (lower === '每週薪資' || lower === '薪資' || lower === 'salary' || lower === 'wage') return 'salary';
       if (lower === '其他收入' || lower === 'other income') return 'other_in';
     } else {
-      if (lower === '飲食日用' || lower === '飲食' || lower === 'food') return 'food';
+      if (lower === '飲食日用' || lower === '飲食' || lower === '餐飲食品' || lower === 'food') return 'food';
       if (lower === '汽車' || lower === 'car' || lower === 'auto') return 'car';
       if (lower === '水電煤' || lower === 'utilities' || lower === 'utility') return 'utility';
       if (lower === '交通出行' || lower === '交通' || lower === 'transport') return 'transport';
